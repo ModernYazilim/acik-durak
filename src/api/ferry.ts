@@ -7,6 +7,7 @@ const BASE = 'https://sehirhatlari.istanbul';
 export type FerryLine = { group: string; name: string; path: string };
 
 export type FerryTable = {
+  day: string; // Hafta içi / Cumartesi / Pazar ve tatil
   notes: string[];
   columns: { pier: string; kind: string }[]; // kind: Kalkış / Varış
   rows: string[][];
@@ -40,19 +41,21 @@ export async function getFerryLines(): Promise<FerryLine[]> {
 
 export async function getFerryTimetable(path: string): Promise<FerryTable[]> {
   const html = await request(`${BASE}${path}`, { headers: { 'X-Requested-With': '' } });
-  const tables = [...html.matchAll(/<table[^>]*single-table[^>]*>([\s\S]*?)<\/table>/g)].map((x) => x[1]);
+  const tables = [...html.matchAll(/<table[^>]*class="table [^"]*"[^>]*>([\s\S]*?)<\/table>/g)].map((x) => x[1]);
   return tables
     .map((t) => {
+      const dayRaw = stripTags(/class="table-head"[^>]*>([\s\S]*?)<\/t[dh]>/.exec(t)?.[1] ?? '');
+      const day = /cumartesi/i.test(dayRaw) ? 'Cumartesi' : /pazar|tatil/i.test(dayRaw) ? 'Pazar ve tatil' : dayRaw ? 'Hafta içi' : '';
       const head = /table-head-information[^>]*>([\s\S]*?)<\/td>/.exec(t)?.[1] ?? '';
       const notes = [...head.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((x) => stripTags(x[1])).filter(Boolean);
       const headRow = /<tr class="table-head-text">([\s\S]*?)<\/tr>/.exec(t)?.[1] ?? '';
-      const piers = [...headRow.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((x) => stripTags(x[1]));
+      const piers = [...headRow.matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/g)].map((x) => stripTags(x[1]));
       const kindRow = /<tr class="voyage-off">([\s\S]*?)<\/tr>/.exec(t)?.[1] ?? '';
       const kinds = [...kindRow.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((x) => stripTags(x[1]));
       const rows = [...t.matchAll(/<tr class="[^"]*hours-tr[^"]*">([\s\S]*?)<\/tr>/g)].map((r) =>
         [...r[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((c) => stripTags(c[1])),
       );
-      return { notes, columns: piers.map((p, i) => ({ pier: p, kind: kinds[i] ?? '' })), rows };
+      return { day, notes, columns: piers.map((p, i) => ({ pier: p, kind: kinds[i] ?? '' })), rows };
     })
     .filter((t) => t.rows.length > 0);
 }

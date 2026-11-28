@@ -11,6 +11,14 @@ import { useTheme } from '@/hooks/use-theme';
 import { askReminder, timeToday } from '@/lib/reminders';
 import { useStore } from '@/lib/store';
 
+// Bugünün tarife günü: Şehir Hatları tabloları hafta içi, cumartesi, pazar ve tatil olarak ayrılıyor
+const todayType = () => {
+  const d = new Date().getDay();
+  return d === 6 ? 'Cumartesi' : d === 0 ? 'Pazar ve tatil' : 'Hafta içi';
+};
+
+const uniq = (xs: string[]) => [...new Set(xs.filter(Boolean))];
+
 const toMin = (s: string) => {
   const m = /(\d{1,2}):(\d{2})/.exec(s);
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
@@ -21,6 +29,8 @@ export default function FerryLine() {
   const c = useTheme();
   const tables = useAsync(() => getFerryTimetable(path), [path]);
   const [idx, setIdx] = useState(0);
+  const [dir, setDir] = useState<string | null>(null);
+  const [day, setDay] = useState<string>(todayType);
   const { isFavorite, toggleFavorite, addRecent } = useStore();
   const fav = isFavorite({ kind: 'ferry', code: path });
   useEffect(() => {
@@ -29,7 +39,17 @@ export default function FerryLine() {
 
   const now = new Date();
   const nowMin = now.getHours() * 60 + now.getMinutes();
-  const table = tables.data?.[idx];
+  // Tablolar yön (ilk iskele) ve gün olarak iki ayrı seçimle gösterilir
+  const all = tables.data ?? [];
+  const dirs = uniq(all.map((t) => t.columns[0]?.pier ?? ''));
+  const days = uniq(all.map((t) => t.day));
+  const grouped = dirs.length > 0;
+  const curDir = dir && dirs.includes(dir) ? dir : dirs[0];
+  const curDay = days.includes(day) ? day : days[0];
+  const table = grouped
+    ? (all.find((t) => t.columns[0]?.pier === curDir && (!curDay || t.day === curDay)) ?? all.find((t) => t.columns[0]?.pier === curDir))
+    : all[idx];
+  const isToday = !grouped || !table?.day || table.day === todayType();
 
   // Güzergah: sefer tablosundaki iskele sırası. En az iki iskele haritada bulunursa gösterilir.
   // Tablo yoksa hat adından ("KADIKÖY - KARAKÖY - BEŞİKTAŞ") çıkarılır.
@@ -42,7 +62,7 @@ export default function FerryLine() {
           .filter(Boolean);
     return locatePiers(names, PIERS);
   }, [table, name]);
-  const nextRow = table?.rows.findIndex((r) => {
+  const nextRow = !isToday ? undefined : table?.rows.findIndex((r) => {
     const m = toMin(r[0] ?? '');
     return m !== null && m >= nowMin;
   });
@@ -85,19 +105,42 @@ export default function FerryLine() {
         ) : null}
         {tables.data?.length === 0 ? <Empty text="Sefer tablosu bulunamadı" /> : null}
 
-        {tables.data && tables.data.length > 1 ? (
-          <View style={styles.chips}>
-            {tables.data.map((t, i) => (
-              <Chip key={i} label={`${t.columns[0]?.pier ?? 'Yön'} kalkışlı`} active={idx === i} color={Brand.ferry} onPress={() => setIdx(i)} />
+        {grouped && dirs.length > 1 ? (
+          <View style={styles.group}>
+            <T dim size={12} bold>
+              KALKIŞ İSKELESİ
+            </T>
+            <View style={styles.chips}>
+              {dirs.map((d) => (
+                <Chip key={d} label={`${d} kalkışlı`} active={d === curDir} color={Brand.ferry} onPress={() => setDir(d)} />
+              ))}
+            </View>
+          </View>
+        ) : null}
+        {grouped && days.length > 1 ? (
+          <View style={styles.group}>
+            <T dim size={12} bold>
+              GÜN
+            </T>
+            <View style={styles.chips}>
+              {days.map((d) => (
+                <Chip key={d} label={d === todayType() ? `${d} (bugün)` : d} active={d === curDay} color={Brand.ferry} onPress={() => setDay(d)} />
+              ))}
+            </View>
+          </View>
+        ) : null}
+        {!grouped && all.length > 1 ? (
+          <View style={[styles.chips, { paddingHorizontal: 16, paddingBottom: 16 }]}>
+            {all.map((t, i) => (
+              <Chip key={i} label={`Tarife ${i + 1}`} active={idx === i} color={Brand.ferry} onPress={() => setIdx(i)} />
             ))}
           </View>
         ) : null}
 
-
         {table ? (
           <>
             <T dim size={12} style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
-              Bir sefere dokunarak hatırlatıcı kurabilirsin.
+              {isToday ? 'Bir sefere dokunarak hatırlatıcı kurabilirsin.' : 'Bugünün tarifesi değil, hatırlatıcı sadece bugünün seferlerine kurulabilir.'}
             </T>
             {table.notes.length ? (
               <Card style={{ marginHorizontal: 16, marginBottom: 12, gap: 2 }}>
@@ -128,7 +171,7 @@ export default function FerryLine() {
                   return (
                     <Pressable
                       key={ri}
-                      disabled={past}
+                      disabled={past || !isToday}
                       onPress={() => {
                         const t = /(\d{1,2}:\d{2})/.exec(r[0] ?? '')?.[1];
                         if (t)
@@ -164,7 +207,8 @@ export default function FerryLine() {
 
 const styles = StyleSheet.create({
   map: { height: 220, marginHorizontal: 16, marginBottom: 16, borderRadius: 14, borderWidth: 1, overflow: 'hidden' },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 16, paddingTop: 0 },
+  group: { paddingHorizontal: 16, paddingBottom: 14, gap: 8 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tr: { flexDirection: 'row' },
   td: { width: 96, paddingVertical: 8, paddingHorizontal: 6, alignItems: 'center' },
 });

@@ -19,6 +19,7 @@ Bu dosyada her sürümdeki önemli değişiklikler yer alır.
 - Tema, yenileme sıklığı ve erişilebilirlik ayarları
 - Otobüs, tramvay ve vapuru bir arada gösteren yeni uygulama simgesi
 - Simgeyle uyumlu, koyu modda lacivert zeminli ve göz yormayan renk paleti
+- Zorunlu güncelleme: Play'de yeni sürüm varsa uygulama açılışta güncellenmeden kullanılamıyor
 - Birkaç gün kullanımdan sonra mağaza puanlama penceresi, profilde "Uygulamayı puanla" bağlantısı
 - Ana sayfa ve raylı sistemler ekranı ayrı bölümlere ayrıldı: renkli başlıklar, her bölüm kendi kartında
 - Yakınımda: sekme ilk açıldığında konum izni soruluyor, harita konuma ortalanıyor; konum alınamazsa neden Taksim gösterildiği yazıyor

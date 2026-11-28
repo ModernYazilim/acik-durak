@@ -18,7 +18,7 @@ on:
         options: ['', android, ios, all]
         default: ''
       submit:
-        description: Build bitince mağazaya gönder (ilk yüklemede kapalı olmalı)
+        description: Build bitince mağazaya gönder ve incelemeye al
         type: boolean
         default: true
 

@@ -20,6 +20,7 @@ type Props = {
   markers?: MapMarker[];
   lines?: MapLine[];
   center?: [number, number];
+  centerKey?: number; // değişince harita center'a tekrar ortalanır (merkez aynı olsa bile)
   zoom?: number;
   fit?: boolean | string; // içerik geldiğinde bir kez sığdır; string verilirse değeri değişince tekrar sığdırır
   user?: { lat: number; lng: number } | null;
@@ -64,7 +65,7 @@ window.setData=function(d){try{
     mk.on('click',function(){post({t:'marker',id:m.id})});
     b.push(L.latLngBounds([m.lat,m.lng],[m.lat,m.lng]));
   });
-  var ck=d.center?JSON.stringify([d.center,d.zoom]):null;
+  var ck=d.center?JSON.stringify([d.center,d.zoom,d.centerKey]):null;
   if(d.fit&&b.length&&d.fit!==window._fit){window._fit=d.fit;var all=b[0];b.forEach(function(x){all.extend(x)});map.fitBounds(all,{padding:[30,30],maxZoom:16})}
   else if(ck&&ck!==window._ck){map.setView(d.center,d.zoom||map.getZoom())}
   if(ck)window._ck=ck;
@@ -74,13 +75,13 @@ window.flyTo=function(lat,lng,z){map.flyTo([lat,lng],z||16)};
 post({t:'ready'});
 </script></body></html>`;
 
-export function MapView({ markers, lines, center, zoom, fit, user, onMarkerPress, onMoveEnd, style }: Props) {
+export function MapView({ markers, lines, center, centerKey, zoom, fit, user, onMarkerPress, onMoveEnd, style }: Props) {
   const dark = useColorScheme() === 'dark';
   const ref = useRef<WebView<object>>(null);
   const ready = useRef(false);
   const source = useMemo(() => ({ html: html(dark), baseUrl: 'https://acikdurak.app/' }), [dark]);
 
-  const payload = JSON.stringify({ markers, lines, center, zoom, fit: fit === true ? 'auto' : fit || null });
+  const payload = JSON.stringify({ markers, lines, center, centerKey, zoom, fit: fit === true ? 'auto' : fit || null });
   const userPayload = JSON.stringify(user ?? null);
 
   const push = () => {

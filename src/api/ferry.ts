@@ -86,3 +86,27 @@ export async function getPiers(): Promise<Pier[]> {
   }
   return out;
 }
+
+// İskele adlarını karşılaştırmak için: küçük harf, Türkçe harfler sadeleşir, boşluk ve "-1" gibi ekler atılır
+const pierKey = (s: string) =>
+  s
+    .toLocaleLowerCase('tr-TR')
+    .replace(/-\d+$/, '')
+    .replace(/[çğıöşüâî]/g, (ch) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i' })[ch] ?? ch)
+    .replace(/iskelesi/g, '')
+    .replace(/[^a-z]/g, '');
+
+/** Sefer tablosundaki iskele adlarını harita koordinatlarıyla eşleştirir. Bulunamayanlar atlanır. */
+export function locatePiers(names: string[], piers: Pier[]): Pier[] {
+  const byKey = new Map<string, Pier>();
+  for (const p of piers) {
+    const k = pierKey(p.name);
+    if (k && !byKey.has(k)) byKey.set(k, p);
+  }
+  const out: Pier[] = [];
+  for (const n of names) {
+    const p = byKey.get(pierKey(n));
+    if (p && out[out.length - 1]?.name !== p.name) out.push({ ...p, name: n });
+  }
+  return out;
+}

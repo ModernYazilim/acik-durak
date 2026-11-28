@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { search, SearchItem } from '@/api/iett';
 import { FavIcon, favSubtitle } from '@/components/fav-icon';
 import { FavFerryRow, FavLineRow, FavStationCard, FavStopCard, PlaceCard, PlaceStopCard } from '@/components/home-cards';
-import { Avatar, Brand, Card, Empty, ErrorBox, LineBadge, Loading, Row, SectionTitle, Separator, T } from '@/components/ui';
+import { Avatar, Brand, Card, Empty, ErrorBox, Group, LineBadge, Loading, Row, Section, Separator, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { openItem } from '@/lib/nav';
@@ -59,6 +59,10 @@ export default function Home() {
           .map((f) => `${f.kind}-${f.code}`)
       : [],
   );
+  // Canlı kartlar kendi kartında, diğer favoriler tek bir grup içinde listelenir
+  const isLiveCard = (f: Favorite) => (f.kind === 'stop' || f.kind === 'station') && liveIds.has(`${f.kind}-${f.code}`);
+  const liveFavs = favorites.filter(isLiveCard);
+  const otherFavs = favorites.filter((f) => !isLiveCard(f));
   const renderFav = (f: Favorite) => {
     const key = `${f.kind}-${f.code}-${refreshKey}`;
     const live = liveIds.has(`${f.kind}-${f.code}`);
@@ -86,7 +90,7 @@ export default function Home() {
             <Avatar name={profile?.name} color={profile?.color} size={42} />
           </Pressable>
         </View>
-        <View style={[styles.search, { backgroundColor: c.backgroundElement }]}>
+        <View style={[styles.search, { backgroundColor: c.surface, borderColor: c.border }]}>
           <T dim>⌕</T>
           <TextInput
             value={q}
@@ -147,19 +151,21 @@ export default function Home() {
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ paddingBottom: 120 }}
           refreshControl={<RefreshControl refreshing={false} onRefresh={() => setRefreshKey((k) => k + 1)} />}>
-          <View style={styles.places}>
-            <PlaceCard slot="home" place={home} />
-            <PlaceCard slot="work" place={work} />
-          </View>
-          {settings.liveOnHome && home?.stopCode && !favStops.has(home.stopCode) ? (
-            <PlaceStopCard key={`h${refreshKey}`} slot="home" place={{ ...home, stopCode: home.stopCode }} />
-          ) : null}
-          {settings.liveOnHome && work?.stopCode && work.stopCode !== home?.stopCode && !favStops.has(work.stopCode) ? (
-            <PlaceStopCard key={`w${refreshKey}`} slot="work" place={{ ...work, stopCode: work.stopCode }} />
-          ) : null}
+          <Section title="Ev ve iş" accent={Brand.red} hint={home || work ? 'Dokun, toplu taşımayla yol tarifi açılsın' : undefined} first>
+            <View style={styles.places}>
+              <PlaceCard slot="home" place={home} />
+              <PlaceCard slot="work" place={work} />
+            </View>
+            {settings.liveOnHome && home?.stopCode && !favStops.has(home.stopCode) ? (
+              <PlaceStopCard key={`h${refreshKey}`} slot="home" place={{ ...home, stopCode: home.stopCode }} />
+            ) : null}
+            {settings.liveOnHome && work?.stopCode && work.stopCode !== home?.stopCode && !favStops.has(work.stopCode) ? (
+              <PlaceStopCard key={`w${refreshKey}`} slot="work" place={{ ...work, stopCode: work.stopCode }} />
+            ) : null}
+          </Section>
 
           {activeReminders.length ? (
-            <Pressable onPress={() => router.push('/reminders')}>
+            <Pressable onPress={() => router.push('/reminders')} style={{ marginTop: 16 }}>
               <Card style={[styles.reminder, { backgroundColor: c.warnBackground }]}>
                 <T color={c.warnText} size={14}>
                   ⏰ {activeReminders.length} aktif hatırlatıcı · sıradaki{' '}
@@ -169,58 +175,67 @@ export default function Home() {
             </Pressable>
           ) : null}
 
-          <SectionTitle
+          <Section
+            title="Favorilerim"
+            accent={Brand.orange}
             right={
               favorites.length ? (
                 <Pressable onPress={() => router.push('/favorites')} hitSlop={8}>
-                  <T size={13} color={c.link}>
+                  <T size={14} color={c.link}>
                     Düzenle
                   </T>
                 </Pressable>
               ) : undefined
             }>
-            Favorilerim
-          </SectionTitle>
-          {favorites.length === 0 ? (
-            <Card style={{ marginHorizontal: 16, gap: 6 }}>
-              <T size={14}>Sık kullandığın durak, hat, metro istasyonu ve vapur hatlarını favorilere ekle.</T>
-              <T dim size={13}>
-                Sayfalardaki ☆ işaretine ya da aramadaki yıldıza dokunman yeterli. Favori durakların burada canlı varış süreleriyle görünür, bir süreye
-                basılı tutarak hatırlatıcı kurabilirsin.
-              </T>
-            </Card>
-          ) : (
-            favorites.map(renderFav)
-          )}
+            {favorites.length === 0 ? (
+              <Card style={{ marginHorizontal: 16, gap: 6 }}>
+                <T size={14}>Sık kullandığın durak, hat, metro istasyonu ve vapur hatlarını favorilere ekle.</T>
+                <T dim size={13}>
+                  Sayfalardaki ☆ işaretine ya da aramadaki yıldıza dokunman yeterli. Favori durakların burada canlı varış süreleriyle görünür, bir süreye
+                  basılı tutarak hatırlatıcı kurabilirsin.
+                </T>
+              </Card>
+            ) : (
+              <>
+                {liveFavs.map(renderFav)}
+                <Group>{otherFavs.map(renderFav)}</Group>
+              </>
+            )}
+          </Section>
 
           {settings.showRecents && recents.length > 0 ? (
-            <>
-              <SectionTitle
-                right={
-                  <Pressable onPress={clearRecents} hitSlop={8}>
-                    <T size={13} color={c.link}>
-                      Temizle
-                    </T>
-                  </Pressable>
-                }>
-                Son bakılanlar
-              </SectionTitle>
-              {recents.slice(0, 6).map((f) => (
-                <Row key={`r-${f.kind}-${f.code}`} onPress={() => openItem(f)} left={<FavIcon f={f} />} title={f.name} subtitle={favSubtitle(f)} />
-              ))}
-            </>
+            <Section
+              title="Son bakılanlar"
+              accent={Brand.ferry}
+              right={
+                <Pressable onPress={clearRecents} hitSlop={8}>
+                  <T size={14} color={c.link}>
+                    Temizle
+                  </T>
+                </Pressable>
+              }>
+              <Group>
+                {recents.slice(0, 6).map((f) => (
+                  <Row key={`r-${f.kind}-${f.code}`} onPress={() => openItem(f)} left={<FavIcon f={f} />} title={f.name} subtitle={favSubtitle(f)} right={<T dim>›</T>} />
+                ))}
+              </Group>
+            </Section>
           ) : null}
 
-          <SectionTitle>Hızlı erişim</SectionTitle>
-          {QUICK.map((l) => (
-            <Row
-              key={l.code}
-              onPress={() => openItem({ kind: 'line', code: l.code, name: l.name })}
-              left={<LineBadge code={l.code} color={l.code.startsWith('34') ? Brand.red : Brand.blue} />}
-              title={l.name}
-              subtitle="Canlı konum ve sefer saatleri"
-            />
-          ))}
+          <Section title="Hızlı erişim" accent={Brand.blue} hint="Metrobüs ve en çok kullanılan hatlar">
+            <Group>
+              {QUICK.map((l) => (
+                <Row
+                  key={l.code}
+                  onPress={() => openItem({ kind: 'line', code: l.code, name: l.name })}
+                  left={<LineBadge code={l.code} color={l.code.startsWith('34') ? Brand.red : Brand.blue} />}
+                  title={l.name}
+                  subtitle="Canlı konum ve sefer saatleri"
+                  right={<T dim>›</T>}
+                />
+              ))}
+            </Group>
+          </Section>
         </ScrollView>
       )}
     </SafeAreaView>
@@ -230,8 +245,8 @@ export default function Home() {
 const styles = StyleSheet.create({
   header: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 8, gap: 12 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  search: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 12, paddingHorizontal: 12 },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 12, paddingHorizontal: 12, borderWidth: 1 },
   input: { flex: 1, paddingVertical: 12, fontSize: 16 },
-  places: { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 10 },
-  reminder: { marginHorizontal: 16, marginBottom: 4 },
+  places: { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingBottom: 10 },
+  reminder: { marginHorizontal: 16 },
 });

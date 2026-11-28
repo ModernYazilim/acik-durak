@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { Children, Fragment, ReactNode } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -43,7 +43,59 @@ export function T({ style, dim, bold, size, color, ...p }: TextProps & { dim?: b
 
 export function Card({ style, ...p }: ViewProps) {
   const c = useTheme();
-  return <View {...p} style={[styles.card, { backgroundColor: c.backgroundElement }, style]} />;
+  return <View {...p} style={[styles.card, { backgroundColor: c.surface, borderColor: c.border }, style]} />;
+}
+
+/** Ekrandaki ayrı bir bölüm: renkli işaretli başlık, isteğe bağlı açıklama ve içerik. */
+export function Section({
+  title,
+  accent = Brand.red,
+  right,
+  hint,
+  children,
+  first,
+}: {
+  title: string;
+  accent?: string;
+  right?: ReactNode;
+  hint?: string;
+  children?: ReactNode;
+  first?: boolean;
+}) {
+  return (
+    <View style={{ marginTop: first ? 8 : 28 }}>
+      <View style={styles.sectionHead}>
+        <View style={[styles.sectionMark, { backgroundColor: accent }]} />
+        <T bold size={18} style={{ flex: 1 }} accessibilityRole="header">
+          {title}
+        </T>
+        {right}
+      </View>
+      {hint ? (
+        <T dim size={13} style={styles.sectionHint}>
+          {hint}
+        </T>
+      ) : null}
+      <View style={{ marginTop: 10 }}>{children}</View>
+    </View>
+  );
+}
+
+/** Satırları tek bir kart yüzeyinde, aralarında çizgiyle toplar. */
+export function Group({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const c = useTheme();
+  const items = Children.toArray(children).filter(Boolean);
+  if (!items.length) return null;
+  return (
+    <View style={[styles.group, { backgroundColor: c.surface, borderColor: c.border }, style]}>
+      {items.map((child, i) => (
+        <Fragment key={i}>
+          {i > 0 ? <Separator /> : null}
+          {child}
+        </Fragment>
+      ))}
+    </View>
+  );
 }
 
 export function Row({
@@ -98,13 +150,28 @@ export function SectionTitle({ children, right }: { children: ReactNode; right?:
   );
 }
 
+/** Seçilebilir etiket. Seçiliyken dolu renk ve onay işareti, değilken çerçeveli ve sönük. */
 export function Chip({ label, active, onPress, color }: { label: string; active?: boolean; onPress?: () => void; color?: string }) {
   const c = useTheme();
+  const tint = color ?? Brand.blue;
   return (
     <Pressable
       onPress={onPress}
-      style={[styles.chip, { backgroundColor: active ? color ?? Brand.blue : c.backgroundElement }]}>
-      <Text style={{ color: active ? '#fff' : c.text, fontWeight: '600', fontSize: 13 }}>{label}</Text>
+      accessibilityRole="button"
+      accessibilityState={{ selected: !!active }}
+      style={({ pressed }) => [
+        styles.chip,
+        active
+          ? { backgroundColor: tint, borderColor: tint }
+          : { backgroundColor: c.surface, borderColor: c.border },
+        pressed && { opacity: 0.75 },
+      ]}>
+      {active ? (
+        <Text style={styles.chipCheck}>✓</Text>
+      ) : (
+        <View style={[styles.chipDot, { borderColor: tint }]} />
+      )}
+      <Text style={{ color: active ? '#fff' : c.textSecondary, fontWeight: active ? '700' : '500', fontSize: 13 }}>{label}</Text>
     </Pressable>
   );
 }
@@ -220,12 +287,18 @@ export function timeAgo(d?: Date) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 14, padding: 14 },
+  card: { borderRadius: 14, padding: 14, borderWidth: 1 },
+  group: { marginHorizontal: 16, borderRadius: 14, borderWidth: 1, overflow: 'hidden' },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16 },
+  sectionMark: { width: 4, height: 20, borderRadius: 2 },
+  sectionHint: { paddingHorizontal: 30, paddingTop: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
   badge: { minWidth: 48, paddingHorizontal: 8, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   badgeText: { color: '#fff', fontWeight: '800', fontSize: 13 },
   section: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: 20, paddingBottom: 8 },
-  chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1.5 },
+  chipCheck: { color: '#fff', fontWeight: '800', fontSize: 13 },
+  chipDot: { width: 10, height: 10, borderRadius: 5, borderWidth: 2 },
   button: { paddingHorizontal: 16, paddingVertical: 11, borderRadius: 10, alignItems: 'center' },
   center: { padding: 32, alignItems: 'center', justifyContent: 'center', gap: 8 },
 });

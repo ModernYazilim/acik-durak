@@ -1,7 +1,7 @@
 import * as Location from 'expo-location';
-import { router } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
-import { FlatList, ScrollView, StyleSheet, View } from 'react-native';
+import { router, usePathname } from 'expo-router';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { FlatList, Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { getPiers } from '@/api/ferry';
@@ -25,6 +25,9 @@ const LAYERS: { key: Layer; label: string; color: string }[] = [
 
 const TAKSIM = { lat: 41.0369, lng: 28.985 };
 
+/** Konum servisi bazen hiç cevap vermiyor; belirtilen sürede gelmezse null döner. */
+const within = <T,>(p: Promise<T>, ms: number) => Promise.race([p, new Promise<null>((r) => setTimeout(() => r(null), ms))]);
+
 type Place = { id: string; layer: Layer; name: string; sub: string; lat: number; lng: number; dist: number; onPress?: () => void };
 
 export default function Nearby() {
@@ -36,36 +39,61 @@ export default function Nearby() {
   const [perm, setPerm] = useState<'unknown' | 'granted' | 'denied'>('unknown');
   const [layers, setLayers] = useState<Set<Layer>>(new Set(['stops', 'rail', 'ferry']));
 
-  const locate = async () => {
-    const { status } = await Location.requestForegroundPermissionsAsync();
-    if (status !== 'granted') {
-      setPerm('denied');
-      return;
-    }
-    setPerm('granted');
-    const last = await Location.getLastKnownPositionAsync();
-    if (last) {
-      const p = { lat: last.coords.latitude, lng: last.coords.longitude };
-      setUser(p);
-      setCenter(p);
-    }
-    const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-    const p = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+  // Haritayı konuma her seferinde ortalamak için (konum aynı kalsa bile "Konumum" çalışsın)
+  const [focus, setFocus] = useState(0);
+  const [locating, setLocating] = useState(false);
+  const [noFix, setNoFix] = useState(false);
+
+  const goTo = (p: { lat: number; lng: number }) => {
+    setNoFix(false);
     setUser(p);
     setCenter(p);
+    setMapCenter(p);
+    setFocus((n) => n + 1);
   };
 
-  useEffect(() => {
-    (async () => {
-      try {
-        // Açılışta izin penceresi göstermiyoruz, sadece daha önce izin verildiyse konumu alıyoruz.
-        const { status } = await Location.getForegroundPermissionsAsync();
-        if (status === 'granted') await locate();
-      } catch {
+  // fromButton: kullanıcı "Konumum"a bastı. İzin kalıcı reddedildiyse telefon ayarlarını açarız.
+  const locate = async (ask: boolean, fromButton = false) => {
+    setLocating(true);
+    try {
+      let { status, canAskAgain } = await Location.getForegroundPermissionsAsync();
+      if (status !== 'granted' && ask && canAskAgain) ({ status } = await Location.requestForegroundPermissionsAsync());
+      if (status !== 'granted') {
         setPerm('denied');
+        if (fromButton && !canAskAgain) Linking.openSettings();
+        return;
       }
-    })();
-  }, []);
+      setPerm('granted');
+      // Önce son bilinen konum (anında gelir), sonra güncel konum
+      const last = await within(Location.getLastKnownPositionAsync({ maxAge: 10 * 60000 }), 3000);
+      if (last) goTo({ lat: last.coords.latitude, lng: last.coords.longitude });
+      // Güncel konum bazen hiç gelmeyebiliyor (kapalı alan, GPS kapalı); sonsuza kadar beklemeyelim
+      const pos = await within(Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), 12000);
+      const fix = pos ?? (last ? null : await within(Location.getLastKnownPositionAsync({ maxAge: 24 * 3600000 }), 3000));
+      if (fix) goTo({ lat: fix.coords.latitude, lng: fix.coords.longitude });
+      else if (!last) setNoFix(true);
+    } catch {
+      // İzin var ama konum alınamadı (örneğin telefonun konum ayarı kapalı)
+      setNoFix(true);
+    } finally {
+      setLocating(false);
+    }
+  };
+
+  // Sekmeler uygulama açılışında birlikte yüklendiği için konum, sekme ilk kez açıldığında istenir.
+  // İzin hiç sorulmadıysa burada sorulur; reddedildiyse tekrar sorulmaz ve Taksim gösterilir.
+  const located = useRef(false);
+  const active = usePathname() === '/nearby';
+  useEffect(() => {
+    if (!active || located.current) return;
+    const t = setTimeout(() => {
+      located.current = true;
+      locate(true);
+    }, 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active]);
+
 
   const stops = useAsync(() => getAllStops(), [], { enabled: layers.has('stops') });
   const rail = useAsync(async () => {
@@ -181,6 +209,7 @@ export default function Nearby() {
         <MapView
           style={{ flex: 1 }}
           center={[center.lat, center.lng]}
+          centerKey={focus}
           zoom={16}
           markers={markers}
           user={user}
@@ -189,13 +218,18 @@ export default function Nearby() {
         />
         <View style={styles.mapButtons}>
           {moved ? <Button title="Bu bölgede ara" onPress={() => setCenter(mapCenter)} color={Brand.blue} /> : null}
-          <Button title="Konumum" onPress={() => locate().catch(() => setPerm('denied'))} color={c.neutral} />
+          <Button title={locating ? 'Konum alınıyor' : 'Konumum'} onPress={() => locate(true, true)} color={c.neutral} disabled={locating} />
         </View>
       </View>
 
       {perm === 'denied' ? (
         <T dim size={13} style={{ padding: 12 }}>
-          Konum izni verilmedi. Haritayı kaydırıp &quot;Bu bölgede ara&quot; ile istediğin yeri görebilirsin.
+          Konum izni olmadığı için Taksim çevresi gösteriliyor. &quot;Konumum&quot; ile izin verebilir ya da haritayı kaydırıp &quot;Bu bölgede ara&quot; ile istediğin yere bakabilirsin.
+        </T>
+      ) : null}
+      {perm !== 'denied' && noFix ? (
+        <T dim size={13} style={{ padding: 12 }}>
+          Konumun şu an alınamadı, Taksim çevresi gösteriliyor. Telefonun konum ayarı açık mı, kontrol edip &quot;Konumum&quot;a tekrar bas.
         </T>
       ) : null}
       {stops.error ? (

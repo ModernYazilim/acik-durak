@@ -6,7 +6,8 @@ import { CaptchaRequired, DurakDetail, findStopKey, getPassingDetail } from '@/a
 import { getLinesAtStop, getStopArrivals, getStopInfo } from '@/api/iett';
 import { CaptchaSheet } from '@/components/captcha-sheet';
 import { MapView } from '@/components/map-view';
-import { Brand, Button, Card, Chip, Empty, ErrorBox, LineBadge, Loading, minutesColor, Row, SectionTitle, Separator, T, timeAgo } from '@/components/ui';
+import { Icon } from '@/components/icon';
+import { Brand, Button, Card, Chevron, Chip, Empty, ErrorBox, Eta, Group, LineBadge, Loading, minutesColor, Row, SectionTitle, Separator, T, timeAgo } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { remindArrival } from '@/components/home-cards';
@@ -81,14 +82,10 @@ https://www.iett.istanbul/StationDetail?dkod=${code}`,
           headerRight: () => (
             <View style={{ flexDirection: 'row', gap: 18, alignItems: 'center' }}>
               <Pressable hitSlop={10} onPress={share}>
-                <T size={20} color={c.textSecondary}>
-                  ⇪
-                </T>
+                <Icon name="share" size={22} color="#fff" />
               </Pressable>
               <Pressable hitSlop={10} onPress={() => toggleFavorite({ kind: 'stop', code, name, district: info.data?.district })}>
-                <T size={22} color={fav ? Brand.orange : c.textSecondary}>
-                  {fav ? '★' : '☆'}
-                </T>
+                <Icon name="star" size={24} color={fav ? Brand.rail : '#fff'} filled={!!fav} />
               </Pressable>
             </View>
           ),
@@ -109,7 +106,7 @@ https://www.iett.istanbul/StationDetail?dkod=${code}`,
 
         <View style={styles.head}>
           <View style={{ flex: 1 }}>
-            <T bold size={20}>
+            <T display bold size={26}>
               {name}
             </T>
             <T dim size={13}>
@@ -149,40 +146,31 @@ https://www.iett.istanbul/StationDetail?dkod=${code}`,
         {!arrivals.data && arrivals.loading ? <Loading /> : null}
         {arrivals.data && list.length === 0 ? <Empty text="Şu an yaklaşan otobüs görünmüyor" /> : null}
 
-        {list.map((a, i) => (
-          <View key={`${a.line}-${i}`}>
+        <Group>
+          {list.map((a, i) => (
             <Row
+              key={`${a.line}-${i}`}
               onPress={() => openItem({ kind: 'line', code: a.line, name: routeNames[a.line] ?? a.route })}
-              left={<LineBadge code={a.line} />}
+              left={<LineBadge code={a.line} color={a.line.startsWith('34') ? Brand.red : Brand.blue} />}
               title={a.route || routeNames[a.line] || a.line}
               subtitle={[a.time ? `Tahmini varış ${a.time}` : null, a.notStarted ? 'Henüz sefere başlamadı / sinyal yok' : null].filter(Boolean).join(' · ')}
               right={
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 {a.minutes !== undefined && a.minutes > 1 ? (
                   <Pressable hitSlop={8} onPress={() => remindArrival(a, name, code)}>
-                    <T size={18} color={c.textSecondary}>
-                      🔔
-                    </T>
+                    <Icon name="bell" size={22} color={c.neutral} />
                   </Pressable>
                 ) : null}
-                <View style={[styles.eta, { borderColor: minutesColor(a.minutes) }]}>
-                  <T bold size={20} color={minutesColor(a.minutes)}>
-                    {a.minutes ?? '-'}
-                  </T>
-                  <T dim size={10}>
-                    dk
-                  </T>
-                </View>
+                <Eta minutes={a.minutes} size={30} live />
                 </View>
               }
             />
-            <Separator />
-          </View>
-        ))}
+          ))}
+        </Group>
 
         <View style={{ padding: 16, gap: 8 }}>
           {detail ? null : (
-            <Button title="Araç detaylarını göster (kapı no, klima, wifi)" onPress={startDetail} color={Brand.blue} />
+            <Button title="Araç detaylarını göster (kapı no, klima, wifi)" onPress={startDetail} color={c.backgroundElement} textStyle={{ color: c.link }} />
           )}
           {detailErr ? <T size={13} color={Brand.red}>{detailErr}</T> : null}
         </View>
@@ -236,12 +224,17 @@ https://www.iett.istanbul/StationDetail?dkod=${code}`,
 
         <SectionTitle>Bu duraktan geçen hatlar</SectionTitle>
         {lines.loading && !lines.data ? <Loading /> : null}
-        {(lines.data ?? []).map((l) => (
-          <View key={l.code}>
-            <Row onPress={() => openItem({ kind: 'line', code: l.code, name: l.name })} left={<LineBadge code={l.code} />} title={l.name} right={<T dim>›</T>} />
-            <Separator />
-          </View>
-        ))}
+        <Group>
+          {(lines.data ?? []).map((l) => (
+            <Row
+              key={l.code}
+              onPress={() => openItem({ kind: 'line', code: l.code, name: l.name })}
+              left={<LineBadge code={l.code} color={l.code.startsWith('34') ? Brand.red : Brand.blue} />}
+              title={l.name}
+              right={<Chevron />}
+            />
+          ))}
+        </Group>
 
         {arrivals.data?.notes.length ? (
           <Card style={[styles.note, { marginTop: 16 }]}>
@@ -271,7 +264,6 @@ function Feature({ label }: { label: string }) {
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16 },
   chips: { gap: 8, paddingHorizontal: 16, paddingBottom: 8 },
-  eta: { width: 54, height: 48, borderRadius: 10, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   note: { marginHorizontal: 16, marginBottom: 8, gap: 6 },
   features: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center', marginTop: 2 },
 });

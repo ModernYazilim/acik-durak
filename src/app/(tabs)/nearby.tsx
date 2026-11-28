@@ -1,14 +1,14 @@
 import * as Location from 'expo-location';
 import { router, usePathname } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Linking, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { FlatList, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { getPiers } from '@/api/ferry';
 import { distanceM, getAllStops, getParks, getTaxiStands, nearestStops } from '@/api/ibb';
 import { getAllRailStations, getRailLines, RailStation } from '@/api/metro';
 import { MapMarker, MapView } from '@/components/map-view';
-import { Brand, Button, Chip, ErrorBox, Loading, Row, Separator, T } from '@/components/ui';
+import { Icon } from '@/components/icon';
+import { Brand, Button, Chip, ErrorBox, Hero, Loading, Row, Separator, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { openItem } from '@/lib/nav';
@@ -193,12 +193,8 @@ export default function Nearby() {
   const moved = distanceM(mapCenter, center) > 300;
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.background }} edges={['top']}>
-      <View style={{ paddingHorizontal: 16, paddingTop: 8 }}>
-        <T bold size={28}>
-          Yakınımda
-        </T>
-      </View>
+    <View style={{ flex: 1, backgroundColor: c.background }}>
+      <Hero title="Yakınımda" subtitle="Çevrendeki durak, istasyon ve iskeleler" />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={{ flexGrow: 0, flexShrink: 0 }}>
         {LAYERS.map((l) => (
           <Chip key={l.key} label={l.label} active={layers.has(l.key)} color={l.color} onPress={() => toggle(l.key)} />
@@ -218,18 +214,25 @@ export default function Nearby() {
         />
         <View style={styles.mapButtons}>
           {moved ? <Button title="Bu bölgede ara" onPress={() => setCenter(mapCenter)} color={Brand.blue} /> : null}
-          <Button title={locating ? 'Konum alınıyor' : 'Konumum'} onPress={() => locate(true, true)} color={c.neutral} disabled={locating} />
+          <Pressable
+            onPress={() => locate(true, true)}
+            disabled={locating}
+            accessibilityRole="button"
+            accessibilityLabel={locating ? 'Konum alınıyor' : 'Konumuma git'}
+            style={[styles.fab, { backgroundColor: c.surface, opacity: locating ? 0.6 : 1 }]}>
+            <Icon name="locate" size={24} color={Brand.blue} filled />
+          </Pressable>
         </View>
       </View>
 
       {perm === 'denied' ? (
         <T dim size={13} style={{ padding: 12 }}>
-          Konum izni olmadığı için Taksim çevresi gösteriliyor. &quot;Konumum&quot; ile izin verebilir ya da haritayı kaydırıp &quot;Bu bölgede ara&quot; ile istediğin yere bakabilirsin.
+          Konum izni olmadığı için Taksim çevresi gösteriliyor. Konum düğmesiyle izin verebilir ya da haritayı kaydırıp &quot;Bu bölgede ara&quot; ile istediğin yere bakabilirsin.
         </T>
       ) : null}
       {perm !== 'denied' && noFix ? (
         <T dim size={13} style={{ padding: 12 }}>
-          Konumun şu an alınamadı, Taksim çevresi gösteriliyor. Telefonun konum ayarı açık mı, kontrol edip &quot;Konumum&quot;a tekrar bas.
+          Konumun şu an alınamadı, Taksim çevresi gösteriliyor. Telefonun konum ayarı açık mı, kontrol edip konum düğmesine tekrar bas.
         </T>
       ) : null}
       {stops.error ? (
@@ -251,16 +254,21 @@ export default function Nearby() {
             left={<View style={[styles.dot, { backgroundColor: LAYERS.find((l) => l.key === item.layer)!.color }]} />}
             title={item.name}
             subtitle={item.sub}
-            right={<T dim size={13}>{item.dist < 1000 ? `${Math.round(item.dist)} m` : `${(item.dist / 1000).toFixed(1)} km`}</T>}
+            right={
+              <T display size={17}>
+                {item.dist < 1000 ? `${Math.round(item.dist)} m` : `${(item.dist / 1000).toFixed(1)} km`}
+              </T>
+            }
           />
         )}
       />
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  chips: { gap: 8, paddingHorizontal: 16, paddingVertical: 10 },
-  mapButtons: { position: 'absolute', right: 10, bottom: 10, gap: 6, alignItems: 'flex-end' },
+  chips: { gap: 8, paddingHorizontal: 16, paddingVertical: 12 },
+  mapButtons: { position: 'absolute', right: 12, bottom: 12, gap: 8, alignItems: 'flex-end' },
+  fab: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', elevation: 4, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
   dot: { width: 14, height: 14, borderRadius: 7 },
 });

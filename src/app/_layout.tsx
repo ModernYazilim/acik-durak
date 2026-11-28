@@ -1,12 +1,14 @@
+import { BarlowSemiCondensed_600SemiBold, BarlowSemiCondensed_700Bold, useFonts } from '@expo-google-fonts/barlow-semi-condensed';
 import * as Notifications from 'expo-notifications';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { Brand } from '@/components/ui';
 import { UpdateGate } from '@/components/update-gate';
-import { Colors } from '@/constants/theme';
+import { Colors, Display } from '@/constants/theme';
 import '@/lib/reminders';
 import { openItem } from '@/lib/nav';
 import { trackOpenAndMaybeAsk } from '@/lib/rating';
@@ -26,7 +28,11 @@ const navTheme = (dark: boolean) => {
 
 export default function RootLayout() {
   const scheme = useColorScheme();
-  const { ready } = useStore();
+  const store = useStore();
+  const [fontsLoaded, fontError] = useFonts({ BarlowSemiCondensed_600SemiBold, BarlowSemiCondensed_700Bold });
+  // Yazı tipi yüklenemezse sistem yazı tipiyle devam edilir
+  const ready = store.ready && (fontsLoaded || !!fontError);
+  const hero = Colors[scheme === 'dark' ? 'dark' : 'light'].hero;
 
   useEffect(() => {
     if (!ready) return;
@@ -55,8 +61,16 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={navTheme(scheme === 'dark')}>
+      <StatusBar style="light" />
       <UpdateGate>
-        <Stack screenOptions={{ headerBackTitle: 'Geri' }}>
+        <Stack
+          screenOptions={{
+            headerBackTitle: 'Geri',
+            headerStyle: { backgroundColor: hero },
+            headerTintColor: '#fff',
+            headerTitleStyle: { fontFamily: Display.bold, fontSize: 21 },
+            headerShadowVisible: false,
+          }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="stop/[code]" options={{ title: 'Durak' }} />
           <Stack.Screen name="line/[code]" options={{ title: 'Hat' }} />

@@ -3,12 +3,14 @@ import { RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { getEquipmentStatus, getRailLines, getRailStatuses } from '@/api/metro';
-import { Brand, Card, ErrorBox, LineBadge, Loading, Row, SectionTitle, Separator, T } from '@/components/ui';
+import { Brand, Card, ErrorBox, Group, LineBadge, Loading, Row, Section, SectionTitle, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 
 const GROUP = (code: string) =>
   code.startsWith('M') ? 'Metro' : code.startsWith('T') && !code.startsWith('TF') ? 'Tramvay' : code.startsWith('F') ? 'Füniküler' : 'Teleferik';
+
+const MODE_COLOR: Record<string, string> = { Metro: Brand.red, Tramvay: Brand.blue, Füniküler: Brand.orange, Teleferik: Brand.green };
 
 export default function RailHome() {
   const c = useTheme();
@@ -67,38 +69,40 @@ export default function RailHome() {
           </View>
         ) : null}
 
-        <View style={{ padding: 16 }}>
-          <ErrorBox error={lines.error} onRetry={lines.reload} />
-        </View>
+        {lines.error ? (
+          <View style={{ padding: 16 }}>
+            <ErrorBox error={lines.error} onRetry={lines.reload} />
+          </View>
+        ) : null}
         {lines.loading && !lines.data ? <Loading /> : null}
 
         {groups
           .filter((g) => g.items.length)
           .map(({ g, items }) => (
-            <View key={g}>
-              <SectionTitle>{g}</SectionTitle>
-              {items.map((l) => (
-                <View key={l.id}>
+            <Section key={g} title={g} accent={MODE_COLOR[g]} hint={`${items.length} hat`}>
+              <Group>
+                {items.map((l) => (
                   <Row
+                    key={l.id}
                     onPress={() => router.push({ pathname: '/rail/[id]', params: { id: String(l.id), name: l.code } })}
                     left={<LineBadge code={l.code} color={l.color} />}
                     title={l.name}
                     subtitle={[l.first && l.last ? `${l.first} - ${l.last}` : '', disrupted.has(l.id) ? 'Aksaklık var' : ''].filter(Boolean).join(' · ')}
                     right={<T dim>›</T>}
                   />
-                  <Separator />
-                </View>
-              ))}
-            </View>
+                ))}
+              </Group>
+            </Section>
           ))}
 
-        <SectionTitle>Marmaray</SectionTitle>
-        <Card style={{ marginHorizontal: 16, gap: 4 }}>
-          <T bold>Halkalı - Gebze banliyö hattı</T>
-          <T dim size={13}>
-            TCDD Taşımacılık işletiyor, herkese açık bir canlı veri servisi yok. Sefer aralığı Halkalı - Gebze arasında yaklaşık 15 dk, Zeytinburnu - Maltepe arasında yaklaşık 8 dk. Bu değerler resmi kaynaktan değil, değişebilir.
-          </T>
-        </Card>
+        <Section title="Marmaray" accent={Brand.navy}>
+          <Card style={{ marginHorizontal: 16, gap: 4 }}>
+            <T bold>Halkalı - Gebze banliyö hattı</T>
+            <T dim size={13}>
+              TCDD Taşımacılık işletiyor, herkese açık bir canlı veri servisi yok. Sefer aralığı Halkalı - Gebze arasında yaklaşık 15 dk, Zeytinburnu - Maltepe arasında yaklaşık 8 dk. Bu değerler resmi kaynaktan değil, değişebilir.
+            </T>
+          </Card>
+        </Section>
       </ScrollView>
     </SafeAreaView>
   );

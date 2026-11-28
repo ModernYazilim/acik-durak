@@ -1,8 +1,10 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { getFerryTimetable } from '@/api/ferry';
+import { getFerryTimetable, locatePiers } from '@/api/ferry';
+import { PIERS } from '@/api/ferry-piers';
+import { MapView } from '@/components/map-view';
 import { Brand, Card, Chip, Empty, ErrorBox, Loading, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
@@ -28,6 +30,18 @@ export default function FerryLine() {
   const now = new Date();
   const nowMin = now.getHours() * 60 + now.getMinutes();
   const table = tables.data?.[idx];
+
+  // Güzergah: sefer tablosundaki iskele sırası. En az iki iskele haritada bulunursa gösterilir.
+  // Tablo yoksa hat adından ("KADIKÖY - KARAKÖY - BEŞİKTAŞ") çıkarılır.
+  const route = useMemo(() => {
+    const names = table?.columns.length
+      ? table.columns.map((col) => col.pier)
+      : (name ?? '')
+          .replace(/ (HATTI|RİNG HATTI|Hattı|Ring Hattı)$/, '')
+          .split(/\s*-\s*/)
+          .filter(Boolean);
+    return locatePiers(names, PIERS);
+  }, [table, name]);
   const nextRow = table?.rows.findIndex((r) => {
     const m = toMin(r[0] ?? '');
     return m !== null && m >= nowMin;
@@ -52,6 +66,23 @@ export default function FerryLine() {
         <View style={{ padding: 16 }}>
           <ErrorBox error={tables.error} onRetry={tables.reload} />
         </View>
+        {route.length >= 2 ? (
+          <View style={[styles.map, { borderColor: c.border }]}>
+            <MapView
+              style={{ flex: 1 }}
+              fit={route.map((p) => p.name).join('|')}
+              lines={[{ coords: route.map((p) => [p.lat, p.lng] as [number, number]), color: Brand.ferry, width: 4, dashed: true }]}
+              markers={route.map((p, i) => ({
+                id: `${i}`,
+                lat: p.lat,
+                lng: p.lng,
+                color: i === 0 ? Brand.ferry : Brand.navy,
+                label: p.name,
+                kind: 'badge' as const,
+              }))}
+            />
+          </View>
+        ) : null}
         {tables.data?.length === 0 ? <Empty text="Sefer tablosu bulunamadı" /> : null}
 
         {tables.data && tables.data.length > 1 ? (
@@ -61,6 +92,7 @@ export default function FerryLine() {
             ))}
           </View>
         ) : null}
+
 
         {table ? (
           <>
@@ -131,6 +163,7 @@ export default function FerryLine() {
 }
 
 const styles = StyleSheet.create({
+  map: { height: 220, marginHorizontal: 16, marginBottom: 16, borderRadius: 14, borderWidth: 1, overflow: 'hidden' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 16, paddingTop: 0 },
   tr: { flexDirection: 'row' },
   td: { width: 96, paddingVertical: 8, paddingHorizontal: 6, alignItems: 'center' },

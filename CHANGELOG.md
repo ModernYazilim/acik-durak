@@ -4,6 +4,11 @@ Bu dosyada her sürümdeki önemli değişiklikler yer alır.
 
 ## Yayınlanmadı
 
+### Düzeltilenler
+
+- Vapur seferleri: tarife seçenekleri hep "Yön kalkışlı" görünüyordu, artık kalkış iskelesi ve gün ayrı seçiliyor, bugünün tarifesi otomatik açılıyor
+- Bazı vapur hatlarında sefer tablosu okunamıyordu
+
 ### Eklenenler
 
 - Otobüs: hat ve durak arama, duraktaki yaklaşan otobüsler, canlı araç konumları, sefer saatleri, araç özellikleri

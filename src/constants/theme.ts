@@ -10,8 +10,11 @@ import { Platform } from 'react-native';
 export const Colors = {
   light: {
     text: '#1A2033',
-    background: '#FAFAFC',
-    backgroundElement: '#EEF0F4',
+    background: '#F2F4F8',
+    backgroundElement: '#E7EAF0',
+    // Kart ve grup yüzeyi: zeminden ayrışsın diye zeminden açık, ince çerçeveli
+    surface: '#FDFDFE',
+    border: '#DDE1E9',
     backgroundSelected: '#DFE3EA',
     textSecondary: '#5B6478',
     neutral: '#6B7385',
@@ -25,6 +28,8 @@ export const Colors = {
     text: '#E6E9F0',
     background: '#0F1524',
     backgroundElement: '#1A2235',
+    surface: '#182033',
+    border: '#2A3550',
     backgroundSelected: '#273149',
     textSecondary: '#9AA3B5',
     neutral: '#4A556E',

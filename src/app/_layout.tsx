@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { Brand } from '@/components/ui';
+import { UpdateGate } from '@/components/update-gate';
 import { Colors } from '@/constants/theme';
 import '@/lib/reminders';
 import { openItem } from '@/lib/nav';
@@ -54,24 +55,26 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={navTheme(scheme === 'dark')}>
-      <Stack screenOptions={{ headerBackTitle: 'Geri' }}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="stop/[code]" options={{ title: 'Durak' }} />
-        <Stack.Screen name="line/[code]" options={{ title: 'Hat' }} />
-        <Stack.Screen name="rail/[id]" options={{ title: 'Raylı sistem' }} />
-        <Stack.Screen name="ferry/line" options={{ title: 'Vapur seferleri' }} />
-        <Stack.Screen name="parking" options={{ title: 'İSPARK otoparkları' }} />
-        <Stack.Screen name="announcements" options={{ title: 'Duyurular' }} />
-        <Stack.Screen name="fares" options={{ title: 'Ücret tarifesi' }} />
-        <Stack.Screen name="traffic" options={{ title: 'Trafik durumu' }} />
-        <Stack.Screen name="profile" options={{ title: 'Profil ve ayarlar' }} />
-        <Stack.Screen name="favorites" options={{ title: 'Favorilerim' }} />
-        <Stack.Screen name="favorite-edit" options={{ title: 'Favoriyi düzenle', presentation: 'modal' }} />
-        <Stack.Screen name="reminders" options={{ title: 'Hatırlatıcılar' }} />
-        <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
-        <Stack.Screen name="place-picker" options={{ title: 'Konum seç' }} />
-        <Stack.Screen name="restore" options={{ title: 'Yedekten geri yükle', presentation: 'modal' }} />
-      </Stack>
+      <UpdateGate>
+        <Stack screenOptions={{ headerBackTitle: 'Geri' }}>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="stop/[code]" options={{ title: 'Durak' }} />
+          <Stack.Screen name="line/[code]" options={{ title: 'Hat' }} />
+          <Stack.Screen name="rail/[id]" options={{ title: 'Raylı sistem' }} />
+          <Stack.Screen name="ferry/line" options={{ title: 'Vapur seferleri' }} />
+          <Stack.Screen name="parking" options={{ title: 'İSPARK otoparkları' }} />
+          <Stack.Screen name="announcements" options={{ title: 'Duyurular' }} />
+          <Stack.Screen name="fares" options={{ title: 'Ücret tarifesi' }} />
+          <Stack.Screen name="traffic" options={{ title: 'Trafik durumu' }} />
+          <Stack.Screen name="profile" options={{ title: 'Profil ve ayarlar' }} />
+          <Stack.Screen name="favorites" options={{ title: 'Favorilerim' }} />
+          <Stack.Screen name="favorite-edit" options={{ title: 'Favoriyi düzenle', presentation: 'modal' }} />
+          <Stack.Screen name="reminders" options={{ title: 'Hatırlatıcılar' }} />
+          <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
+          <Stack.Screen name="place-picker" options={{ title: 'Konum seç' }} />
+          <Stack.Screen name="restore" options={{ title: 'Yedekten geri yükle', presentation: 'modal' }} />
+        </Stack>
+      </UpdateGate>
     </ThemeProvider>
   );
 }

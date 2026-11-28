@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Alert, Pressable, ScrollView, Share, StyleSheet, TextInput, View } from 'react-native';
 
 import { PlaceButton } from '@/components/place-button';
-import { Avatar, Brand, ChoiceRow, Row, SectionTitle, Separator, T, ToggleRow } from '@/components/ui';
+import { Avatar, Brand, Chevron, ChoiceRow, Row, SectionTitle, Separator, T, ToggleRow } from '@/components/ui';
 import { useTheme } from '@/hooks/use-theme';
 import { openStorePage } from '@/lib/rating';
 import { actions, exportBackup, PROFILE_COLORS, useStore } from '@/lib/store';
@@ -74,13 +74,13 @@ export default function ProfileScreen() {
       </View>
 
       <SectionTitle>Kişisel</SectionTitle>
-      <Row onPress={() => router.push('/favorites')} title="Favorilerim" subtitle={`${favorites.length} kayıt · sırala, yeniden adlandır, sil`} right={<T dim>›</T>} />
+      <Row onPress={() => router.push('/favorites')} title="Favorilerim" subtitle={`${favorites.length} kayıt · sırala, yeniden adlandır, sil`} right={<Chevron />} />
       <Separator />
       <Row
         onPress={() => router.push('/reminders')}
         title="Hatırlatıcılar"
         subtitle={reminders.length ? `${reminders.length} aktif hatırlatıcı` : 'Aktif hatırlatıcı yok'}
-        right={<T dim>›</T>}
+        right={<Chevron />}
       />
 
       <SectionTitle>Görünüm</SectionTitle>

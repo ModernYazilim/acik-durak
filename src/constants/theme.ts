@@ -5,31 +5,31 @@
 
 import { Platform } from 'react-native';
 
-// Simgedeki lacivert tonundan türetilmiş, saf siyah ve saf beyaz kullanılmayan palet.
-// Koyu modda zemin lacivert, metin kırık beyaz; uzun kullanımda gözü daha az yorar.
+// Tabela dili: lacivert başlık bandı, çerçevesiz beyaz yüzeyler, sakin gri zemin.
+// Saf siyah ve saf beyaz metin kullanılmaz; koyu modda zemin lacivertin koyusu.
 export const Colors = {
   light: {
-    text: '#1A2033',
-    background: '#F2F4F8',
-    backgroundElement: '#E7EAF0',
-    // Kart ve grup yüzeyi: zeminden ayrışsın diye zeminden açık, ince çerçeveli
-    surface: '#FDFDFE',
-    border: '#DDE1E9',
-    backgroundSelected: '#DFE3EA',
-    textSecondary: '#5B6478',
+    text: '#141A2B',
+    background: '#F1F2F5',
+    backgroundElement: '#E8EAEF',
+    surface: '#FFFFFF',
+    border: '#E2E5EB',
+    backgroundSelected: '#DDE1E8',
+    textSecondary: '#5A6275',
     neutral: '#6B7385',
     link: '#0B5CAD',
-    warnBackground: '#FFF3D6',
-    warnText: '#7A4A00',
+    warnBackground: '#FFF1CC',
+    warnText: '#6B4100',
     seaSoft: '#E1F1FA',
     redSoft: '#FCE6E7',
+    hero: '#101C3A',
   },
   dark: {
-    text: '#E6E9F0',
-    background: '#0F1524',
-    backgroundElement: '#1A2235',
-    surface: '#182033',
-    border: '#2A3550',
+    text: '#E8EBF2',
+    background: '#0A0F1C',
+    backgroundElement: '#1B2337',
+    surface: '#151C2D',
+    border: '#252E45',
     backgroundSelected: '#273149',
     textSecondary: '#9AA3B5',
     neutral: '#4A556E',
@@ -38,7 +38,14 @@ export const Colors = {
     warnText: '#F2C76B',
     seaSoft: '#15354D',
     redSoft: '#3D1C24',
+    hero: '#131D3B',
   },
+} as const;
+
+// Başlık, hat plakası ve dakika rakamlarında kullanılan tabela yazı tipi
+export const Display = {
+  bold: 'BarlowSemiCondensed_700Bold',
+  semi: 'BarlowSemiCondensed_600SemiBold',
 } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;

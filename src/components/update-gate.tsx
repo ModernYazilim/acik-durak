@@ -1,7 +1,7 @@
 // Zorunlu güncelleme: Google Play'de daha yeni sürüm varsa tam ekran (immediate) güncelleme başlatılır.
 // Kullanıcı Play penceresini kapatırsa uygulama kullanılamaz, bu ekran güncellemeye yönlendirir.
 // Expo Go ve iOS'ta (henüz mağazada değil) devre dışı.
-import Constants from 'expo-constants';
+import { requireOptionalNativeModule } from 'expo';
 import { ReactNode, useEffect, useState } from 'react';
 import { AppState, Platform, Pressable, StyleSheet, View } from 'react-native';
 
@@ -13,7 +13,7 @@ type Updates = typeof import('expo-in-app-updates');
 
 // Yerel modül Expo Go'da yok, sadece gerçek build'de yüklenir
 async function loadUpdates(): Promise<Updates | null> {
-  if (Platform.OS !== 'android' || Constants.executionEnvironment === 'storeClient') return null;
+  if (Platform.OS !== 'android' || !requireOptionalNativeModule('ExpoInAppUpdates')) return null;
   try {
     return await import('expo-in-app-updates');
   } catch {

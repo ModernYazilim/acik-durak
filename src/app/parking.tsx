@@ -4,6 +4,7 @@ import { FlatList, Linking, Platform, Pressable, TextInput, View } from 'react-n
 
 import { getParkDetail, getParks, Park } from '@/api/ibb';
 import { MapView } from '@/components/map-view';
+import { Icon } from '@/components/icon';
 import { Brand, Button, Card, Empty, ErrorBox, Loading, Separator, T, timeAgo } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
@@ -65,7 +66,7 @@ export default function Parking() {
               {sel.name}
             </T>
             <Pressable onPress={() => setSelected(null)} hitSlop={8}>
-              <T dim>✕</T>
+              <Icon name="close" size={20} />
             </Pressable>
           </View>
           <T size={14} color={fillColor(sel)} bold>

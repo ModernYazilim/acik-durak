@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Brand, Card, T } from '@/components/ui';
+import { Icon } from '@/components/icon';
+import { Brand, Card, IconTile, T } from '@/components/ui';
 import { useStore } from '@/lib/store';
 
 export function PlaceButton({ slot, label }: { slot: 'home' | 'work'; label: string }) {
@@ -10,18 +11,14 @@ export function PlaceButton({ slot, label }: { slot: 'home' | 'work'; label: str
   return (
     <Pressable onPress={() => router.push({ pathname: '/place-picker', params: { slot } })}>
       <Card style={styles.card}>
-        <T size={22} style={styles.icon}>
-          {slot === 'home' ? '⌂' : '▣'}
-        </T>
+        <IconTile name={slot === 'home' ? 'home' : 'work'} color={Brand.navy} />
         <View style={{ flex: 1 }}>
-          <T bold>{label}</T>
+          <T style={{ fontWeight: '600' }}>{label}</T>
           <T dim size={13} numberOfLines={1}>
             {place ? (place.stopName ? `${place.label} · ${place.stopName} durağı` : place.label) : 'Eklemek için dokun'}
           </T>
         </View>
-        <T color={place ? Brand.green : Brand.blue} bold size={18}>
-          {place ? '✓' : '+'}
-        </T>
+        <Icon name={place ? 'check' : 'add'} size={22} color={place ? Brand.green : Brand.blue} />
       </Card>
     </Pressable>
   );
@@ -29,5 +26,4 @@ export function PlaceButton({ slot, label }: { slot: 'home' | 'work'; label: str
 
 const styles = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  icon: { width: 30, textAlign: 'center' },
 });

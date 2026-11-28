@@ -21,6 +21,10 @@ on:
         description: Build bitince mağazaya gönder ve incelemeye al
         type: boolean
         default: true
+      build_id:
+        description: Yeni build almadan, bitmiş bir EAS build'ini mağazaya gönder (build ID)
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -54,8 +58,16 @@ jobs:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
 
+      # Bitmiş bir build'i yeniden build almadan mağazaya gönderir.
+      - name: Var olan build'i mağazaya gönder
+        if: inputs.build_id != ''
+        env:
+          BUILD_ID: ${{ inputs.build_id }}
+        run: eas submit --platform android --profile production --id "$BUILD_ID" --non-interactive --wait
+
       # Build EAS sunucularında alınır. Gönderim açıksa bitince mağazaya otomatik yüklenir.
       - name: Build ve mağazaya gönderim
+        if: inputs.build_id == ''
         env:
           PLATFORM: ${{ inputs.platform || vars.STORE_PLATFORMS || 'android' }}
           SUBMIT: ${{ github.event_name == 'push' || inputs.submit }}

@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { getFerryTimetable, locatePiers } from '@/api/ferry';
 import { PIERS } from '@/api/ferry-piers';
 import { MapView } from '@/components/map-view';
+import { Icon } from '@/components/icon';
 import { Brand, Card, Chip, Empty, ErrorBox, Loading, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
@@ -74,9 +75,7 @@ export default function FerryLine() {
           title: name ?? 'Vapur seferleri',
           headerRight: () => (
             <Pressable hitSlop={10} onPress={() => toggleFavorite({ kind: 'ferry', code: path, name: name ?? path })}>
-              <T size={22} color={fav ? Brand.orange : c.textSecondary}>
-                {fav ? '★' : '☆'}
-              </T>
+              <Icon name="star" size={24} color={fav ? Brand.rail : '#fff'} filled={!!fav} />
             </Pressable>
           ),
         }}

@@ -4,6 +4,11 @@ Bu dosyada her sürümdeki önemli değişiklikler yer alır.
 
 ## Yayınlanmadı
 
+### Değişenler
+
+- Yeni tasarım: lacivert başlık bandı, tabela yazı tipiyle iri hat plakaları ve dakika rakamları, tek tip ikon seti, çerçevesiz beyaz yüzeyler
+- Ana sayfada favori duraklar durak tabelası gibi listeleniyor, ev ve iş kısayolları arama kutusunun altında
+
 ### Düzeltilenler
 
 - Vapur seferleri: tarife seçenekleri hep "Yön kalkışlı" görünüyordu, artık kalkış iskelesi ve gün ayrı seçiliyor, bugünün tarifesi otomatik açılıyor

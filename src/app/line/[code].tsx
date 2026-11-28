@@ -5,6 +5,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-n
 import { getLiveBuses, getLineMeta } from '@/api/ibb';
 import { getLineAlerts, getLineNotes, getRouteShape, getRouteStops, getRouteVariants, getTimetable } from '@/api/iett';
 import { MapLine, MapMarker, MapView } from '@/components/map-view';
+import { Icon } from '@/components/icon';
 import { Brand, Card, Chip, Empty, ErrorBox, LineBadge, Loading, Row, SectionTitle, Separator, T, timeAgo } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
@@ -99,9 +100,7 @@ export default function LineScreen() {
           title: code,
           headerRight: () => (
             <Pressable hitSlop={10} onPress={() => toggleFavorite({ kind: 'line', code, name })}>
-              <T size={22} color={fav ? Brand.orange : c.textSecondary}>
-                {fav ? '★' : '☆'}
-              </T>
+              <Icon name="star" size={24} color={fav ? Brand.rail : '#fff'} filled={!!fav} />
             </Pressable>
           ),
         }}
@@ -110,7 +109,7 @@ export default function LineScreen() {
         <View style={styles.head}>
           <LineBadge code={code} color={code.startsWith('34') ? Brand.red : Brand.blue} />
           <View style={{ flex: 1 }}>
-            <T bold size={16} numberOfLines={2}>
+            <T size={16} numberOfLines={2} style={{ fontWeight: '700' }}>
               {name}
             </T>
             <T dim size={12}>
@@ -145,7 +144,11 @@ export default function LineScreen() {
         {tab === 'map' ? (
           <View style={{ flex: 1 }}>
             {shapes.loading && !shapes.data ? <Loading label="Güzergah yükleniyor" /> : null}
-            <ErrorBox error={shapes.error ?? live.error} onRetry={() => (shapes.reload(), live.reload())} />
+            {shapes.error ?? live.error ? (
+              <View style={{ paddingHorizontal: 16, paddingBottom: 10 }}>
+                <ErrorBox error={shapes.error ?? live.error} onRetry={() => (shapes.reload(), live.reload())} />
+              </View>
+            ) : null}
             <MapView style={{ flex: 1 }} lines={mapLines} markers={mapMarkers} fit={shapes.data ? code : false} />
             <View style={[styles.legend, { backgroundColor: c.background }]}>
               <Legend color={DIR_COLORS.G} label={shapes.data?.G ? `${shapes.data.G.stops[0]?.name ?? ''} kalkışlı` : 'Gidiş'} />

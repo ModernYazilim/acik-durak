@@ -13,7 +13,10 @@ import {
   ViewProps,
   ViewStyle,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Icon, IconName } from '@/components/icon';
+import { Display } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 // Simgedeki renkler: kırmızı otobüs, sarı raylı sistem, mavi deniz, lacivert zemin
@@ -27,14 +30,26 @@ export const Brand = {
   navy: '#101C3A',
 };
 
-export function T({ style, dim, bold, size, color, ...p }: TextProps & { dim?: boolean; bold?: boolean; size?: number; color?: string }) {
+// Lacivert başlık bandı üzerindeki ikincil metin
+export const HERO_DIM = 'rgba(255,255,255,0.68)';
+
+/** display: başlık, plaka ve rakamlarda kullanılan tabela yazı tipi. */
+export function T({
+  style,
+  dim,
+  bold,
+  display,
+  size,
+  color,
+  ...p
+}: TextProps & { dim?: boolean; bold?: boolean; display?: boolean; size?: number; color?: string }) {
   const c = useTheme();
   return (
     <Text
       {...p}
       style={[
         { color: color ?? (dim ? c.textSecondary : c.text), fontSize: size ?? 15 },
-        bold && { fontWeight: '700' },
+        display ? { fontFamily: bold ? Display.bold : Display.semi } : bold && { fontWeight: '700' },
         style,
       ]}
     />
@@ -43,30 +58,53 @@ export function T({ style, dim, bold, size, color, ...p }: TextProps & { dim?: b
 
 export function Card({ style, ...p }: ViewProps) {
   const c = useTheme();
-  return <View {...p} style={[styles.card, { backgroundColor: c.surface, borderColor: c.border }, style]} />;
+  return <View {...p} style={[styles.card, { backgroundColor: c.surface }, style]} />;
 }
 
-/** Ekrandaki ayrı bir bölüm: renkli işaretli başlık, isteğe bağlı açıklama ve içerik. */
+/** Sekme ekranlarının üstündeki lacivert başlık bandı. Durum çubuğunun altına kadar uzanır. */
+export function Hero({ title, subtitle, right, children }: { title?: string; subtitle?: string; right?: ReactNode; children?: ReactNode }) {
+  const c = useTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={[styles.hero, { backgroundColor: c.hero, paddingTop: insets.top + 12 }]}>
+      {title ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ flex: 1 }}>
+            <T display bold size={30} color="#fff" accessibilityRole="header">
+              {title}
+            </T>
+            {subtitle ? (
+              <T size={13} color={HERO_DIM}>
+                {subtitle}
+              </T>
+            ) : null}
+          </View>
+          {right}
+        </View>
+      ) : null}
+      {children}
+    </View>
+  );
+}
+
+/** Ekrandaki ayrı bir bölüm: başlık, isteğe bağlı açıklama ve içerik. */
 export function Section({
   title,
-  accent = Brand.red,
   right,
   hint,
   children,
   first,
 }: {
   title: string;
-  accent?: string;
   right?: ReactNode;
   hint?: string;
   children?: ReactNode;
   first?: boolean;
 }) {
   return (
-    <View style={{ marginTop: first ? 8 : 28 }}>
+    <View style={{ marginTop: first ? 18 : 28 }}>
       <View style={styles.sectionHead}>
-        <View style={[styles.sectionMark, { backgroundColor: accent }]} />
-        <T bold size={18} style={{ flex: 1 }} accessibilityRole="header">
+        <T display bold size={21} style={{ flex: 1 }} accessibilityRole="header">
           {title}
         </T>
         {right}
@@ -81,13 +119,13 @@ export function Section({
   );
 }
 
-/** Satırları tek bir kart yüzeyinde, aralarında çizgiyle toplar. */
+/** Satırları tek bir beyaz yüzeyde, aralarında ince çizgiyle toplar. */
 export function Group({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const c = useTheme();
   const items = Children.toArray(children).filter(Boolean);
   if (!items.length) return null;
   return (
-    <View style={[styles.group, { backgroundColor: c.surface, borderColor: c.border }, style]}>
+    <View style={[styles.group, { backgroundColor: c.surface }, style]}>
       {items.map((child, i) => (
         <Fragment key={i}>
           {i > 0 ? <Separator /> : null}
@@ -121,7 +159,13 @@ export function Row({
       style={({ pressed }) => [styles.row, { backgroundColor: pressed ? c.backgroundSelected : 'transparent' }, style]}>
       {left}
       <View style={{ flex: 1, gap: 2 }}>
-        {typeof title === 'string' ? <T bold numberOfLines={2}>{title}</T> : title}
+        {typeof title === 'string' ? (
+          <T numberOfLines={2} style={{ fontWeight: '600' }}>
+            {title}
+          </T>
+        ) : (
+          title
+        )}
         {subtitle ? typeof subtitle === 'string' ? <T dim size={13} numberOfLines={2}>{subtitle}</T> : subtitle : null}
       </View>
       {right}
@@ -129,6 +173,13 @@ export function Row({
   );
 }
 
+/** Satır sonundaki "devamı var" oku. */
+export function Chevron() {
+  const c = useTheme();
+  return <Icon name="chevron" size={20} color={c.neutral} />;
+}
+
+/** Hat plakası: otobüs tabelasındaki gibi dolu renk üzerine iri hat kodu. */
 export function LineBadge({ code, color = Brand.blue, style }: { code: string; color?: string; style?: StyleProp<ViewStyle> }) {
   return (
     <View style={[styles.badge, { backgroundColor: color }, style]}>
@@ -139,18 +190,51 @@ export function LineBadge({ code, color = Brand.blue, style }: { code: string; c
   );
 }
 
+/** Dolu renkli ikon kutusu: liste satırlarının solunda. */
+export function IconTile({ name, color = Brand.blue, size = 40 }: { name: IconName; color?: string; size?: number }) {
+  return (
+    <View style={{ width: size, height: size, borderRadius: size * 0.3, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name={name} size={size * 0.55} color="#fff" filled />
+    </View>
+  );
+}
+
+/** Kalan dakika: iri tabela rakamı. 3 dakika ve altı kırmızı. */
+export function Eta({ minutes, size = 26, live }: { minutes?: number; size?: number; live?: boolean }) {
+  const c = useTheme();
+  const soon = minutes !== undefined && minutes <= 3;
+  const now = minutes !== undefined && minutes <= 0;
+  return (
+    <View style={styles.eta}>
+      {live && minutes !== undefined ? <Icon name="live" size={13} color={Brand.green} style={{ alignSelf: 'flex-start', marginTop: 2 }} /> : null}
+      <T display bold size={now ? size * 0.7 : size} color={soon ? Brand.red : c.text}>
+        {minutes === undefined ? '-' : now ? 'şimdi' : minutes}
+      </T>
+      {minutes !== undefined && !now ? (
+        <T size={12} color={soon ? Brand.red : c.textSecondary}>
+          dk
+        </T>
+      ) : null}
+    </View>
+  );
+}
+
 export function SectionTitle({ children, right }: { children: ReactNode; right?: ReactNode }) {
   return (
     <View style={styles.section}>
-      <T dim bold size={13} style={{ letterSpacing: 0.5 }}>
-        {typeof children === 'string' ? children.toLocaleUpperCase('tr-TR') : children}
-      </T>
+      {typeof children === 'string' ? (
+        <T display bold size={19} style={{ flex: 1 }} accessibilityRole="header">
+          {children}
+        </T>
+      ) : (
+        children
+      )}
       {right}
     </View>
   );
 }
 
-/** Seçilebilir etiket. Seçiliyken dolu renk ve onay işareti, değilken çerçeveli ve sönük. */
+/** Seçilebilir etiket. Seçiliyken dolu renk ve onay işareti, değilken beyaz. */
 export function Chip({ label, active, onPress, color }: { label: string; active?: boolean; onPress?: () => void; color?: string }) {
   const c = useTheme();
   const tint = color ?? Brand.blue;
@@ -161,17 +245,11 @@ export function Chip({ label, active, onPress, color }: { label: string; active?
       accessibilityState={{ selected: !!active }}
       style={({ pressed }) => [
         styles.chip,
-        active
-          ? { backgroundColor: tint, borderColor: tint }
-          : { backgroundColor: c.surface, borderColor: c.border },
+        active ? { backgroundColor: tint, borderColor: tint } : { backgroundColor: c.surface, borderColor: c.border },
         pressed && { opacity: 0.75 },
       ]}>
-      {active ? (
-        <Text style={styles.chipCheck}>✓</Text>
-      ) : (
-        <View style={[styles.chipDot, { borderColor: tint }]} />
-      )}
-      <Text style={{ color: active ? '#fff' : c.textSecondary, fontWeight: active ? '700' : '500', fontSize: 13 }}>{label}</Text>
+      {active ? <Icon name="check" size={15} color="#fff" /> : null}
+      <Text style={{ color: active ? '#fff' : c.text, fontWeight: '600', fontSize: 14 }}>{label}</Text>
     </Pressable>
   );
 }
@@ -217,7 +295,7 @@ export function Empty({ text }: { text: string }) {
 
 export function Separator() {
   const c = useTheme();
-  return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: c.backgroundSelected, marginLeft: 16 }} />;
+  return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: c.border, marginLeft: 16 }} />;
 }
 
 export function Avatar({ name, color, size = 44 }: { name?: string; color?: string; size?: number }) {
@@ -230,7 +308,7 @@ export function Avatar({ name, color, size = 44 }: { name?: string; color?: stri
       .join('') || '?';
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color ?? Brand.red, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ color: '#fff', fontWeight: '800', fontSize: size * 0.38 }}>{initials}</Text>
+      <Text style={{ color: '#fff', fontFamily: Display.bold, fontSize: size * 0.42 }}>{initials}</Text>
     </View>
   );
 }
@@ -287,18 +365,17 @@ export function timeAgo(d?: Date) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 14, padding: 14, borderWidth: 1 },
-  group: { marginHorizontal: 16, borderRadius: 14, borderWidth: 1, overflow: 'hidden' },
-  sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16 },
-  sectionMark: { width: 4, height: 20, borderRadius: 2 },
-  sectionHint: { paddingHorizontal: 30, paddingTop: 2 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
-  badge: { minWidth: 48, paddingHorizontal: 8, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  badgeText: { color: '#fff', fontWeight: '800', fontSize: 13 },
-  section: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: 20, paddingBottom: 8 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1.5 },
-  chipCheck: { color: '#fff', fontWeight: '800', fontSize: 13 },
-  chipDot: { width: 10, height: 10, borderRadius: 5, borderWidth: 2 },
-  button: { paddingHorizontal: 16, paddingVertical: 11, borderRadius: 10, alignItems: 'center' },
+  card: { borderRadius: 16, padding: 16 },
+  hero: { paddingHorizontal: 16, paddingBottom: 16, gap: 14 },
+  group: { marginHorizontal: 16, borderRadius: 16, overflow: 'hidden' },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 20 },
+  sectionHint: { paddingHorizontal: 20, paddingTop: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 13 },
+  badge: { minWidth: 50, paddingHorizontal: 8, height: 30, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
+  badgeText: { color: '#fff', fontFamily: Display.bold, fontSize: 17, letterSpacing: 0.3 },
+  eta: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'flex-end', gap: 3, minWidth: 58 },
+  section: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10, paddingHorizontal: 20, paddingTop: 26, paddingBottom: 10 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 14, height: 36, borderRadius: 18, borderWidth: 1 },
+  button: { paddingHorizontal: 18, paddingVertical: 12, borderRadius: 12, alignItems: 'center' },
   center: { padding: 32, alignItems: 'center', justifyContent: 'center', gap: 8 },
 });

@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { getRailDirections, getRailLines, getRailStations, getRailStatuses, getRailTimes, getTravelTimes, RailStation } from '@/api/metro';
 import { MapView } from '@/components/map-view';
+import { Icon } from '@/components/icon';
 import { Brand, Button, Card, Chip, Empty, ErrorBox, LineBadge, Loading, SectionTitle, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
@@ -74,9 +75,7 @@ export default function RailLineScreen() {
             <Pressable
               hitSlop={10}
               onPress={() => toggleFavorite({ kind: 'rail', code: String(lineId), name: `${code} ${line.data?.name ?? ''}`.trim(), color })}>
-              <T size={22} color={fav ? Brand.orange : c.textSecondary}>
-                {fav ? '★' : '☆'}
-              </T>
+              <Icon name="star" size={24} color={fav ? Brand.rail : '#fff'} filled={!!fav} />
             </Pressable>
           ),
         }}
@@ -132,7 +131,7 @@ export default function RailLineScreen() {
         {station && dir ? (
           <View style={{ paddingHorizontal: 16, paddingBottom: 10 }}>
             <Button
-              title={stationFav ? '★ Bu istasyon ve yön favorilerinde' : '☆ Bu istasyon ve yönü favorilere ekle'}
+              title={stationFav ? 'Bu istasyon ve yön favorilerinde' : 'Bu istasyon ve yönü favorilere ekle'}
               color={stationFav ? c.neutral : color}
               onPress={() =>
                 toggleFavorite({

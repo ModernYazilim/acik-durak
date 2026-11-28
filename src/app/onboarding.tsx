@@ -1,18 +1,20 @@
 import { router } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PlaceButton } from '@/components/place-button';
-import { Avatar, Brand, Button, Card, T } from '@/components/ui';
+import { IconName } from '@/components/icon';
+import { Avatar, Brand, Button, Card, IconTile, T } from '@/components/ui';
 import { useTheme } from '@/hooks/use-theme';
 import { actions, PROFILE_COLORS, useStore } from '@/lib/store';
 
-const FEATURES: [string, string, string][] = [
-  ['★', 'Favori durak ve hatların', 'Ana sayfada canlı varış süreleriyle'],
-  ['⌂', 'Ev ve iş adresin', 'Tek dokunuşla toplu taşımayla yol tarifi'],
-  ['⏰', 'Hatırlatıcılar', 'Otobüs, metro ya da vapur gelmeden bildirim'],
-  ['⇅', 'Yedekleme', 'Telefon değiştirince verilerini taşı'],
+const FEATURES: [IconName, string, string, string][] = [
+  ['star', Brand.orange, 'Favori durak ve hatların', 'Ana sayfada canlı varış süreleriyle'],
+  ['home', Brand.blue, 'Ev ve iş adresin', 'Tek dokunuşla toplu taşımayla yol tarifi'],
+  ['alarm', Brand.red, 'Hatırlatıcılar', 'Otobüs, metro ya da vapur gelmeden bildirim'],
+  ['refresh', Brand.green, 'Yedekleme', 'Telefon değiştirince verilerini taşı'],
 ];
 
 export default function Onboarding() {
@@ -34,6 +36,7 @@ export default function Onboarding() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.background }}>
+      <StatusBar style="auto" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled">
           <View style={styles.dots}>
@@ -44,20 +47,18 @@ export default function Onboarding() {
 
           {step === 0 ? (
             <>
-              <T bold size={30}>
+              <T display bold size={34}>
                 Açık Durak&apos;a hoş geldin
               </T>
               <T dim size={15}>
                 Otobüs, metro, tramvay ve vapur bilgilerini tek yerde topladık. Birkaç adımda profilini oluşturalım.
               </T>
               <View style={{ gap: 10, marginTop: 8 }}>
-                {FEATURES.map(([icon, title, sub]) => (
+                {FEATURES.map(([icon, tint, title, sub]) => (
                   <Card key={title} style={styles.feature}>
-                    <T size={22} style={styles.icon}>
-                      {icon}
-                    </T>
+                    <IconTile name={icon} color={tint} />
                     <View style={{ flex: 1 }}>
-                      <T bold>{title}</T>
+                      <T style={{ fontWeight: '600' }}>{title}</T>
                       <T dim size={13}>
                         {sub}
                       </T>
@@ -141,7 +142,6 @@ const styles = StyleSheet.create({
   dots: { flexDirection: 'row', gap: 6, marginBottom: 8 },
   dot: { height: 4, flex: 1, borderRadius: 2 },
   feature: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  icon: { width: 30, textAlign: 'center' },
   link: { alignSelf: 'center', padding: 8 },
   input: { borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, fontSize: 18 },
   colors: { flexDirection: 'row', gap: 12, flexWrap: 'wrap' },

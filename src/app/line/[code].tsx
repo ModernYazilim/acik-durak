@@ -2,15 +2,15 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
-import { getLiveBuses, getLineMeta } from '@/api/ibb';
-import { getLineAlerts, getLineNotes, getRouteShape, getRouteStops, getRouteVariants, getTimetable } from '@/api/iett';
+import { getLineAlerts, getLineMeta, getLineNotes, getLiveBuses, getRouteShapes, getRouteStops, getRouteVariants, getTimetable } from '@/api/transit';
+import { lineColor } from '@/components/city';
 import { MapLine, MapMarker, MapView } from '@/components/map-view';
 import { Icon } from '@/components/icon';
 import { Brand, Card, Chip, Empty, ErrorBox, LineBadge, Loading, Row, SectionTitle, Separator, T, timeAgo } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { openItem } from '@/lib/nav';
-import { useStore } from '@/lib/store';
+import { useCity, useStore } from '@/lib/store';
 
 type Tab = 'map' | 'stops' | 'times' | 'info';
 const DIR_COLORS = { G: Brand.red, D: Brand.blue } as const;
@@ -18,6 +18,7 @@ const DIR_COLORS = { G: Brand.red, D: Brand.blue } as const;
 export default function LineScreen() {
   const { code, name: paramName } = useLocalSearchParams<{ code: string; name?: string }>();
   const c = useTheme();
+  const city = useCity();
   const { isFavorite, toggleFavorite, addRecent } = useStore();
   const [tab, setTab] = useState<Tab>('map');
   const [dir, setDir] = useState(0);
@@ -31,19 +32,13 @@ export default function LineScreen() {
     addRecent({ kind: 'line', code, name: m?.name ?? paramName ?? code });
     return m;
   }, [code]);
-  const shapes = useAsync(
-    async () => {
-      const [g, d] = await Promise.all([getRouteShape(`${code}_G_D0`), getRouteShape(`${code}_D_D0`)]);
-      return { G: g, D: d };
-    },
-    [code],
-  );
+  const shapes = useAsync(() => getRouteShapes(code), [code]);
   const live = useAsync(() => getLiveBuses(code), [code], { refreshMs: 20000 });
   const stops = useAsync(() => getRouteStops(code), [code]);
   const times = useAsync(() => getTimetable(code), [code], { enabled: tab === 'times' });
   const alerts = useAsync(() => getLineAlerts(code), [code]);
   const notes = useAsync(() => getLineNotes(code), [code], { enabled: tab === 'times' || tab === 'info' });
-  const variants = useAsync(() => getRouteVariants(code), [code], { enabled: tab === 'info' });
+  const variants = useAsync(() => getRouteVariants(code), [code], { enabled: tab === 'info' && city.has.variants });
 
   const name = meta.data?.name ?? paramName ?? code;
   const fav = isFavorite({ kind: 'line', code });
@@ -60,7 +55,7 @@ export default function LineScreen() {
     const out: MapMarker[] = [];
     (['G', 'D'] as const).forEach((k) =>
       shapes.data?.[k]?.stops.forEach((s, i) =>
-        out.push({ id: `s-${k}-${i}`, lat: s.lat, lng: s.lng, color: DIR_COLORS[k], size: 7, title: `${s.name} (${s.district})` }),
+        out.push({ id: `s-${k}-${i}`, lat: s.lat, lng: s.lng, color: DIR_COLORS[k], size: 7, title: s.district ? `${s.name} (${s.district})` : s.name }),
       ),
     );
     (live.data ?? []).forEach((b) =>
@@ -107,7 +102,7 @@ export default function LineScreen() {
       />
       <View style={{ flex: 1, backgroundColor: c.background }}>
         <View style={styles.head}>
-          <LineBadge code={code} color={code.startsWith('34') ? Brand.red : Brand.blue} />
+          <LineBadge code={code} color={lineColor(code)} />
           <View style={{ flex: 1 }}>
             <T size={16} numberOfLines={2} style={{ fontWeight: '700' }}>
               {name}
@@ -180,7 +175,7 @@ export default function LineScreen() {
                       </View>
                     }
                     title={`${s.order}. ${s.name}`}
-                    subtitle={buses ? `${s.district} · Yakında: ${buses.join(', ')}` : s.district}
+                    subtitle={[s.district, buses ? `Yakında: ${buses.join(', ')}` : ''].filter(Boolean).join(' · ') || `Durak ${s.code}`}
                     style={{ paddingVertical: 6 }}
                   />
                 </View>
@@ -236,7 +231,7 @@ export default function LineScreen() {
                       {n}
                     </T>
                   ))}
-                  <T dim size={12}>Harf işaretli saatlerin güzergahı Bilgi sekmesindeki varyantlarda.</T>
+                  {city.has.variants ? <T dim size={12}>Harf işaretli saatlerin güzergahı Bilgi sekmesindeki varyantlarda.</T> : null}
                 </Card>
               </>
             ) : null}
@@ -256,7 +251,7 @@ export default function LineScreen() {
               })}
               {shapes.data?.G ? <Info label="Durak sayısı" value={`${shapes.data.G.stops.length} / ${shapes.data.D?.stops.length ?? '-'}`} /> : null}
             </Card>
-            <SectionTitle>Güzergah varyantları</SectionTitle>
+            {city.has.variants ? <SectionTitle>Güzergah varyantları</SectionTitle> : null}
             {variants.loading && !variants.data ? <Loading /> : null}
             {(variants.data ?? []).map((v) => (
               <View key={v.code}>
@@ -264,7 +259,7 @@ export default function LineScreen() {
                 <Separator />
               </View>
             ))}
-            {variants.data?.length === 0 ? <Empty text="Ek güzergah yok" /> : null}
+            {city.has.variants && variants.data?.length === 0 ? <Empty text="Ek güzergah yok" /> : null}
           </ScrollView>
         ) : null}
       </View>

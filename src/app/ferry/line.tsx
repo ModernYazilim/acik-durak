@@ -2,7 +2,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { getFerryTimetable, locatePiers } from '@/api/ferry';
+import { getFerryTimetable, locatePiers } from '@/api/transit';
 import { PIERS } from '@/api/ferry-piers';
 import { MapView } from '@/components/map-view';
 import { Icon } from '@/components/icon';
@@ -10,9 +10,9 @@ import { Brand, Card, Chip, Empty, ErrorBox, Loading, T } from '@/components/ui'
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { askReminder, timeToday } from '@/lib/reminders';
-import { useStore } from '@/lib/store';
+import { useCity, useStore } from '@/lib/store';
 
-// Bugünün tarife günü: Şehir Hatları tabloları hafta içi, cumartesi, pazar ve tatil olarak ayrılıyor
+// Bugünün tarife günü: tablolar hafta içi, cumartesi, pazar ve tatil olarak ayrılıyor
 const todayType = () => {
   const d = new Date().getDay();
   return d === 6 ? 'Cumartesi' : d === 0 ? 'Pazar ve tatil' : 'Hafta içi';
@@ -28,6 +28,7 @@ const toMin = (s: string) => {
 export default function FerryLine() {
   const { path, name } = useLocalSearchParams<{ path: string; name?: string }>();
   const c = useTheme();
+  const city = useCity();
   const tables = useAsync(() => getFerryTimetable(path), [path]);
   const [idx, setIdx] = useState(0);
   const [dir, setDir] = useState<string | null>(null);
@@ -61,8 +62,9 @@ export default function FerryLine() {
           .replace(/ (HATTI|RİNG HATTI|Hattı|Ring Hattı)$/, '')
           .split(/\s*-\s*/)
           .filter(Boolean);
-    return locatePiers(names, PIERS);
-  }, [table, name]);
+    // İskele konum listesi şimdilik sadece İstanbul için var
+    return city.id === 'istanbul' ? locatePiers(names, PIERS) : [];
+  }, [table, name, city.id]);
   const nextRow = !isToday ? undefined : table?.rows.findIndex((r) => {
     const m = toMin(r[0] ?? '');
     return m !== null && m >= nowMin;
@@ -209,5 +211,5 @@ const styles = StyleSheet.create({
   group: { paddingHorizontal: 16, paddingBottom: 14, gap: 8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tr: { flexDirection: 'row' },
-  td: { width: 96, paddingVertical: 8, paddingHorizontal: 6, alignItems: 'center' },
+  td: { width: 96, paddingVertical: 8, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center' },
 });

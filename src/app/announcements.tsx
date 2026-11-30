@@ -1,22 +1,23 @@
 import { useMemo, useState } from 'react';
 import { FlatList, TextInput, View } from 'react-native';
 
-import { getIettAnnouncements } from '@/api/ibb';
-import { getRailAnnouncements } from '@/api/metro';
+import { getBusAnnouncements, getRailAnnouncements } from '@/api/transit';
 import { Brand, Card, Chip, Empty, ErrorBox, LineBadge, Loading, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { openItem } from '@/lib/nav';
 import { trLower } from '@/lib/html';
+import { useCity } from '@/lib/store';
 
 type Item = { key: string; badge: string; color: string; title: string; text: string; meta?: string; line?: string };
 
 export default function Announcements() {
   const c = useTheme();
+  const city = useCity();
   const [src, setSrc] = useState<'bus' | 'rail'>('bus');
   const [q, setQ] = useState('');
-  const bus = useAsync(() => getIettAnnouncements(), [], { refreshMs: 300000 });
-  const rail = useAsync(() => getRailAnnouncements(), []);
+  const bus = useAsync(() => getBusAnnouncements(), [], { refreshMs: 300000 });
+  const rail = useAsync(() => getRailAnnouncements(), [], { enabled: city.has.railAnnouncements });
 
   const items: Item[] = useMemo(() => {
     if (src === 'bus')
@@ -40,8 +41,8 @@ export default function Announcements() {
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
       <View style={{ flexDirection: 'row', gap: 8, padding: 16, paddingBottom: 8 }}>
-        <Chip label="Otobüs (İETT)" active={src === 'bus'} onPress={() => setSrc('bus')} />
-        <Chip label="Raylı sistem" active={src === 'rail'} onPress={() => setSrc('rail')} />
+        <Chip label={`Otobüs (${city.busOperator})`} active={src === 'bus'} onPress={() => setSrc('bus')} />
+        {city.has.railAnnouncements ? <Chip label="Raylı sistem" active={src === 'rail'} onPress={() => setSrc('rail')} /> : null}
       </View>
       <TextInput
         value={q}

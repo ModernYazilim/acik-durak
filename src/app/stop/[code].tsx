@@ -3,7 +3,8 @@ import { useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
 
 import { CaptchaRequired, DurakDetail, findStopKey, getPassingDetail } from '@/api/durak';
-import { getLinesAtStop, getStopArrivals, getStopInfo } from '@/api/iett';
+import { getLinesAtStop, getStopArrivals, getStopInfo } from '@/api/transit';
+import { lineColor } from '@/components/city';
 import { CaptchaSheet } from '@/components/captcha-sheet';
 import { MapView } from '@/components/map-view';
 import { Icon } from '@/components/icon';
@@ -12,11 +13,12 @@ import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { remindArrival } from '@/components/home-cards';
 import { openDirections, openItem } from '@/lib/nav';
-import { Favorite, useStore } from '@/lib/store';
+import { Favorite, useCity, useStore } from '@/lib/store';
 
 export default function StopScreen() {
   const { code, name: paramName } = useLocalSearchParams<{ code: string; name?: string }>();
   const c = useTheme();
+  const city = useCity();
   const { toggleFavorite, addRecent, getFavorite, settings } = useStore();
   const [filter, setFilter] = useState<string | null>(null);
 
@@ -69,10 +71,7 @@ export default function StopScreen() {
   const fav = getFavorite({ kind: 'stop', code }) as Extract<Favorite, { kind: 'stop' }> | undefined;
 
   const share = () =>
-    Share.share({
-      message: `${name} durağı (${code})
-https://www.iett.istanbul/StationDetail?dkod=${code}`,
-    });
+    Share.share({ message: [`${name} durağı (${code}), ${city.name}`, city.stopUrl?.(code)].filter(Boolean).join('\n') });
 
   return (
     <>
@@ -151,9 +150,9 @@ https://www.iett.istanbul/StationDetail?dkod=${code}`,
             <Row
               key={`${a.line}-${i}`}
               onPress={() => openItem({ kind: 'line', code: a.line, name: routeNames[a.line] ?? a.route })}
-              left={<LineBadge code={a.line} color={a.line.startsWith('34') ? Brand.red : Brand.blue} />}
+              left={<LineBadge code={a.line} color={lineColor(a.line)} />}
               title={a.route || routeNames[a.line] || a.line}
-              subtitle={[a.time ? `Tahmini varış ${a.time}` : null, a.notStarted ? 'Henüz sefere başlamadı / sinyal yok' : null].filter(Boolean).join(' · ')}
+              subtitle={[a.time ? `Tahmini varış ${a.time}` : null, a.notStarted ? 'Henüz sefere başlamadı / sinyal yok' : null, a.extra].filter(Boolean).join(' · ')}
               right={
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 {a.minutes !== undefined && a.minutes > 1 ? (
@@ -169,7 +168,7 @@ https://www.iett.istanbul/StationDetail?dkod=${code}`,
         </Group>
 
         <View style={{ padding: 16, gap: 8 }}>
-          {detail ? null : (
+          {detail || !city.has.vehicleDetail ? null : (
             <Button title="Araç detaylarını göster (kapı no, klima, wifi)" onPress={startDetail} color={c.backgroundElement} textStyle={{ color: c.link }} />
           )}
           {detailErr ? <T size={13} color={Brand.red}>{detailErr}</T> : null}
@@ -229,7 +228,7 @@ https://www.iett.istanbul/StationDetail?dkod=${code}`,
             <Row
               key={l.code}
               onPress={() => openItem({ kind: 'line', code: l.code, name: l.name })}
-              left={<LineBadge code={l.code} color={l.code.startsWith('34') ? Brand.red : Brand.blue} />}
+              left={<LineBadge code={l.code} color={lineColor(l.code)} />}
               title={l.name}
               right={<Chevron />}
             />

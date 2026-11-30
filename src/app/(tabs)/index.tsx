@@ -2,7 +2,8 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
-import { search, SearchItem } from '@/api/iett';
+import { search, SearchItem } from '@/api/transit';
+import { lineColor } from '@/components/city';
 import { FavIcon, favSubtitle } from '@/components/fav-icon';
 import { FavFerryRow, FavLineRow, FavStationCard, FavStopCard, PlaceCard, PlaceStopCard } from '@/components/home-cards';
 import { Icon } from '@/components/icon';
@@ -10,18 +11,13 @@ import { Avatar, Brand, Card, Chevron, Empty, ErrorBox, Group, Hero, LineBadge, 
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { openItem } from '@/lib/nav';
-import { Favorite, favTitle, useStore } from '@/lib/store';
-
-const QUICK = [
-  { code: '34', name: 'Metrobüs (Avcılar - Zincirlikuyu)' },
-  { code: '34BZ', name: 'Metrobüs (Beylikdüzü - Zincirlikuyu)' },
-  { code: '500T', name: 'Tuzla Şifa Mahallesi - 4. Levent Metro' },
-];
+import { Favorite, favTitle, useCity, useStore } from '@/lib/store';
 
 const LIVE_LIMIT = 6; // ana sayfada canlı kart sayısı (fazlası düz satır olur)
 
 export default function Home() {
   const c = useTheme();
+  const city = useCity();
   const { profile, favorites, recents, reminders, settings, clearRecents, isFavorite, toggleFavorite } = useStore();
   const [q, setQ] = useState('');
   const [term, setTerm] = useState('');
@@ -71,6 +67,12 @@ export default function Home() {
           <T display bold size={24} color="#fff" style={{ flex: 1, letterSpacing: 0.5 }} accessibilityRole="header">
             AÇIK DURAK
           </T>
+          <Pressable onPress={() => router.push('/city')} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Şehir: ${city.name}. Değiştir`} style={styles.city}>
+            <T size={14} color="#fff" style={{ fontWeight: '600' }}>
+              {city.name}
+            </T>
+            <Icon name="chevron" size={16} color="#fff" />
+          </Pressable>
           <Pressable onPress={() => router.push('/profile')} hitSlop={8} accessibilityLabel="Profil ve ayarlar">
             <Avatar name={profile?.name} color={profile?.color} size={36} />
           </Pressable>
@@ -210,11 +212,11 @@ export default function Home() {
 
           <Section title="Sık kullanılan hatlar">
             <Group>
-              {QUICK.map((l) => (
+              {city.quickLines.map((l) => (
                 <Row
                   key={l.code}
                   onPress={() => openItem({ kind: 'line', code: l.code, name: l.name })}
-                  left={<LineBadge code={l.code} color={l.code.startsWith('34') ? Brand.red : Brand.blue} />}
+                  left={<LineBadge code={l.code} color={lineColor(l.code)} />}
                   title={l.name}
                   subtitle="Canlı konum ve sefer saatleri"
                   right={<Chevron />}
@@ -230,6 +232,7 @@ export default function Home() {
 
 const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  city: { flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: 999, paddingLeft: 12, paddingRight: 6, paddingVertical: 6 },
   search: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 14, paddingHorizontal: 14, backgroundColor: '#fff' },
   input: { flex: 1, paddingVertical: 13, fontSize: 16, color: '#141A2B' },
   places: { flexDirection: 'row', gap: 10 },

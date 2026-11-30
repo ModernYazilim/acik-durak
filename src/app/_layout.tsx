@@ -63,7 +63,9 @@ export default function RootLayout() {
     <ThemeProvider value={navTheme(scheme === 'dark')}>
       <StatusBar style="light" />
       <UpdateGate>
+        {/* Şehir değişince bütün ekranlar yeni şehrin verisiyle baştan kurulur */}
         <Stack
+          key={store.onboarded ? store.cityId : 'onboarding'}
           screenOptions={{
             headerBackTitle: 'Geri',
             headerStyle: { backgroundColor: hero },
@@ -76,11 +78,12 @@ export default function RootLayout() {
           <Stack.Screen name="line/[code]" options={{ title: 'Hat' }} />
           <Stack.Screen name="rail/[id]" options={{ title: 'Raylı sistem' }} />
           <Stack.Screen name="ferry/line" options={{ title: 'Vapur seferleri' }} />
-          <Stack.Screen name="parking" options={{ title: 'İSPARK otoparkları' }} />
+          <Stack.Screen name="parking" options={{ title: 'Otoparklar' }} />
           <Stack.Screen name="announcements" options={{ title: 'Duyurular' }} />
           <Stack.Screen name="fares" options={{ title: 'Ücret tarifesi' }} />
           <Stack.Screen name="traffic" options={{ title: 'Trafik durumu' }} />
           <Stack.Screen name="profile" options={{ title: 'Profil ve ayarlar' }} />
+          <Stack.Screen name="city" options={{ title: 'Şehir seç' }} />
           <Stack.Screen name="favorites" options={{ title: 'Favorilerim' }} />
           <Stack.Screen name="favorite-edit" options={{ title: 'Favoriyi düzenle', presentation: 'modal' }} />
           <Stack.Screen name="reminders" options={{ title: 'Hatırlatıcılar' }} />

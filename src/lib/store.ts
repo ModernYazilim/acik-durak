@@ -5,21 +5,31 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useSyncExternalStore } from 'react';
 import { Appearance } from 'react-native';
 
+import { CITIES, City, CityId, DEFAULT_CITY } from '@/constants/cities';
+
 export type Place = { label: string; lat: number; lng: number; stopCode?: string; stopName?: string };
 
-export type Profile = { name: string; color: string; createdAt: number; home?: Place; work?: Place };
+export type Places = { home?: Place; work?: Place };
 
-export type Favorite =
-  | { kind: 'stop'; code: string; name: string; district?: string; alias?: string; lines?: string[] }
-  | { kind: 'line'; code: string; name: string; alias?: string }
-  | { kind: 'rail'; code: string; name: string; color?: string; alias?: string }
-  // code: `${lineId}:${stationId}:${dirId}`
-  | { kind: 'station'; code: string; name: string; alias?: string; lineId: number; lineCode: string; color?: string; stationId: number; dirId: number; dirName: string }
-  // code: Şehir Hatları sayfa yolu
-  | { kind: 'ferry'; code: string; name: string; alias?: string };
+// home ve work alanları seçili şehrin adresleridir; saklanan hali `places` altında şehir bazındadır.
+export type Profile = { name: string; color: string; createdAt: number; home?: Place; work?: Place; places?: Partial<Record<CityId, Places>> };
+
+// city: kaydın ait olduğu şehir. Eski kayıtlarda yoktur, İstanbul sayılır.
+type InCity = { city?: CityId };
+
+export type Favorite = InCity &
+  (
+    | { kind: 'stop'; code: string; name: string; district?: string; alias?: string; lines?: string[] }
+    | { kind: 'line'; code: string; name: string; alias?: string }
+    | { kind: 'rail'; code: string; name: string; color?: string; alias?: string }
+    // code: `${lineId}:${stationId}:${dirId}`
+    | { kind: 'station'; code: string; name: string; alias?: string; lineId: number; lineCode: string; color?: string; stationId: number; dirId: number; dirName: string }
+    // code: vapur hattının anahtarı (İstanbul'da Şehir Hatları sayfa yolu)
+    | { kind: 'ferry'; code: string; name: string; alias?: string }
+  );
 
 export type FavKind = Favorite['kind'];
-export type FavKey = { kind: FavKind; code: string };
+export type FavKey = { kind: FavKind; code: string; city?: CityId };
 
 export type Settings = {
   theme: 'system' | 'light' | 'dark';
@@ -36,6 +46,7 @@ export type Reminder = { id: string; title: string; body: string; at: number; ta
 type State = {
   ready: boolean;
   onboarded: boolean;
+  city: CityId | null;
   profile: Profile | null;
   favorites: Favorite[];
   recents: Favorite[];
@@ -62,6 +73,7 @@ const OLD_KEY = 'otobus:v1';
 let state: State = {
   ready: false,
   onboarded: false,
+  city: null,
   profile: null,
   favorites: [],
   recents: [],
@@ -95,12 +107,15 @@ function load() {
       if (raw) {
         const saved = JSON.parse(raw) as Partial<State>;
         state = { ...state, ...saved, settings: { ...DEFAULT_SETTINGS, ...saved.settings } };
+        // Şehir seçimi gelmeden önceki kurulumlar İstanbul kullanıcısıdır
+        if (state.onboarded && !state.city) state = { ...state, city: DEFAULT_CITY };
+        state = { ...state, profile: migratePlaces(state.profile) };
       } else {
         // v1'den taşıma: eski favoriler ve son bakılanlar korunur
         const old = await AsyncStorage.getItem(OLD_KEY);
         if (old) {
           const o = JSON.parse(old) as { favorites?: Favorite[]; recents?: Favorite[] };
-          state = { ...state, favorites: o.favorites ?? [], recents: o.recents ?? [] };
+          state = { ...state, favorites: o.favorites ?? [], recents: o.recents ?? [], city: DEFAULT_CITY };
         }
       }
     } catch {}
@@ -112,7 +127,23 @@ function load() {
 }
 load();
 
-const same = (a: FavKey, b: FavKey) => a.kind === b.kind && a.code === b.code;
+/** Eski sürümde profilin kökünde duran ev/iş adresini İstanbul'un adresi olarak taşır. */
+function migratePlaces(p: Profile | null): Profile | null {
+  if (!p || (!p.home && !p.work)) return p;
+  const { home, work, ...rest } = p;
+  return { ...rest, places: { ...rest.places, istanbul: { home, work, ...rest.places?.istanbul } } };
+}
+
+/** Ekranlara verilen profildeki home/work seçili şehrin görünümüdür, saklanmaz. */
+function stored(p: Profile): Profile {
+  const { home: _h, work: _w, ...rest } = p;
+  return rest;
+}
+
+const cityOf = (f: { city?: CityId }) => f.city ?? DEFAULT_CITY;
+const current = () => state.city ?? DEFAULT_CITY;
+const here = <T extends FavKey>(f: T): T => (f.city ? f : { ...f, city: current() });
+const same = (a: FavKey, b: FavKey) => a.kind === b.kind && a.code === b.code && cityOf(a) === cityOf(b);
 export const favId = (f: FavKey) => `${f.kind}:${f.code}`;
 export const favTitle = (f: Favorite) => f.alias || f.name;
 
@@ -120,40 +151,58 @@ export const favTitle = (f: Favorite) => f.alias || f.name;
 
 export const actions = {
   completeOnboarding(profile: Profile) {
-    set({ profile, onboarded: true });
+    set((s) => ({ profile: stored(profile), onboarded: true, city: s.city ?? DEFAULT_CITY }));
   },
   updateProfile(patch: Partial<Profile>) {
-    set((s) => ({ profile: { ...(s.profile ?? { name: '', color: PROFILE_COLORS[0], createdAt: Date.now() }), ...patch } }));
+    set((s) => ({ profile: stored({ ...(s.profile ?? { name: '', color: PROFILE_COLORS[0], createdAt: Date.now() }), ...patch }) }));
+  },
+  setCity(city: CityId) {
+    if (CITIES[city]) set({ city });
   },
   setPlace(slot: 'home' | 'work', place: Place | undefined) {
-    actions.updateProfile({ [slot]: place });
+    const city = current();
+    const places = state.profile?.places ?? {};
+    actions.updateProfile({ places: { ...places, [city]: { ...places[city], [slot]: place } } });
   },
-  toggleFavorite(f: Favorite) {
+  toggleFavorite(fav: Favorite) {
+    const f = here(fav);
     set((s) => ({
       favorites: s.favorites.some((x) => same(x, f)) ? s.favorites.filter((x) => !same(x, f)) : [...s.favorites, f],
     }));
   },
-  updateFavorite(key: FavKey, patch: Partial<Favorite>) {
+  updateFavorite(k: FavKey, patch: Partial<Favorite>) {
+    const key = here(k);
     set((s) => ({ favorites: s.favorites.map((x) => (same(x, key) ? ({ ...x, ...patch } as Favorite) : x)) }));
   },
-  removeFavorite(key: FavKey) {
+  removeFavorite(k: FavKey) {
+    const key = here(k);
     set((s) => ({ favorites: s.favorites.filter((x) => !same(x, key)) }));
   },
-  moveFavorite(key: FavKey, delta: number) {
+  /** Favoriyi kendi şehrinin listesinde bir yukarı ya da aşağı taşır. */
+  moveFavorite(k: FavKey, delta: number) {
+    const key = here(k);
     set((s) => {
       const list = [...s.favorites];
-      const i = list.findIndex((x) => same(x, key));
-      const j = i + delta;
-      if (i < 0 || j < 0 || j >= list.length) return {};
+      const mine = list.map((x, i) => ({ x, i })).filter(({ x }) => cityOf(x) === cityOf(key));
+      const at = mine.findIndex(({ x }) => same(x, key));
+      const to = at + delta;
+      if (at < 0 || to < 0 || to >= mine.length) return {};
+      const i = mine[at].i;
+      const j = mine[to].i;
       [list[i], list[j]] = [list[j], list[i]];
       return { favorites: list };
     });
   },
-  addRecent(f: Favorite) {
-    set((s) => ({ recents: [f, ...s.recents.filter((x) => !same(x, f))].slice(0, 12) }));
+  addRecent(fav: Favorite) {
+    const f = here(fav);
+    set((s) => {
+      // Her şehrin son bakılanları ayrı sayılır
+      const mine = [f, ...s.recents.filter((x) => cityOf(x) === cityOf(f) && !same(x, f))].slice(0, 12);
+      return { recents: [...mine, ...s.recents.filter((x) => cityOf(x) !== cityOf(f))] };
+    });
   },
   clearRecents() {
-    set({ recents: [] });
+    set((s) => ({ recents: s.recents.filter((x) => cityOf(x) !== current()) }));
   },
   updateSettings(patch: Partial<Settings>) {
     set((s) => ({ settings: { ...s.settings, ...patch } }));
@@ -172,7 +221,7 @@ export const actions = {
   },
   resetAll() {
     AsyncStorage.multiRemove([OLD_KEY, PREV_KEY]).catch(() => {});
-    set({ onboarded: false, profile: null, favorites: [], recents: [], settings: DEFAULT_SETTINGS, reminders: [] });
+    set({ onboarded: false, city: null, profile: null, favorites: [], recents: [], settings: DEFAULT_SETTINGS, reminders: [] });
     applyTheme('system');
   },
 };
@@ -192,9 +241,23 @@ export function useStore() {
     },
     () => state,
   );
-  const isFavorite = (f: FavKey) => snap.favorites.some((x) => same(x, f));
-  const getFavorite = (f: FavKey) => snap.favorites.find((x) => same(x, f));
-  return { ...snap, ...actions, isFavorite, getFavorite };
+  // Ekranlar sadece seçili şehrin kayıtlarını görür
+  const cityId = snap.city ?? DEFAULT_CITY;
+  const favorites = snap.favorites.filter((x) => cityOf(x) === cityId);
+  const recents = snap.recents.filter((x) => cityOf(x) === cityId);
+  const profile = snap.profile ? { ...snap.profile, home: snap.profile.places?.[cityId]?.home, work: snap.profile.places?.[cityId]?.work } : null;
+  const isFavorite = (f: FavKey) => favorites.some((x) => same(x, here(f)));
+  const getFavorite = (f: FavKey) => favorites.find((x) => same(x, here(f)));
+  return { ...snap, favorites, recents, profile, cityId, ...actions, isFavorite, getFavorite };
+}
+
+/** Seçili şehir. Henüz seçilmediyse varsayılan şehir döner. */
+export function useCity(): City {
+  return CITIES[useStore().cityId];
+}
+
+export function getCity(): City {
+  return CITIES[current()];
 }
 
 export function useSettings() {
@@ -211,6 +274,7 @@ export function exportBackup() {
     app: BACKUP_APP,
     v: 2,
     at: new Date().toISOString(),
+    city: state.city,
     profile: state.profile,
     favorites: state.favorites,
     settings: state.settings,
@@ -232,7 +296,8 @@ export function importBackup(text: string): { ok: true; favorites: number } | { 
   const favs = (data.favorites as Favorite[]).filter((f) => f && typeof f.code === 'string' && typeof f.name === 'string');
   set((s) => ({
     onboarded: true,
-    profile: data.profile ?? s.profile ?? { name: '', color: PROFILE_COLORS[0], createdAt: Date.now() },
+    city: CITIES[data.city as CityId] ? (data.city as CityId) : (s.city ?? DEFAULT_CITY),
+    profile: migratePlaces(data.profile ?? s.profile ?? { name: '', color: PROFILE_COLORS[0], createdAt: Date.now() }),
     settings: { ...DEFAULT_SETTINGS, ...data.settings },
     favorites: [...s.favorites, ...favs.filter((f) => !s.favorites.some((x) => same(x, f)))],
   }));

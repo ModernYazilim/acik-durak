@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
+import { lineColor } from '@/components/city';
 import { Icon } from '@/components/icon';
 import { Brand, LineBadge } from '@/components/ui';
 import type { Favorite, FavKind } from '@/lib/store';
@@ -7,7 +8,7 @@ import type { Favorite, FavKind } from '@/lib/store';
 type Item = { kind: FavKind; code: string; name: string } | Favorite;
 
 export function FavIcon({ f }: { f: Item }) {
-  if (f.kind === 'line') return <LineBadge code={f.code} color={f.code.startsWith('34') ? Brand.red : Brand.blue} />;
+  if (f.kind === 'line') return <LineBadge code={f.code} color={lineColor(f.code)} />;
   if (f.kind === 'rail') return <LineBadge code={f.name.split(' ')[0]} color={('color' in f && f.color) || Brand.blue} />;
   if (f.kind === 'station') return <LineBadge code={'lineCode' in f ? f.lineCode : 'M'} color={('color' in f && f.color) || Brand.blue} />;
   const ferry = f.kind === 'ferry';

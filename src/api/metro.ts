@@ -33,7 +33,12 @@ export type RailLine = {
   last: string;
   info: string;
   order: number;
+  group?: string; // Raylı sekmesindeki başlık; yoksa koddan çıkarılır
+  schedule?: 'times' | 'headway'; // headway: saat yok, sefer sıklığı var
 };
+
+/** Gün tipine göre sefer sıklığı (dakikada bir). */
+export type RailHeadway = { day: string; bands: { from: string; to: string; every: number }[] };
 
 export type RailStation = {
   id: number;

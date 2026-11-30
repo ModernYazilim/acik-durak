@@ -1,13 +1,15 @@
 import * as WebBrowser from 'expo-web-browser';
 import { ScrollView, View } from 'react-native';
 
-import { getTicketPrices } from '@/api/metro';
+import { getTicketPrices } from '@/api/transit';
 import { Brand, Button, Card, ErrorBox, Loading, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
+import { useCity } from '@/lib/store';
 
 export default function Fares() {
   const c = useTheme();
+  const city = useCity();
   const prices = useAsync(() => getTicketPrices(), []);
 
   return (
@@ -29,14 +31,12 @@ export default function Fares() {
           ))}
         </Card>
       ))}
-      <T dim size={12}>
-        Ücretler Metro İstanbul servisinden geliyor. Otobüs ve metrobüs mesafe bazlı ücretleri, aktarma indirimleri için İETT ücret tarifesine bakabilirsin.
-      </T>
-      <Button
-        title="İETT ücret tarifesi"
-        color={Brand.blue}
-        onPress={() => WebBrowser.openBrowserAsync('https://www.iett.istanbul/icerik/IETT-Toplu-Ulasim-ucret-Tarifesi')}
-      />
+      {city.id === 'istanbul' ? (
+        <T dim size={12}>
+          Ücretler Metro İstanbul servisinden geliyor. Otobüs ve metrobüs mesafe bazlı ücretleri, aktarma indirimleri için İETT ücret tarifesine bakabilirsin.
+        </T>
+      ) : null}
+      {city.faresUrl ? <Button title={city.faresUrl.title} color={Brand.blue} onPress={() => WebBrowser.openBrowserAsync(city.faresUrl!.url)} /> : null}
     </ScrollView>
   );
 }

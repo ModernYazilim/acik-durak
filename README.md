@@ -4,11 +4,28 @@
 [![Lisans: GPL-3.0](https://img.shields.io/badge/lisans-GPL--3.0-blue.svg)](LICENSE)
 [![Katkıya açık](https://img.shields.io/badge/PR-bekliyoruz-brightgreen.svg)](CONTRIBUTING.md)
 
-İstanbul'un açık kaynak ulaşım uygulaması. Toplu taşıma verilerini tek yerde topluyor (Expo / React Native). Otobüs varış süreleri, canlı araç konumları, metro, tramvay ve vapur seferleri, İSPARK ve daha fazlası.
+Açık kaynak toplu taşıma uygulaması (Expo / React Native). İstanbul, Ankara, İzmir, Kayseri, Manisa ve Mersin için otobüs varış süreleri, canlı araç konumları, sefer saatleri; verisi olan şehirlerde metro, tramvay, banliyö ve vapur seferleri.
 
-> Bu proje İETT, İBB ya da başka bir kamu kurumunun resmi uygulaması değildir ve bu kurumlarla bağlantısı yoktur. Veriler kurumların herkese açık sayfa ve servislerinden alınır, doğruluğu garanti edilmez.
+> Bu proje İETT, İBB, EGO, ESHOT ya da başka bir kamu kurumunun resmi uygulaması değildir ve bu kurumlarla bağlantısı yoktur. Veriler kurumların herkese açık sayfa ve servislerinden alınır, doğruluğu garanti edilmez.
 
-## Özellikler
+## Şehirler
+
+Şehir ilk açılışta seçilir, sonradan profilden değiştirilir. Favoriler, son bakılanlar, ev ve iş adresi her şehir için ayrı tutulur. Bir veri o şehirde yayınlanmıyorsa ilgili menü kapalı görünür ve nedenini söyler.
+
+| Şehir | Otobüs varış | Canlı araç | Durak haritası | Raylı | Vapur | Diğer |
+|---|---|---|---|---|---|---|
+| İstanbul | var | var | var | metro, tramvay, füniküler, teleferik | Şehir Hatları | İSPARK, trafik, ücretler, taksi |
+| İzmir | var | var | var | metro, tramvay (sefer sıklığı), İZBAN (saatler) | İzdeniz | taksi, hat duyuruları |
+| Ankara | var | var | yok (EGO durak konumu yayınlamıyor) | yok | yok | |
+| Kayseri | var | var | var | yok | yok | duyurular |
+| Manisa | var | yok | var | yok | yok | |
+| Mersin | var | var | var | yok | yok | duyurular |
+
+Yeni şehir eklemek için `src/api/` altına `common.ts` içindeki `Source` yüzeyini sunan bir modül yazıp `src/api/transit.ts` ve `src/constants/cities.ts` dosyalarına kaydetmek yeterli. Ekranlar veriyi sadece `@/api/transit` üzerinden alır.
+
+Bakılıp eklenmeyenler: Denizli, Bursa ve Malatya servisleri izinsiz erişimi açıkça yasaklıyor. Kentkart kullanan şehirlerde (Adana, Antalya, Kocaeli, Gaziantep, Muğla, Erzurum) canlı veri imzalı istek istiyor. Konya, Kocaeli ve Gaziantep sadece statik GTFS yayınlıyor; telefonda işlenemeyecek kadar büyük olduğu için ön işleme gerekiyor (yol haritasında).
+
+## Özellikler (İstanbul)
 
 - **Otobüs:** hat ve durak arama, duraktaki yaklaşan otobüsler ve kaç dakika kaldığı (30 sn'de bir yenilenir), duraktan geçen hatlar, durak duyuruları, yol tarifi.
 - **Araç detayları:** durak.iett.gov.tr üzerinden kapı no, klima, wifi, USB, bisiklet aparatı, engelli erişimi. Bu servis her sorguda doğrulama kodu istiyor, kodu kullanıcı uygulamada girer.
@@ -34,8 +51,14 @@
 | sehirhatlari.istanbul | vapur tarifeleri (HTML) |
 | api.ibb.gov.tr/ispark, tkmservices | otopark doluluk, trafik indeksi |
 | data.ibb.gov.tr | iskele ve taksi durağı konumları |
+| acikveriwapi.izmir.bel.tr (ESHOT) | İzmir: hatlar, duraklar, varış süreleri, araç konumları, güzergah, saatler, duyurular |
+| openapi.izmir.bel.tr | İzmir: metro, tramvay, İZBAN, İzdeniz |
+| egocptsrvand.ego.gov.tr, ego.gov.tr | Ankara: varış süreleri, araç konumları, hat durakları ve saatleri (HTML) |
+| ausapi.kayseri.bel.tr | Kayseri: hatlar, duraklar, varış süreleri, araç konumları, saatler |
+| manulas.com.tr/api/public | Manisa: hatlar, duraklar, varış süreleri, güzergah, saatler |
+| ulasim.mersin.bel.tr | Mersin: hatlar, duraklar, varış süreleri, araç konumları, güzergah, saatler |
 
-Bu servislerin çoğu resmi olarak belgelenmiş değil, sitelerin kendi kullandığı uçlar. Yapıları değişirse `src/api/` altındaki ilgili dosya güncellenmeli. Marmaray için açık bir servis bulunamadı.
+İzmir'in servisleri belediyenin açık veri portalında belgeli. Diğerlerinin çoğu resmi olarak belgelenmiş değil, sitelerin kendi kullandığı uçlar. Yapıları değişirse `src/api/` altındaki ilgili dosya güncellenmeli. Marmaray için açık bir servis bulunamadı.
 
 Harita OpenStreetMap karolarıyla çalışıyor. Yayına almadan önce OSM kullanım politikası gereği kendi karo sunucusuna ya da ücretli bir sağlayıcıya (MapTiler, Stadia vb.) geçilmeli.
 

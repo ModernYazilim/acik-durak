@@ -1,12 +1,14 @@
 import { ScrollView, View } from 'react-native';
 
-import { getTrafficHistory, getTrafficIndex } from '@/api/ibb';
+import { getTrafficHistory, getTrafficIndex } from '@/api/transit';
 import { Card, ErrorBox, Loading, SectionTitle, T, timeAgo, trafficColor } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
+import { useCity } from '@/lib/store';
 
 export default function Traffic() {
   const c = useTheme();
+  const city = useCity();
   const idx = useAsync(() => getTrafficIndex(), [], { refreshMs: 120000 });
   const hist = useAsync(() => getTrafficHistory(), [], { refreshMs: 300000 });
 
@@ -28,7 +30,7 @@ export default function Traffic() {
       {idx.data ? (
         <Card style={{ alignItems: 'center', gap: 4 }}>
           <T dim size={13}>
-            İstanbul trafik indeksi
+            {city.name} trafik indeksi
           </T>
           <T bold size={56} color={trafficColor(idx.data.city)}>
             %{idx.data.city}

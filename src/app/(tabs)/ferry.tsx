@@ -1,24 +1,30 @@
 import { router } from 'expo-router';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
-import { getFerryCancellations, getFerryLines } from '@/api/ferry';
+import { getFerryCancellations, getFerryLines } from '@/api/transit';
+import { Unavailable } from '@/components/city';
 import { Icon } from '@/components/icon';
 import { Brand, Chevron, ErrorBox, Group, Hero, Loading, Row, Section, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
+import { useCity } from '@/lib/store';
 
 export default function FerryHome() {
   const c = useTheme();
-  const lines = useAsync(() => getFerryLines(), []);
-  const cancel = useAsync(() => getFerryCancellations(), [], { refreshMs: 300000 });
+  const city = useCity();
+  const on = city.has.ferry;
+  const lines = useAsync(() => getFerryLines(), [], { enabled: on });
+  const cancel = useAsync(() => getFerryCancellations(), [], { refreshMs: 300000, enabled: on && city.has.ferryNotices });
 
   const groups = [...new Set((lines.data ?? []).map((l) => l.group))];
   const noCancel = !!cancel.data?.text.includes('bulunmamaktadır');
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
-      <Hero title="Vapur" subtitle="Şehir Hatları sefer tarifeleri" />
+      <Hero title="Vapur" subtitle={on ? `${city.ferryOperator} sefer tarifeleri` : city.name} />
+      {on ? null : <Unavailable what="vapur" />}
       <ScrollView
+        style={on ? undefined : { display: 'none' }}
         contentContainerStyle={{ paddingBottom: 120 }}
         refreshControl={<RefreshControl refreshing={false} onRefresh={() => (lines.reload(), cancel.reload())} />}>
         {cancel.data ? (
@@ -66,7 +72,8 @@ export default function FerryHome() {
         ))}
 
         <T dim size={12} style={{ padding: 20 }}>
-          Turyol, Dentur ve İDO seferleri için herkese açık güncel bir veri servisi bulunamadı. <T size={12} color={c.link}>Yakınımda</T> sekmesinde iskeleleri haritada görebilirsin.
+          {city.id === 'istanbul' ? 'Turyol, Dentur ve İDO seferleri için herkese açık güncel bir veri servisi bulunamadı. ' : 'Bir iskeleye dokununca o iskeleden kalkan seferler açılır. '}
+          <T size={12} color={c.link}>Yakınımda</T> sekmesinde iskeleleri haritada görebilirsin.
         </T>
       </ScrollView>
     </View>

@@ -11,7 +11,7 @@ import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { openDirections, openItem } from '@/lib/nav';
 import { askReminder, timeToday } from '@/lib/reminders';
-import { Favorite, favTitle, Place, useSettings } from '@/lib/store';
+import { Favorite, favTitle, Place, useCity, useSettings } from '@/lib/store';
 
 type StopFav = Extract<Favorite, { kind: 'stop' }>;
 type StationFav = Extract<Favorite, { kind: 'station' }>;
@@ -142,7 +142,8 @@ export function FavStationCard({ f }: { f: StationFav }) {
 }
 
 export function FavLineRow({ f }: { f: Extract<Favorite, { kind: 'line' }> }) {
-  const live = useAsync(() => getLiveBuses(f.code), [f.code], { refreshMs: 60000 });
+  const on = useCity().has.liveBuses;
+  const live = useAsync(() => getLiveBuses(f.code), [f.code], { refreshMs: 60000, enabled: on });
   const n = live.data?.length;
   return (
     <Row

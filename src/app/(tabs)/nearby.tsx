@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { distanceM, getAllRailStations, getAllStops, getParks, getPiers, getRailLines, getTaxiStands, nearestStops, RailStation } from '@/api/transit';
+import { Unavailable } from '@/components/city';
 import { MapMarker, MapView } from '@/components/map-view';
 import { Icon } from '@/components/icon';
 import { Brand, Button, Chip, ErrorBox, Hero, Loading, Row, Separator, T } from '@/components/ui';
@@ -86,7 +87,7 @@ export default function Nearby() {
   const located = useRef(false);
   const active = usePathname() === '/nearby';
   useEffect(() => {
-    if (!active || located.current) return;
+    if (!active || located.current || !city.has.nearby) return;
     const t = setTimeout(() => {
       located.current = true;
       locate(true);
@@ -96,7 +97,7 @@ export default function Nearby() {
   }, [active]);
 
 
-  const stops = useAsync(() => getAllStops(), [], { enabled: layers.has('stops') });
+  const stops = useAsync(() => getAllStops(), [], { enabled: layers.has('stops') && city.has.nearby });
   const rail = useAsync(async () => {
     const [st, lines] = await Promise.all([getAllRailStations(), getRailLines()]);
     const color = Object.fromEntries(lines.map((l) => [l.code, l.color]));
@@ -193,9 +194,17 @@ export default function Nearby() {
   const loadingAny = stops.loading || rail.loading || piers.loading || parks.loading || taxis.loading;
   const moved = distanceM(mapCenter, center) > 300;
 
+  if (!city.has.nearby)
+    return (
+      <View style={{ flex: 1, backgroundColor: c.background }}>
+        <Hero title="Yakınımda" subtitle={city.name} />
+        <Unavailable what="durak konumu" />
+      </View>
+    );
+
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
-      <Hero title="Yakınımda" subtitle="Çevrendeki durak, istasyon ve iskeleler" />
+      <Hero title="Yakınımda" subtitle={shown.length > 1 ? 'Çevrendeki durak, istasyon ve iskeleler' : 'Çevrendeki duraklar'} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={{ flexGrow: 0, flexShrink: 0 }}>
         {shown.map((l) => (
           <Chip key={l.key} label={l.label} active={layers.has(l.key)} color={l.color} onPress={() => toggle(l.key)} />

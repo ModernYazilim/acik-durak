@@ -1,13 +1,16 @@
 // Ekranların kullandığı tek veri yüzeyi. Çağrılar seçili şehrin veri kaynağına yönlenir.
 // Yeni şehir eklemek için aynı fonksiyonları sunan bir modül yazıp SOURCES'a eklemek yeterli.
+import type { Source } from '@/api/common';
+import ankara from '@/api/ankara';
 import * as istanbul from '@/api/istanbul';
 import * as izmir from '@/api/izmir';
+import kayseri from '@/api/kayseri';
+import manisa from '@/api/manisa';
+import mersin from '@/api/mersin';
 import type { CityId } from '@/constants/cities';
 import { getCity } from '@/lib/store';
 
-type Source = typeof izmir;
-
-const SOURCES: Record<CityId, Source> = { istanbul, izmir };
+const SOURCES: Record<CityId, Source> = { istanbul, izmir, ankara, kayseri, manisa, mersin };
 
 const via =
   <K extends keyof Source>(name: K): Source[K] =>

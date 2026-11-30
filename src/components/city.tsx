@@ -11,6 +11,7 @@ import { getCity, useCity } from '@/lib/store';
 export const lineColor = (code: string) => (getCity().lineColor(code) === 'red' ? Brand.red : Brand.blue);
 
 const SUMMARY: [Feature, string][] = [
+  ['liveBuses', 'canlı araç konumu'],
   ['rail', 'raylı sistem'],
   ['ferry', 'vapur'],
   ['parking', 'otopark'],
@@ -33,7 +34,7 @@ export function CityList({ value, onPick }: { value: CityId | null; onPick: (id:
                   {city.name}
                 </T>
                 <T dim size={13}>
-                  {['Canlı otobüs', ...has].join(', ')}
+                  {['Otobüs varış süreleri', ...has].join(', ')}
                 </T>
               </View>
               <Icon name="check" size={24} color={active ? Brand.blue : c.backgroundSelected} filled />

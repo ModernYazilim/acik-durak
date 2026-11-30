@@ -1,12 +1,13 @@
 // Desteklenen şehirler ve her şehirde hangi verinin bulunduğu.
 // Bir özellik `has` içinde false ise ilgili menü kapalı görünür ve nedenini söyler.
 
-export type CityId = 'istanbul' | 'izmir';
+export type CityId = 'istanbul' | 'izmir' | 'ankara' | 'kayseri' | 'manisa' | 'mersin';
 
 export type Feature =
   | 'rail'
   | 'ferry'
   | 'liveBuses'
+  | 'nearby' // durak koordinatları: Yakınımda ve haritada duraklar
   | 'vehicleDetail' // durakta araç bazında kapı no, klima vb.
   | 'variants' // hat güzergah varyantları
   | 'railStatus' // raylı sistem aksaklık ve ekipman durumu
@@ -28,6 +29,8 @@ export type City = {
   centerName: string;
   has: Record<Feature, boolean>;
   busOperator: string;
+  /** Arama kutusundaki ipucu. */
+  searchHint: string;
   railSubtitle: string;
   ferryOperator: string;
   parkingName: string;
@@ -47,6 +50,7 @@ const ALL: Record<Feature, boolean> = {
   rail: true,
   ferry: true,
   liveBuses: true,
+  nearby: true,
   vehicleDetail: true,
   variants: true,
   railStatus: true,
@@ -59,6 +63,33 @@ const ALL: Record<Feature, boolean> = {
   fares: true,
 };
 
+const NO_EXTRAS: Record<Feature, boolean> = {
+  ...ALL,
+  rail: false,
+  ferry: false,
+  liveBuses: false,
+  vehicleDetail: false,
+  variants: false,
+  railStatus: false,
+  ferryNotices: false,
+  busAnnouncements: false,
+  railAnnouncements: false,
+  parking: false,
+  taxi: false,
+  traffic: false,
+  fares: false,
+};
+
+/** Sadece otobüs verisi olan şehirlerin ortak ayarları. */
+const BUS_ONLY = {
+  has: NO_EXTRAS,
+  searchHint: 'Hat ya da durak ara',
+  railSubtitle: '',
+  ferryOperator: '',
+  parkingName: 'Otopark',
+  lineColor: (): 'red' | 'blue' => 'blue',
+};
+
 export const CITIES: Record<CityId, City> = {
   istanbul: {
     id: 'istanbul',
@@ -67,6 +98,7 @@ export const CITIES: Record<CityId, City> = {
     centerName: 'Taksim',
     has: ALL,
     busOperator: 'İETT',
+    searchHint: 'Hat ya da durak ara',
     railSubtitle: 'Metro, tramvay, füniküler ve teleferik',
     ferryOperator: 'Şehir Hatları',
     parkingName: 'İSPARK',
@@ -105,6 +137,7 @@ export const CITIES: Record<CityId, City> = {
       fares: false,
     },
     busOperator: 'ESHOT',
+    searchHint: 'Hat ya da durak ara',
     railSubtitle: 'Metro, tramvay ve İZBAN',
     ferryOperator: 'İzdeniz',
     parkingName: 'Otopark',
@@ -125,9 +158,77 @@ export const CITIES: Record<CityId, City> = {
     faresUrl: { title: 'İzmirim Kart ücret tarifesi', url: 'https://www.izmirimkart.com.tr/tarife-ve-ucretlendirme' },
     lineColor: () => 'blue',
   },
+  ankara: {
+    ...BUS_ONLY,
+    id: 'ankara',
+    name: 'Ankara',
+    center: { lat: 39.9208, lng: 32.8541 },
+    centerName: 'Kızılay',
+    // EGO durak konumlarını yayınlamıyor
+    has: { ...BUS_ONLY.has, liveBuses: true, nearby: false },
+    busOperator: 'EGO',
+    searchHint: 'Hat ya da durak numarası ara',
+    sources: 'EGO Genel Müdürlüğü',
+    quickLines: [
+      { code: '263', name: 'Etlik - Aşağı Eğlence - Bakanlık' },
+      { code: '546', name: 'Elvankent - Etimesgut - Bağlıca' },
+    ],
+    links: [
+      { title: 'EGO', sub: 'Hareket saatleri ve duyurular', url: 'https://www.ego.gov.tr/' },
+      { title: 'Ankara Büyükşehir Belediyesi', sub: 'Başkent 153, şikayet ve öneri', url: 'https://www.ankara.bel.tr/' },
+    ],
+  },
+  kayseri: {
+    ...BUS_ONLY,
+    id: 'kayseri',
+    name: 'Kayseri',
+    center: { lat: 38.7222, lng: 35.4868 },
+    centerName: 'Cumhuriyet Meydanı',
+    has: { ...BUS_ONLY.has, liveBuses: true, busAnnouncements: true },
+    busOperator: 'Kayseri Ulaşım',
+    sources: 'Kayseri Büyükşehir Belediyesi akıllı ulaşım servisi',
+    quickLines: [
+      { code: '508', name: 'Şehir Merkezi - İldem Fatih Beyazşehir' },
+      { code: '590', name: 'Şehir Merkezi - Toki Aşağı' },
+    ],
+    links: [
+      { title: 'Kayseri Ulaşım', sub: 'Hatlar, tramvay ve duyurular', url: 'https://www.kayseriulasim.com/' },
+      { title: 'Kayseri Büyükşehir Belediyesi', sub: 'Şikayet ve öneri', url: 'https://www.kayseri.bel.tr/' },
+    ],
+  },
+  manisa: {
+    ...BUS_ONLY,
+    id: 'manisa',
+    name: 'Manisa',
+    center: { lat: 38.6141, lng: 27.4296 },
+    centerName: 'Manisa merkez',
+    has: BUS_ONLY.has,
+    busOperator: 'MANULAŞ',
+    sources: 'MANULAŞ (Manisa Büyükşehir Belediyesi)',
+    quickLines: [
+      { code: '1', name: 'Terminal - OSB' },
+      { code: '2', name: 'Küçük Sanayi - Terminal' },
+    ],
+    links: [{ title: 'MANULAŞ', sub: 'Hatlar, kart işlemleri ve duyurular', url: 'https://www.manulas.com.tr/' }],
+  },
+  mersin: {
+    ...BUS_ONLY,
+    id: 'mersin',
+    name: 'Mersin',
+    center: { lat: 36.8002, lng: 34.6282 },
+    centerName: 'Mersin merkez',
+    has: { ...BUS_ONLY.has, liveBuses: true, busAnnouncements: true },
+    busOperator: 'Mersin Ulaşım',
+    sources: 'Mersin Büyükşehir Belediyesi ulaşım servisi',
+    quickLines: [
+      { code: '10M', name: 'Çarşı - Tece' },
+      { code: '11M', name: 'Kocavilayet - Üniversite - Çarşı - Meşot' },
+    ],
+    links: [{ title: 'Mersin Ulaşım', sub: 'Hatlar, tarifeler ve duyurular', url: 'https://ulasim.mersin.bel.tr/' }],
+  },
 };
 
-export const CITY_LIST: City[] = [CITIES.istanbul, CITIES.izmir];
+export const CITY_LIST: City[] = [CITIES.istanbul, CITIES.ankara, CITIES.izmir, CITIES.kayseri, CITIES.manisa, CITIES.mersin];
 
 export const DEFAULT_CITY: CityId = 'istanbul';
 

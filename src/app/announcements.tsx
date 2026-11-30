@@ -23,7 +23,7 @@ export default function Announcements() {
     if (src === 'bus')
       return (bus.data ?? []).map((a, i) => ({
         key: `b${i}`,
-        badge: a.line,
+        badge: a.line || 'Genel',
         color: a.type === 'Sefer' ? Brand.red : Brand.orange,
         title: a.lineName,
         text: a.message,

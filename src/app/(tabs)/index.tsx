@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
-import { search, SearchItem } from '@/api/transit';
+import { getAllStops, search, SearchItem } from '@/api/transit';
 import { lineColor } from '@/components/city';
 import { FavIcon, favSubtitle } from '@/components/fav-icon';
 import { FavFerryRow, FavLineRow, FavStationCard, FavStopCard, PlaceCard, PlaceStopCard } from '@/components/home-cards';
@@ -27,6 +27,11 @@ export default function Home() {
     const t = setTimeout(() => setTerm(q.trim()), 350);
     return () => clearTimeout(t);
   }, [q]);
+
+  // İstanbul dışında arama telefondaki durak listesinde yapılır; ilk arama beklemesin diye liste baştan indirilir
+  useEffect(() => {
+    if (city.id !== 'istanbul' && city.has.nearby) getAllStops().catch(() => {});
+  }, [city]);
 
   const searching = q.trim().length >= 2;
   const res = useAsync(() => search(term), [term], { enabled: term.length >= 2 });
@@ -82,7 +87,7 @@ export default function Home() {
           <TextInput
             value={q}
             onChangeText={setQ}
-            placeholder="Hat ya da durak ara"
+            placeholder={city.searchHint}
             placeholderTextColor="#7A8194"
             style={styles.input}
             autoCorrect={false}
@@ -218,7 +223,7 @@ export default function Home() {
                   onPress={() => openItem({ kind: 'line', code: l.code, name: l.name })}
                   left={<LineBadge code={l.code} color={lineColor(l.code)} />}
                   title={l.name}
-                  subtitle="Canlı konum ve sefer saatleri"
+                  subtitle={city.has.liveBuses ? 'Canlı konum ve sefer saatleri' : 'Güzergah ve sefer saatleri'}
                   right={<Chevron />}
                 />
               ))}

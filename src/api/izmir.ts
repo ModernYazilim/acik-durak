@@ -1,7 +1,6 @@
 // İzmir Büyükşehir Belediyesi açık veri servisleri: ESHOT (otobüs), İzmir Metro, Tramİzmir, İZBAN, İzdeniz.
 // Servisler anahtar istemiyor. openapi.izmir.bel.tr zaman zaman 5xx döndürdüğü için istekler birkaç kez denenir.
-import { File, Paths } from 'expo-file-system';
-
+import { Any, hhmm, isTime, keyed, localSearch, num, once, pad, stopCache, title, wait } from '@/api/common';
 import type { FerryLine, FerryNotice, FerryTable, Pier } from '@/api/ferry';
 import type { IettAnnouncement, LineMeta, LiveBus, Park, StopLite, TaxiStand, TrafficIndex } from '@/api/ibb';
 import type {
@@ -26,25 +25,10 @@ import type {
   RailStatus,
   TicketGroup,
 } from '@/api/metro';
-import { trLower } from '@/lib/html';
 import { HttpError, request, requestJson } from '@/lib/http';
 
 const ESHOT = 'https://acikveriwapi.izmir.bel.tr/AcikVeriEshot';
 const OPEN = 'https://openapi.izmir.bel.tr/api';
-
-type Any = Record<string, any>;
-
-const num = (v: unknown) => (typeof v === 'number' ? v : parseFloat(String(v ?? '').replace(',', '.')));
-const pad = (n: number) => String(n).padStart(2, '0');
-const hhmm = (s: string) => String(s ?? '').slice(0, 5);
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-/** "ÇİĞLİ" gibi tamamı büyük harfli adları "Çiğli" yapar. */
-const title = (s: string) =>
-  trLower(s ?? '')
-    .split(' ')
-    .map((w) => (w ? w[0].toLocaleUpperCase('tr-TR') + w.slice(1) : w))
-    .join(' ');
 
 /** ESHOT servisi: yanıt ya { Data } zarfında ya da OData sorgularında { value } içinde gelir. */
 async function eshot<T = Any[]>(path: string, query?: Record<string, string | number | undefined>): Promise<T> {
@@ -66,33 +50,6 @@ async function open<T>(path: string): Promise<T> {
   throw last;
 }
 
-/** Başarısız olan istek bir sonraki çağrıda yeniden denensin diye sözü önbellekten düşürür. */
-function once<T>(fn: () => Promise<T>): () => Promise<T> {
-  let p: Promise<T> | null = null;
-  return () => {
-    p ??= fn().catch((e) => {
-      p = null;
-      throw e;
-    });
-    return p;
-  };
-}
-
-function keyed<T>(fn: (k: string) => Promise<T>): (k: string) => Promise<T> {
-  const m = new Map<string, Promise<T>>();
-  return (k) => {
-    let p = m.get(k);
-    if (!p) {
-      p = fn(k).catch((e) => {
-        m.delete(k);
-        throw e;
-      });
-      m.set(k, p);
-    }
-    return p;
-  };
-}
-
 // ---------- Otobüs: hatlar ve duraklar ----------
 
 type IzLine = { no: string; name: string; from: string; to: string; route: string; tariff: string };
@@ -111,69 +68,25 @@ const lines = once(async (): Promise<IzLine[]> => {
 
 const lineOf = async (no: string) => (await lines().catch(() => [] as IzLine[])).find((l) => l.no === no);
 
-const STOP_CACHE = 'izmir-stops-v1.json';
-const STOP_TTL = 7 * 24 * 3600 * 1000;
-let stopsMem: StopLite[] | null = null;
-
-export async function getAllStops(force = false): Promise<StopLite[]> {
-  if (stopsMem && !force) return stopsMem;
-  const file = new File(Paths.cache, STOP_CACHE);
-  if (!force && file.exists) {
-    try {
-      const cached = JSON.parse(await file.text()) as { at: number; stops: StopLite[] };
-      if (Date.now() - cached.at < STOP_TTL && cached.stops.length) {
-        stopsMem = cached.stops;
-        return stopsMem;
-      }
-    } catch {}
-  }
+const stops = stopCache('izmir-stops-v1.json', async () => {
   const raw = await eshot('Duraklar/DuraklariGetir', { $select: 'DurakKodu,DurakAdi,X_Koordinati,y_koordinati,IlceAdi' });
-  const stops: StopLite[] = [];
+  const out: StopLite[] = [];
   for (const r of raw) {
     const la = num(r.X_Koordinati);
     const lo = num(r.y_koordinati);
     if (!Number.isFinite(la) || !Number.isFinite(lo) || !la || !lo) continue;
-    stops.push({ c: String(Math.round(num(r.DurakKodu))), n: String(r.DurakAdi ?? '').trim(), d: title(r.IlceAdi ?? ''), y: '', la, lo });
-  }
-  stopsMem = stops;
-  try {
-    if (file.exists) file.delete();
-    file.create();
-    await file.write(JSON.stringify({ at: Date.now(), stops }));
-  } catch {}
-  return stops;
-}
-
-/** Sunucuda arama ucu yok; hat ve durak listeleri telefonda süzülür. */
-export async function search(key: string): Promise<SearchItem[]> {
-  const q = trLower(key.trim());
-  if (!q) return [];
-  // Durak listesi ilk seferde iner (1,5 MB). Gecikirse hatlar bekletilmez, duraklar sonraki aramada gelir.
-  const stopsSoon = Promise.race([getAllStops(), wait(2500).then(() => stopsMem ?? ([] as StopLite[]))]);
-  const [ls, ss] = await Promise.allSettled([lines(), stopsSoon]);
-  if (ls.status === 'rejected' && ss.status === 'rejected') throw ls.reason;
-  const out: SearchItem[] = [];
-  // Sayıyla başlayan aramada hatlar, kelimeyle aramada duraklar öne çıkar
-  const byNumber = /^\d/.test(q);
-  if (ls.status === 'fulfilled') {
-    ls.value
-      .filter((l) => trLower(l.no).startsWith(q) || trLower(l.name).includes(q))
-      .sort((a, b) => Number(trLower(b.no) === q) - Number(trLower(a.no) === q) || a.no.localeCompare(b.no, 'tr', { numeric: true }))
-      .slice(0, byNumber ? 15 : 4)
-      .forEach((l) => out.push({ kind: 'line', code: l.no, name: l.name }));
-  }
-  if (ss.status === 'fulfilled') {
-    ss.value
-      .filter((s) => s.c.startsWith(q) || trLower(s.n).includes(q))
-      .sort((a, b) => Number(trLower(b.n).startsWith(q)) - Number(trLower(a.n).startsWith(q)))
-      .slice(0, 40)
-      .forEach((s) => out.push({ kind: 'stop', code: s.c, name: s.d ? `${s.n} (${s.d})` : s.n }));
+    out.push({ c: String(Math.round(num(r.DurakKodu))), n: String(r.DurakAdi ?? '').trim(), d: title(r.IlceAdi ?? ''), y: '', la, lo });
   }
   return out;
-}
+});
+
+export const getAllStops = (force = false) => stops.get(force);
+
+export const search = (key: string): Promise<SearchItem[]> =>
+  localSearch(key, async () => (await lines()).map((l) => ({ code: l.no, name: l.name })), stops);
 
 export async function getStopInfo(code: string): Promise<StopInfo> {
-  const hit = stopsMem?.find((s) => s.c === code);
+  const hit = stops.peek()?.find((s) => s.c === code);
   if (hit) return { code, name: hit.n, district: hit.d, lat: hit.la, lng: hit.lo };
   const raw = await eshot('Duraklar/DuraklariGetir', { $filter: `DurakKodu eq ${Number(code)}` });
   const r = raw[0];
@@ -306,7 +219,7 @@ export async function getTimetable(line: string): Promise<Timetable> {
           const raw = await eshot('Seferler/HareketSaatleriniGetir', { hatNo: line, yon: dir.yon, tarih: ddmmyyyy(day.date) }).catch(() => [] as Any[]);
           const times = (raw ?? [])
             .map((t) => ({ time: hhmm(t.Saat), note: t.Bisikletli ? 'bisiklet' : undefined, highlighted: false }))
-            .filter((t) => /^\d{2}:\d{2}$/.test(t.time))
+            .filter((t) => isTime(t.time))
             .sort((a, b) => a.time.localeCompare(b.time));
           return { label: day.label, times };
         }),
@@ -491,7 +404,7 @@ export async function getRailTimes(stationId: number, dirId: number): Promise<st
   const nowMin = now.getHours() * 60 + now.getMinutes();
   for (const to of targets) {
     const raw = await open<Any[]>(`izban/sefersaatleri/${from}/${to}`).catch(() => [] as Any[]);
-    const times = [...new Set((raw ?? []).map((t) => hhmm(t.HareketSaati)).filter((t) => /^\d{2}:\d{2}$/.test(t)))].sort();
+    const times = [...new Set((raw ?? []).map((t) => hhmm(t.HareketSaati)).filter(isTime))].sort();
     if (!times.length) continue;
     const mins = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
     return times.filter((t) => mins(t) >= nowMin);

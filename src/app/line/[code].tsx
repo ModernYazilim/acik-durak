@@ -33,7 +33,7 @@ export default function LineScreen() {
     return m;
   }, [code]);
   const shapes = useAsync(() => getRouteShapes(code), [code]);
-  const live = useAsync(() => getLiveBuses(code), [code], { refreshMs: 20000 });
+  const live = useAsync(() => getLiveBuses(code), [code], { refreshMs: 20000, enabled: city.has.liveBuses });
   const stops = useAsync(() => getRouteStops(code), [code]);
   const times = useAsync(() => getTimetable(code), [code], { enabled: tab === 'times' });
   const alerts = useAsync(() => getLineAlerts(code), [code]);
@@ -108,7 +108,7 @@ export default function LineScreen() {
               {name}
             </T>
             <T dim size={12}>
-              {live.data ? `${live.data.length} araç seferde · ${timeAgo(live.updatedAt)}` : 'Canlı konum yükleniyor'}
+              {!city.has.liveBuses ? `${city.name} için canlı araç konumu yok` : live.data ? `${live.data.length} araç seferde · ${timeAgo(live.updatedAt)}` : 'Canlı konum yükleniyor'}
             </T>
           </View>
         </View>
@@ -147,7 +147,9 @@ export default function LineScreen() {
             <MapView style={{ flex: 1 }} lines={mapLines} markers={mapMarkers} fit={shapes.data ? code : false} />
             <View style={[styles.legend, { backgroundColor: c.background }]}>
               <Legend color={DIR_COLORS.G} label={shapes.data?.G ? `${shapes.data.G.stops[0]?.name ?? ''} kalkışlı` : 'Gidiş'} />
-              <Legend color={DIR_COLORS.D} label={shapes.data?.D ? `${shapes.data.D.stops[0]?.name ?? ''} kalkışlı` : 'Dönüş'} />
+              {shapes.data && !shapes.data.D ? null : (
+                <Legend color={DIR_COLORS.D} label={shapes.data?.D ? `${shapes.data.D.stops[0]?.name ?? ''} kalkışlı` : 'Dönüş'} />
+              )}
             </View>
           </View>
         ) : null}

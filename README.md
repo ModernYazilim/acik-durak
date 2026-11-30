@@ -73,7 +73,7 @@ Telefonda Expo Go ile QR kodu okutmak yeterli. Expo Go'da bildirimler 1-2 dk gec
 
 ## Yapı
 
-- `src/api/` veri servisleri (iett, ibb, durak, metro, ferry)
+- `src/api/` veri servisleri: `transit.ts` ekranların kullandığı yüzey, her şehir kendi modülünde (İstanbul: iett, ibb, durak, metro, ferry)
 - `src/app/` ekranlar (expo-router)
 - `src/components/` harita (Leaflet/WebView), doğrulama kodu penceresi, ana sayfa kartları, ortak UI
 - `src/lib/store.ts` profil, favori, ayar ve hatırlatıcı verisi. İleride hesap sistemi eklenirse senkronizasyon buradan yapılır.

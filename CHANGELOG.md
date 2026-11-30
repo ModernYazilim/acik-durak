@@ -13,6 +13,7 @@ Bu dosyada her sürümdeki önemli değişiklikler yer alır.
 
 ### Değişenler
 
+- Mağaza adı ve açıklaması tek şehre bağlı değil: "Açık Durak: Otobüs Nerede?"
 - Yeni tasarım: lacivert başlık bandı, tabela yazı tipiyle iri hat plakaları ve dakika rakamları, tek tip ikon seti, çerçevesiz beyaz yüzeyler
 - Ana sayfada favori duraklar durak tabelası gibi listeleniyor, ev ve iş kısayolları arama kutusunun altında
 

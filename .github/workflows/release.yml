@@ -22,7 +22,7 @@ on:
         type: boolean
         default: true
       build_id:
-        description: Yeni build almadan, bitmiş bir EAS build'ini mağazaya gönder (build ID)
+        description: Yeni build almadan, bitmiş bir EAS build'ini mağazaya gönder (build ID). iOS build'i için platform ios seçilmeli
         type: string
         default: ''
 
@@ -63,7 +63,8 @@ jobs:
         if: inputs.build_id != ''
         env:
           BUILD_ID: ${{ inputs.build_id }}
-        run: eas submit --platform android --profile production --id "$BUILD_ID" --non-interactive --wait
+          PLATFORM: ${{ inputs.platform == 'ios' && 'ios' || 'android' }}
+        run: eas submit --platform "$PLATFORM" --profile production --id "$BUILD_ID" --non-interactive --wait
 
       # Build EAS sunucularında alınır. Gönderim açıksa bitince mağazaya otomatik yüklenir.
       - name: Build ve mağazaya gönderim

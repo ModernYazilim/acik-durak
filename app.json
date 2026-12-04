@@ -10,6 +10,9 @@
     "ios": {
       "icon": "./assets/images/icon.png",
       "bundleIdentifier": "com.modernyazilim.acikdurak",
+      "config": {
+        "usesNonExemptEncryption": false
+      },
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "Yakınındaki durakları, istasyonları ve otoparkları göstermek için konumun kullanılır."
       }

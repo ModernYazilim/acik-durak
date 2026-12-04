@@ -1,9 +1,10 @@
 # Mağaza materyalleri
 
-Play Store sayfasındaki metinler ve görseller burada tutulur. Mağaza sayfasını değiştirmek isteyen PR gönderebilir, bakımcılar Play Console'a aktarır.
+Play Store ve App Store sayfalarındaki metinler ve görseller burada tutulur. Mağaza sayfasını değiştirmek isteyen PR gönderebilir, bakımcılar Play Console'a ve App Store Connect'e aktarır.
 
 - `android/tr-TR/` başlık (en fazla 30 karakter), kısa açıklama (80) ve tam açıklama (4000)
 - `android/icon-512.png` mağaza simgesi, `android/feature-graphic.png` öne çıkan görsel (1024x500)
+- `ios/tr/` ad (30), alt başlık (30), anahtar kelimeler (100, virgülle, boşluksuz), tanıtım metni (170) ve açıklama (4000)
 - `android/screenshots/` telefon ekran görüntüleri. `raw-*.png` emülatörden alınan ham görüntüler, numaralı dosyalar mağazaya yüklenen hali.
 
 Görselleri yeniden üretmek için:

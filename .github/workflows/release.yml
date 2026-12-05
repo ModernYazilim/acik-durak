@@ -1,10 +1,10 @@
 # Store yayını: sadece şirket reposunda ve "prod" dalına push edildiğinde ya da elle başlatıldığında çalışır.
 # Fork'larda STORE_RELEASE değişkeni ve secret'lar olmadığı için iş hiç başlamaz.
-# Mağaza kimlik bilgileri (imza anahtarları, Google Play servis hesabı) repoda değil,
+# Mağaza kimlik bilgileri (imza anahtarları, Google Play servis hesabı, App Store Connect API anahtarı) repoda değil,
 # EAS üzerinde şirket hesabında saklanır. Repoda sadece EXPO_TOKEN secret'ı bulunur.
 #
 # Hangi platformların yayınlanacağı STORE_PLATFORMS değişkeninden gelir (android, ios ya da all).
-# iOS mağaza hesabı hazır olana kadar değer "android" kalır.
+# iOS build'i App Store Connect'e (TestFlight) yüklenir, incelemeye gönderme App Store Connect'ten yapılır.
 name: Store yayını
 
 on:

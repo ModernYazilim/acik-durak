@@ -6,6 +6,8 @@
 
 Açık kaynak toplu taşıma uygulaması (Expo / React Native). İstanbul, Ankara, İzmir, Kayseri, Manisa ve Mersin için otobüs varış süreleri, canlı araç konumları, sefer saatleri; verisi olan şehirlerde metro, tramvay, banliyö ve vapur seferleri.
 
+Android ve iOS'ta ücretsiz: [Google Play](https://play.google.com/store/apps/details?id=com.modernyazilim.acikdurak) · [App Store](https://apps.apple.com/app/id6843184331)
+
 > Bu proje İETT, İBB, EGO, ESHOT ya da başka bir kamu kurumunun resmi uygulaması değildir ve bu kurumlarla bağlantısı yoktur. Veriler kurumların herkese açık sayfa ve servislerinden alınır, doğruluğu garanti edilmez.
 
 ## Şehirler
@@ -84,6 +86,7 @@ Telefonda Expo Go ile QR kodu okutmak yeterli. Expo Go'da bildirimler 1-2 dk gec
 Sırada olanlar ve yardım beklediğimiz konular [issue'larda](https://github.com/ModernYazilim/acik-durak/issues) duruyor. Başlangıç için [`good first issue`](https://github.com/ModernYazilim/acik-durak/labels/good%20first%20issue) etiketli işlere bak.
 
 - Marmaray ve banliyö seferleri için veri kaynağı
+- Yeni şehirler: Konya, Kocaeli ve Gaziantep'in GTFS verisini telefona uygun hale getiren ön işleme
 - İngilizce arayüz
 - Ana ekran widget'ı ve saat (Wear OS / watchOS) desteği
 - Otomatik testler
@@ -117,7 +120,7 @@ Copyright (C) 2026 Modern Yazılım ve Bilişim Teknolojileri San. Tic. Ltd. Şt
 
 Kaynak kod [GNU General Public License v3.0](LICENSE) ile lisanslıdır. Kodu kullanabilir, değiştirebilir ve dağıtabilirsin. Dağıttığın her sürümün kaynak kodunu da aynı lisansla açman gerekir.
 
-"Açık Durak" adı, uygulama simgesi ve logoları lisansın kapsamında değildir. Kendi sürümünü yayınlayacaksan [TRADEMARKS.md](TRADEMARKS.md) dosyasına bak. App Store ve Google Play'deki resmi uygulama sadece Modern Yazılım tarafından yayınlanır.
+"Açık Durak" adı, uygulama simgesi ve logoları lisansın kapsamında değildir. Kendi sürümünü yayınlayacaksan [TRADEMARKS.md](TRADEMARKS.md) dosyasına bak. Resmi uygulamayı Google Play'de Modern Yazılım, App Store'da Modern Works Global Ltd yayınlar. Başka hesaplardan yayınlanan sürümler resmi değildir.
 
 [Gizlilik politikası](https://apps.modernisler.com/acik-durak/gizlilik) · [Kullanım koşulları](https://apps.modernisler.com/acik-durak/kullanim-kosullari)
 

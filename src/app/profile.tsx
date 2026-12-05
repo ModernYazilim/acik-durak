@@ -7,10 +7,11 @@ import { PlaceButton } from '@/components/place-button';
 import { Avatar, Brand, Chevron, ChoiceRow, Row, SectionTitle, Separator, T, ToggleRow } from '@/components/ui';
 import { useTheme } from '@/hooks/use-theme';
 import { openStorePage } from '@/lib/rating';
-import { actions, exportBackup, PROFILE_COLORS, useStore } from '@/lib/store';
+import { actions, exportBackup, PROFILE_COLORS, useCity, useStore } from '@/lib/store';
 
 export default function ProfileScreen() {
   const c = useTheme();
+  const city = useCity();
   const { profile, favorites, reminders, settings, updateSettings } = useStore();
   const [name, setName] = useState(profile?.name ?? '');
 
@@ -67,7 +68,15 @@ export default function ProfileScreen() {
         ))}
       </View>
 
-      <SectionTitle>Yerlerim</SectionTitle>
+      <SectionTitle>Şehir</SectionTitle>
+      <Row
+        onPress={() => router.push('/city')}
+        title={city.name}
+        subtitle="Hatlar, duraklar ve favoriler seçtiğin şehre göre gelir"
+        right={<Chevron />}
+      />
+
+      <SectionTitle>{`Yerlerim (${city.name})`}</SectionTitle>
       <View style={{ paddingHorizontal: 16, gap: 8 }}>
         <PlaceButton slot="home" label="Ev" />
         <PlaceButton slot="work" label="İş / Okul" />

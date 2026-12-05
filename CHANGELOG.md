@@ -4,8 +4,16 @@ Bu dosyada her sürümdeki önemli değişiklikler yer alır.
 
 ## Yayınlanmadı
 
+### Eklenenler
+
+- Şehir seçimi: uygulama ilk açılışta şehri soruyor, profilden ya da ana sayfadaki şehir düğmesinden değiştirilebiliyor. Favoriler, son bakılanlar, ev ve iş adresi her şehir için ayrı tutuluyor
+- İzmir: ESHOT otobüsleri (varış süreleri, canlı araç konumu, güzergah, saatler, duyurular), metro ve tramvay sefer sıklığı, İZBAN kalkış saatleri, İzdeniz vapur seferleri, taksi durakları
+- Ankara, Kayseri, Manisa ve Mersin: otobüs hatları, durak varış süreleri, hat durakları ve sefer saatleri. Manisa dışında canlı araç konumu da var
+- Bir veri seçili şehirde yayınlanmıyorsa ilgili menü kapalı görünüyor ve nedenini yazıyor
+
 ### Değişenler
 
+- Mağaza adı ve açıklaması tek şehre bağlı değil: "Açık Durak: Otobüs Nerede?"
 - Yeni tasarım: lacivert başlık bandı, tabela yazı tipiyle iri hat plakaları ve dakika rakamları, tek tip ikon seti, çerçevesiz beyaz yüzeyler
 - Ana sayfada favori duraklar durak tabelası gibi listeleniyor, ev ve iş kısayolları arama kutusunun altında
 

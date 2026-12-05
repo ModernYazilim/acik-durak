@@ -1,31 +1,38 @@
 import { router } from 'expo-router';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
-import { getEquipmentStatus, getRailLines, getRailStatuses } from '@/api/metro';
+import { getEquipmentStatus, getRailLines, getRailStatuses } from '@/api/transit';
+import { Unavailable } from '@/components/city';
 import { Icon } from '@/components/icon';
 import { Brand, Card, Chevron, ErrorBox, Group, Hero, LineBadge, Loading, Row, Section, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
+import { useCity } from '@/lib/store';
 
 const GROUP = (code: string) =>
   code.startsWith('M') ? 'Metro' : code.startsWith('T') && !code.startsWith('TF') ? 'Tramvay' : code.startsWith('F') ? 'Füniküler' : 'Teleferik';
 
 export default function RailHome() {
   const c = useTheme();
-  const lines = useAsync(() => getRailLines(), []);
-  const statuses = useAsync(() => getRailStatuses(), [], { refreshMs: 120000 });
-  const equip = useAsync(() => getEquipmentStatus(), []);
+  const city = useCity();
+  const on = city.has.rail;
+  const lines = useAsync(() => getRailLines(), [], { enabled: on });
+  const statuses = useAsync(() => getRailStatuses(), [], { refreshMs: 120000, enabled: on && city.has.railStatus });
+  const equip = useAsync(() => getEquipmentStatus(), [], { enabled: on && city.has.railStatus });
 
-  const groups = ['Metro', 'Tramvay', 'Füniküler', 'Teleferik'].map((g) => ({
+  const groupOf = (l: { code: string; group?: string }) => l.group ?? GROUP(l.code);
+  const groups = [...new Set((lines.data ?? []).map(groupOf))].map((g) => ({
     g,
-    items: (lines.data ?? []).filter((l) => GROUP(l.code) === g),
+    items: (lines.data ?? []).filter((l) => groupOf(l) === g),
   }));
   const disrupted = new Set((statuses.data ?? []).filter((s) => s.active).map((s) => s.lineId));
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
-      <Hero title="Raylı sistemler" subtitle="Metro, tramvay, füniküler ve teleferik" />
+      <Hero title="Raylı sistemler" subtitle={on ? city.railSubtitle : city.name} />
+      {on ? null : <Unavailable what="raylı sistem" />}
       <ScrollView
+        style={on ? undefined : { display: 'none' }}
         contentContainerStyle={{ paddingBottom: 120 }}
         refreshControl={<RefreshControl refreshing={false} onRefresh={() => (lines.reload(), statuses.reload(), equip.reload())} />}>
         {(statuses.data ?? [])
@@ -95,14 +102,16 @@ export default function RailHome() {
             </Section>
           ))}
 
-        <Section title="Marmaray">
-          <Card style={{ marginHorizontal: 16, gap: 4 }}>
-            <T style={{ fontWeight: '600' }}>Halkalı - Gebze banliyö hattı</T>
-            <T dim size={13}>
-              TCDD Taşımacılık işletiyor, herkese açık bir canlı veri servisi yok. Sefer aralığı Halkalı - Gebze arasında yaklaşık 15 dk, Zeytinburnu - Maltepe arasında yaklaşık 8 dk. Bu değerler resmi kaynaktan değil, değişebilir.
-            </T>
-          </Card>
-        </Section>
+        {city.id === 'istanbul' ? (
+          <Section title="Marmaray">
+            <Card style={{ marginHorizontal: 16, gap: 4 }}>
+              <T style={{ fontWeight: '600' }}>Halkalı - Gebze banliyö hattı</T>
+              <T dim size={13}>
+                TCDD Taşımacılık işletiyor, herkese açık bir canlı veri servisi yok. Sefer aralığı Halkalı - Gebze arasında yaklaşık 15 dk, Zeytinburnu - Maltepe arasında yaklaşık 8 dk. Bu değerler resmi kaynaktan değil, değişebilir.
+              </T>
+            </Card>
+          </Section>
+        ) : null}
       </ScrollView>
     </View>
   );

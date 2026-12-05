@@ -4,29 +4,28 @@ import { useEffect, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { getAllStops, nearestStops } from '@/api/ibb';
-import { getStopInfo, search } from '@/api/iett';
+import { getAllStops, getStopInfo, nearestStops, search } from '@/api/transit';
 import { MapView } from '@/components/map-view';
 import { Brand, Button, Row, Separator, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
-import { actions, useStore } from '@/lib/store';
+import { actions, useCity, useStore } from '@/lib/store';
 
-const ISTANBUL = { lat: 41.015, lng: 28.979 };
 type LatLng = { lat: number; lng: number };
 
 /** Ev / iş konumu seçimi: haritayı kaydır, durak ara ya da mevcut konumu kullan. */
 export default function PlacePicker() {
   const { slot } = useLocalSearchParams<{ slot: 'home' | 'work' }>();
   const c = useTheme();
+  const CENTER = useCity().center;
   const { profile } = useStore();
   const existing = profile?.[slot];
   const defaultLabel = slot === 'home' ? 'Ev' : 'İş';
 
   const [target, setTarget] = useState<{ p: LatLng; zoom: number }>(
-    existing ? { p: existing, zoom: 16 } : { p: ISTANBUL, zoom: 11 },
+    existing ? { p: existing, zoom: 16 } : { p: CENTER, zoom: 11 },
   );
-  const [pos, setPos] = useState<LatLng>(existing ?? ISTANBUL);
+  const [pos, setPos] = useState<LatLng>(existing ?? CENTER);
   const [zoom, setZoom] = useState(existing ? 16 : 11);
   const [label, setLabel] = useState(existing?.label ?? defaultLabel);
   const [q, setQ] = useState('');

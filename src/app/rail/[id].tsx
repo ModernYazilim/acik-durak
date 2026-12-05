@@ -2,14 +2,14 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { getRailDirections, getRailLines, getRailStations, getRailStatuses, getRailTimes, getTravelTimes, RailStation } from '@/api/metro';
+import { getRailDirections, getRailHeadways, getRailLines, getRailStations, getRailStatuses, getRailTimes, getTravelTimes, RailStation } from '@/api/transit';
 import { MapView } from '@/components/map-view';
 import { Icon } from '@/components/icon';
 import { Brand, Button, Card, Chip, Empty, ErrorBox, LineBadge, Loading, SectionTitle, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { askReminder, timeToday } from '@/lib/reminders';
-import { useStore } from '@/lib/store';
+import { useCity, useStore } from '@/lib/store';
 
 function minutesUntil(hhmm: string) {
   const now = new Date();
@@ -23,12 +23,13 @@ export default function RailLineScreen() {
   const { id, name: paramName, station: paramStation, dir: paramDir } = useLocalSearchParams<{ id: string; name?: string; station?: string; dir?: string }>();
   const lineId = Number(id);
   const c = useTheme();
+  const city = useCity();
   const { isFavorite, toggleFavorite, addRecent } = useStore();
 
   const line = useAsync(async () => (await getRailLines()).find((l) => l.id === lineId), [lineId]);
   const stations = useAsync(() => getRailStations(lineId), [lineId]);
   const directions = useAsync(() => getRailDirections(lineId), [lineId]);
-  const status = useAsync(async () => (await getRailStatuses()).filter((s) => s.lineId === lineId && s.active), [lineId]);
+  const status = useAsync(async () => (await getRailStatuses()).filter((s) => s.lineId === lineId && s.active), [lineId], { enabled: city.has.railStatus });
 
   const [pickedDir, setDirId] = useState<number | null>(paramDir ? Number(paramDir) : null);
   const [pickedStation, setStationId] = useState<number | null>(paramStation ? Number(paramStation) : null);
@@ -47,14 +48,25 @@ export default function RailLineScreen() {
     if (line.data) addRecent({ kind: 'rail', code: String(lineId), name: `${line.data.code} ${line.data.name}`, color: line.data.color });
   }, [line.data, lineId, addRecent]);
 
+  // Bazı hatlarda kalkış saati yok, gün içindeki sefer sıklığı yayınlanıyor
+  const headway = line.data?.schedule === 'headway';
+  const timed = !!line.data && !headway;
   const times = useAsync(
     () => getRailTimes(stationId!, dirId!),
     [stationId, dirId],
-    { enabled: stationId !== null && dirId !== null, refreshMs: 60000 },
+    { enabled: timed && stationId !== null && dirId !== null, refreshMs: 60000 },
   );
   const travel = useAsync(() => getTravelTimes(stationId!, dirId!), [stationId, dirId], {
-    enabled: stationId !== null && dirId !== null,
+    enabled: timed && stationId !== null && dirId !== null,
   });
+  const headways = useAsync(() => getRailHeadways(lineId), [lineId], { enabled: headway });
+  const [pickedDay, setDay] = useState<string | null>(null);
+  const wd = new Date().getDay();
+  const today = wd === 6 ? 'Cumartesi' : wd === 0 ? 'Pazar' : 'Hafta içi';
+  const dayTable = headways.data?.find((h) => h.day === (pickedDay ?? today)) ?? headways.data?.[0];
+  const nowHm = `${String(new Date().getHours()).padStart(2, '0')}:${String(new Date().getMinutes()).padStart(2, '0')}`;
+  // Gece yarısını geçen dilimlerde bitiş saati başlangıçtan küçüktür
+  const inBand = (b: { from: string; to: string }) => (b.from <= b.to ? nowHm >= b.from && nowHm < b.to : nowHm >= b.from || nowHm < b.to);
 
   const station = stations.data?.find((s) => s.id === stationId);
   const travelById = useMemo(() => Object.fromEntries((travel.data ?? []).map((t) => [t.id, t.minutes])), [travel.data]);
@@ -120,15 +132,60 @@ export default function RailLineScreen() {
           </Card>
         ))}
 
-        <SectionTitle>Yön</SectionTitle>
-        <View style={styles.chips}>
-          {(directions.data ?? []).map((d) => (
-            <Chip key={d.id} label={d.name} active={dirId === d.id} color={color} onPress={() => setDirId(d.id)} />
-          ))}
-        </View>
+        {headway ? (
+          <>
+            <SectionTitle>Sefer sıklığı</SectionTitle>
+            {headways.loading && !headways.data ? <Loading /> : null}
+            <View style={{ paddingHorizontal: 16 }}>
+              <ErrorBox error={headways.error} onRetry={headways.reload} />
+            </View>
+            {headways.data?.length === 0 ? <Empty text="Sefer sıklığı bilgisi yok" /> : null}
+            {headways.data && headways.data.length > 1 ? (
+              <View style={[styles.chips, { paddingBottom: 10 }]}>
+                {headways.data.map((h) => (
+                  <Chip key={h.day} label={h.day === today ? `${h.day} (bugün)` : h.day} active={h.day === dayTable?.day} color={color} onPress={() => setDay(h.day)} />
+                ))}
+              </View>
+            ) : null}
+            {dayTable ? (
+              <Card style={{ marginHorizontal: 16, padding: 0, overflow: 'hidden' }}>
+                {dayTable.bands.map((b, i) => {
+                  const now = dayTable.day === today && inBand(b);
+                  return (
+                    <View key={i} style={[styles.band, { borderTopColor: c.border, borderTopWidth: i ? StyleSheet.hairlineWidth : 0, backgroundColor: now ? c.backgroundSelected : undefined }]}>
+                      <T size={15} style={{ flex: 1, fontWeight: now ? '700' : '400' }}>
+                        {b.from} - {b.to}
+                        {now ? '  · şimdi' : ''}
+                      </T>
+                      <T display bold size={20} color={now ? color : undefined}>
+                        {String(b.every).replace('.', ',')} dk
+                      </T>
+                      <T dim size={12}>
+                        arayla
+                      </T>
+                    </View>
+                  );
+                })}
+              </Card>
+            ) : null}
+            <T dim size={12} style={{ paddingHorizontal: 16, paddingTop: 8 }}>
+              Bu hat için kalkış saati yayınlanmıyor, gün içindeki sefer aralığı gösteriliyor.
+            </T>
+          </>
+        ) : null}
 
-        <SectionTitle>{station ? `${station.name} kalkış saatleri` : 'Kalkış saatleri'}</SectionTitle>
-        {station && dir ? (
+        {timed ? (
+          <>
+            <SectionTitle>Yön</SectionTitle>
+            <View style={styles.chips}>
+              {(directions.data ?? []).map((d) => (
+                <Chip key={d.id} label={d.name} active={dirId === d.id} color={color} onPress={() => setDirId(d.id)} />
+              ))}
+            </View>
+            <SectionTitle>{station ? `${station.name} kalkış saatleri` : 'Kalkış saatleri'}</SectionTitle>
+          </>
+        ) : null}
+        {timed && station && dir ? (
           <View style={{ paddingHorizontal: 16, paddingBottom: 10 }}>
             <Button
               title={stationFav ? 'Bu istasyon ve yön favorilerinde' : 'Bu istasyon ve yönü favorilere ekle'}
@@ -155,7 +212,7 @@ export default function RailLineScreen() {
         <View style={{ paddingHorizontal: 16 }}>
           <ErrorBox error={times.error} onRetry={times.reload} />
         </View>
-        {times.loading && !times.data ? <Loading /> : null}
+        {timed && times.loading && !times.data ? <Loading /> : null}
         {times.data && times.data.length === 0 ? <Empty text="Bu saatten sonra sefer görünmüyor" /> : null}
         {times.data?.length ? (
           <View style={styles.grid}>
@@ -255,6 +312,7 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 16 },
+  band: { flexDirection: 'row', alignItems: 'baseline', gap: 6, paddingHorizontal: 16, paddingVertical: 12 },
   time: { width: 72, paddingVertical: 8, borderRadius: 8, alignItems: 'center' },
   station: { flexDirection: 'row', alignItems: 'stretch', gap: 12, paddingLeft: 16 },
   timeline: { width: 16, alignItems: 'center' },

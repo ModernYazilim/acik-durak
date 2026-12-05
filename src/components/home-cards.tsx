@@ -2,10 +2,8 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { getFerryTimetable } from '@/api/ferry';
-import { getLiveBuses } from '@/api/ibb';
-import { Arrival, getStopArrivals } from '@/api/iett';
-import { getRailTimes } from '@/api/metro';
+import { Arrival, getFerryTimetable, getLiveBuses, getRailTimes, getStopArrivals } from '@/api/transit';
+import { lineColor } from '@/components/city';
 import { FavIcon } from '@/components/fav-icon';
 import { Icon } from '@/components/icon';
 import { Brand, Card, Chevron, Eta, HERO_DIM, LineBadge, Row, T } from '@/components/ui';
@@ -13,7 +11,7 @@ import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { openDirections, openItem } from '@/lib/nav';
 import { askReminder, timeToday } from '@/lib/reminders';
-import { Favorite, favTitle, Place, useSettings } from '@/lib/store';
+import { Favorite, favTitle, Place, useCity, useSettings } from '@/lib/store';
 
 type StopFav = Extract<Favorite, { kind: 'stop' }>;
 type StationFav = Extract<Favorite, { kind: 'station' }>;
@@ -34,8 +32,6 @@ export function remindArrival(a: Arrival, stopName: string, stopCode: string) {
     target: { kind: 'stop', code: stopCode, name: stopName },
   });
 }
-
-const lineColor = (code: string) => (code.startsWith('34') ? Brand.red : Brand.blue);
 
 /** Durak tabelası satırları: hat plakası, yön ve kalan dakika. */
 function ArrivalRows({ list, stopName, stopCode }: { list: Arrival[]; stopName: string; stopCode: string }) {
@@ -146,7 +142,8 @@ export function FavStationCard({ f }: { f: StationFav }) {
 }
 
 export function FavLineRow({ f }: { f: Extract<Favorite, { kind: 'line' }> }) {
-  const live = useAsync(() => getLiveBuses(f.code), [f.code], { refreshMs: 60000 });
+  const on = useCity().has.liveBuses;
+  const live = useAsync(() => getLiveBuses(f.code), [f.code], { refreshMs: 60000, enabled: on });
   const n = live.data?.length;
   return (
     <Row
@@ -162,7 +159,12 @@ export function FavLineRow({ f }: { f: Extract<Favorite, { kind: 'line' }> }) {
 export function FavFerryRow({ f }: { f: Extract<Favorite, { kind: 'ferry' }> }) {
   const tables = useAsync(() => getFerryTimetable(f.code), [f.code]);
   const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+  // Sadece bugünün tarife günü (hafta içi, cumartesi, pazar) dikkate alınır
+  const wd = new Date().getDay();
+  const today = wd === 6 ? 'Cumartesi' : wd === 0 ? 'Pazar ve tatil' : 'Hafta içi';
   const next = (tables.data ?? [])
+    .filter((t) => !t.day || t.day === today)
+    .slice(0, 3)
     .map((t) => {
       const row = t.rows.find((r) => {
         const m = /(\d{1,2}):(\d{2})/.exec(r[0] ?? '');

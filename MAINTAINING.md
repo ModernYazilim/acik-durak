@@ -145,11 +145,13 @@ npx eas-cli credentials     # Android keystore ve iOS sertifikaları EAS'ta olu�
 - iOS: App Store Connect'te `com.modernyazilim.acikdurak` kimliğiyle uygulama kaydını aç, Apple ID'sini `eas.json` içindeki `ascAppId` alanına yaz. Dağıtım sertifikası ve provisioning profile `eas credentials:configure-build -p ios -e production` ile oluşturulur. App Store Connect API anahtarını `eas credentials` ile EAS'a yükleyip projeye bağla (App Store Connect > API Key for EAS Submit). Anahtar dosyası (`.p8`) asla repoya girmez.
 - Android: Play Console'da uygulamayı oluştur, ilk AAB'yi elle yükle (Google ilk yüklemeyi zorunlu tutuyor). Servis hesabı JSON anahtarını `eas credentials` ile EAS'a yükle. Bu dosya asla repoya girmez.
 - Expo hesabında bir robot kullanıcı oluştur, tokenını `EXPO_TOKEN` olarak `production` ortamına ekle.
+- Firebase: proje `acik-durak` (Firebase konsolu, şirket Google hesabı). `google-services.json` ve `GoogleService-Info.plist` repoya girmez, EAS'ta `GOOGLE_SERVICES_JSON` ve `GOOGLE_SERVICE_INFO_PLIST` dosya değişkenleri olarak durur (`eas env:list`). Yerelde denemek için ikisini proje köküne koy. Dosyalar yoksa uygulama Firebase'siz derlenir. iOS bildirimleri için takımın APNs anahtarı Firebase > Cloud Messaging ayarlarına yüklü olmalı.
+- Duyuru göndermek: Firebase > Messaging > yeni kampanya, hedef olarak konu (topic) seç. `all` herkese, `city-istanbul`, `city-izmir` gibi konular o şehri seçenlere gider.
 
 ### Yasal
 
 - [ ] CLA metnini bir avukata okut
 - [ ] "Açık Durak" adı ve logosu için TÜRKPATENT'te marka başvurusu
 - [ ] `acikdurak.com` / `.app` domainleri
-- [x] Mağaza sayfaları için gizlilik politikası (uygulama veri toplamıyor, konum sadece cihazda kullanılıyor)
+- [x] Mağaza sayfaları için gizlilik politikası (konum sadece cihazda, anonim istatistik ve çökme raporu Firebase ile, profilden kapatılabilir)
 - [ ] Harita karoları: yayından önce OSM yerine kendi sunucu ya da ücretli bir sağlayıcı (README'de yazıyor)

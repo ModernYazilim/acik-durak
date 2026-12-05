@@ -39,6 +39,10 @@ export type Settings = {
   remindBefore: number;
   showRecents: boolean;
   liveOnHome: boolean;
+  /** Anonim kullanım istatistiği ve çökme raporu */
+  diagnostics: boolean;
+  /** Duyuru bildirimleri */
+  news: boolean;
 };
 
 export type Reminder = { id: string; title: string; body: string; at: number; target?: FavKey & { name: string } };
@@ -62,6 +66,8 @@ export const DEFAULT_SETTINGS: Settings = {
   remindBefore: 5,
   showRecents: true,
   liveOnHome: true,
+  diagnostics: true,
+  news: true,
 };
 
 export const PROFILE_COLORS = ['#E3141E', '#0B5CAD', '#1E8E3E', '#E58A00', '#0F7DB8', '#6A1B9A', '#455A64'];

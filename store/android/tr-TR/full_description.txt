@@ -36,7 +36,7 @@ HER ŞEHİRDE AYNI VERİ YOK
 Uygulama sadece kurumların yayınladığı veriyi gösterir. Bir şehirde olmayan bölüm kapalı görünür. Örneğin Ankara'da durak konumları, Manisa'da canlı araç konumu yayınlanmıyor. Raylı sistem ve vapur şimdilik İstanbul ve İzmir'de var. Trafik, otopark ve ücret bilgisi sadece İstanbul'da.
 
 GİZLİLİK
-Hesap açman gerekmez. Profilin, favorilerin ve ayarların sadece telefonunda saklanır. Reklam, analitik ya da izleme yok. Konumun sadece yakındaki durakları göstermek için cihazında kullanılır.
+Hesap açman gerekmez. Profilin, favorilerin ve ayarların sadece telefonunda saklanır. Reklam ve izleme yok. Konumun sadece yakındaki durakları göstermek için cihazında kullanılır.
 
 AÇIK KAYNAK
 Açık Durak açık kaynak bir proje. Kaynak kodu GitHub'da herkese açık, hata bildirebilir ya da geliştirmeye katkı verebilirsin: github.com/ModernYazilim/acik-durak

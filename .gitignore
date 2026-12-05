@@ -53,3 +53,7 @@ google-service-account*.json
 # yerel editör ve araç ayarları
 .claude/
 __pycache__/
+
+# Firebase ayarları (EAS ortam değişkeninden gelir)
+google-services.json
+GoogleService-Info.plist

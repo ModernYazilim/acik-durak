@@ -10,6 +10,7 @@
     "ios": {
       "icon": "./assets/images/icon.png",
       "bundleIdentifier": "com.modernyazilim.acikdurak",
+      "appStoreUrl": "https://apps.apple.com/app/id6843184331",
       "config": {
         "usesNonExemptEncryption": false
       },

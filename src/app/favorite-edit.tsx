@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
-import { getLinesAtStop } from '@/api/iett';
+import { getLinesAtStop } from '@/api/transit';
 import { Button, Chip, Empty, Loading, SectionTitle, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';

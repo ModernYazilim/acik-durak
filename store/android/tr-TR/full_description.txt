@@ -1,43 +1,39 @@
-Açık Durak, İstanbul'da toplu taşıma kullananlar için hazırlanmış ücretsiz ve reklamsız bir ulaşım uygulaması. Otobüsün nerede olduğunu ve durağa kaç dakikada geleceğini, metrobüs ve otobüs hat saatlerini, metronun sıradaki seferini, vapur saatlerini ve yakınındaki durakları tek yerden görürsün.
+Açık Durak, toplu taşıma kullananlar için hazırlanmış ücretsiz ve reklamsız bir ulaşım uygulaması. Otobüsün nerede olduğunu ve durağa kaç dakikada geleceğini, hat saatlerini, metronun sıradaki seferini, vapur saatlerini ve yakınındaki durakları tek yerden görürsün.
+
+ŞEHİRLER
+İstanbul, Ankara, İzmir, Kayseri, Manisa ve Mersin. Şehrini ilk açılışta seçersin, istediğin zaman değiştirirsin. Favorilerin her şehir için ayrı tutulur. Yeni şehirler, belediyeleri veriyi herkese açık yayınladıkça eklenir.
 
 Durakta beklerken "otobüs nerede, ne zaman gelir?" sorusunun cevabı birkaç saniyede elinde. Sık kullandığın durakları ve hatları favorilere ekle, ana sayfada canlı varış sürelerini gör.
 
-OTOBÜS (İETT)
+OTOBÜS (İETT, EGO, ESHOT ve diğerleri)
 • Durak ve hat arama: durak adı, durak kodu ya da hat numarasıyla ara
 • Duraktaki yaklaşan otobüsler ve kaç dakika kaldığı, otomatik yenilenir
 • Canlı araç konumları: hattaki otobüsleri haritada gör
-• Hat güzergahı, iki yönün durakları, otobüs ve metrobüs sefer saatleri (iş günü, cumartesi, pazar)
-• Duraktan geçen hatlar ve durak duyuruları
-• Araç özellikleri: klima, wifi, USB, bisiklet aparatı, engelli erişimi
+• Hat güzergahı, durakları ve sefer saatleri (hafta içi, cumartesi, pazar)
+• Duraktan geçen hatlar ve duyurular
 
-METRO, TRAMVAY, FÜNİKÜLER, TELEFERİK
-• Metro İstanbul'un işlettiği tüm metro, tramvay, füniküler ve teleferik hatları (M1, M2, T1, F1 vb.)
-• İstasyonlar, yöne göre sonraki metro ve tramvay seferleri
-• İstasyon olanakları: asansör, yürüyen merdiven, WC, mescit
-• Arıza ve hat durumu bilgisi
+METRO, TRAMVAY, BANLİYÖ
+• İstanbul: Metro İstanbul'un metro, tramvay, füniküler ve teleferik hatları, sonraki seferler, arıza ve hat durumu
+• İzmir: metro ve tramvay sefer sıklığı, İZBAN kalkış saatleri
 
-VAPUR (ŞEHİR HATLARI)
-• Vapur hatları ve sefer saatleri
-• İptal edilen seferler
-• Sıradaki vapura ne kadar kaldığı
+VAPUR
+• İstanbul: Şehir Hatları sefer saatleri ve iptal edilen seferler
+• İzmir: İzdeniz iskelelerinden kalkan seferler
 
 YAKINIMDA
-• Konumuna en yakın otobüs durakları, metro ve tramvay istasyonları, vapur iskeleleri
-• İSPARK otoparkları ve anlık boş yer sayısı
-• Taksi durakları
+• Konumuna en yakın otobüs durakları, istasyonlar ve iskeleler
+• Taksi durakları, İstanbul'da İSPARK otoparkları ve anlık boş yer sayısı
 • Yürüyerek ya da toplu taşımayla yol tarifi
 
 SANA ÖZEL ANA SAYFA
-• Favori durak, favori otobüs hattı, favori metro istasyonu ve vapur hattı
+• Favori durak, hat, istasyon ve vapur seferi
 • Ana sayfada favori duraklarının canlı varış süreleri
 • Ev ve iş konumu ekle, tek dokunuşla yol tarifi al
 • Hatırlatıcı: otobüs, metro ya da vapur gelmeden "5 dk kala" bildirim
 • Açık ve koyu tema
 
-DAHA FAZLASI
-• İETT ve Metro İstanbul duyuruları
-• İstanbul trafik yoğunluğu ve son 24 saat
-• İstanbulkart ücret tarifesi
+HER ŞEHİRDE AYNI VERİ YOK
+Uygulama sadece kurumların yayınladığı veriyi gösterir. Bir şehirde olmayan bölüm kapalı görünür. Örneğin Ankara'da durak konumları, Manisa'da canlı araç konumu yayınlanmıyor. Raylı sistem ve vapur şimdilik İstanbul ve İzmir'de var. Trafik, otopark ve ücret bilgisi sadece İstanbul'da.
 
 GİZLİLİK
 Hesap açman gerekmez. Profilin, favorilerin ve ayarların sadece telefonunda saklanır. Reklam, analitik ya da izleme yok. Konumun sadece yakındaki durakları göstermek için cihazında kullanılır.
@@ -46,10 +42,11 @@ AÇIK KAYNAK
 Açık Durak açık kaynak bir proje. Kaynak kodu GitHub'da herkese açık, hata bildirebilir ya da geliştirmeye katkı verebilirsin: github.com/ModernYazilim/acik-durak
 
 VERİ KAYNAKLARI VE ÖNEMLİ NOT
-Açık Durak; İETT, İstanbul Büyükşehir Belediyesi (İBB), Metro İstanbul, Şehir Hatları veya başka bir kamu kurumunun resmi uygulaması değildir ve bu kurumlarla bağlantısı yoktur. Uygulamadaki bilgiler bu kurumların herkese açık kaynaklarından alınır:
-• İETT: iett.istanbul
-• İBB Açık Veri Portalı: data.ibb.gov.tr
-• Metro İstanbul: metro.istanbul
-• Şehir Hatları: sehirhatlari.istanbul
-• İSPARK: ispark.istanbul
+Açık Durak hiçbir belediyenin ya da kamu kurumunun resmi uygulaması değildir ve bu kurumlarla bağlantısı yoktur. Uygulamadaki bilgiler kurumların herkese açık kaynaklarından alınır:
+• İstanbul: İETT (iett.istanbul), İBB Açık Veri Portalı (data.ibb.gov.tr), Metro İstanbul (metro.istanbul), Şehir Hatları (sehirhatlari.istanbul), İSPARK (ispark.istanbul)
+• İzmir: İzmir Büyükşehir Belediyesi Açık Veri Portalı (acikveri.bizizmir.com), ESHOT, İzmir Metro, İZBAN, İzdeniz
+• Ankara: EGO Genel Müdürlüğü (ego.gov.tr)
+• Kayseri: Kayseri Büyükşehir Belediyesi (kayseri.bel.tr)
+• Manisa: MANULAŞ (manulas.com.tr)
+• Mersin: Mersin Büyükşehir Belediyesi (ulasim.mersin.bel.tr)
 Varış süreleri ve sefer saatleri kurumların verdiği bilgilere dayanır, gecikme ya da değişiklik olabilir.

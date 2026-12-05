@@ -3,27 +3,24 @@ import { router, usePathname } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { getPiers } from '@/api/ferry';
-import { distanceM, getAllStops, getParks, getTaxiStands, nearestStops } from '@/api/ibb';
-import { getAllRailStations, getRailLines, RailStation } from '@/api/metro';
+import { distanceM, getAllRailStations, getAllStops, getParks, getPiers, getRailLines, getTaxiStands, nearestStops, RailStation } from '@/api/transit';
+import { Unavailable } from '@/components/city';
 import { MapMarker, MapView } from '@/components/map-view';
 import { Icon } from '@/components/icon';
 import { Brand, Button, Chip, ErrorBox, Hero, Loading, Row, Separator, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { openItem } from '@/lib/nav';
-import { useSettings } from '@/lib/store';
+import { useCity, useSettings } from '@/lib/store';
 
 type Layer = 'stops' | 'rail' | 'ferry' | 'park' | 'taxi';
 const LAYERS: { key: Layer; label: string; color: string }[] = [
   { key: 'stops', label: 'Duraklar', color: Brand.green },
   { key: 'rail', label: 'Raylı', color: Brand.blue },
   { key: 'ferry', label: 'İskele', color: Brand.ferry },
-  { key: 'park', label: 'İSPARK', color: '#6A1B9A' },
+  { key: 'park', label: 'Otopark', color: '#6A1B9A' },
   { key: 'taxi', label: 'Taksi', color: '#F9A825' },
 ];
-
-const TAKSIM = { lat: 41.0369, lng: 28.985 };
 
 /** Konum servisi bazen hiç cevap vermiyor; belirtilen sürede gelmezse null döner. */
 const within = <T,>(p: Promise<T>, ms: number) => Promise.race([p, new Promise<null>((r) => setTimeout(() => r(null), ms))]);
@@ -32,10 +29,15 @@ type Place = { id: string; layer: Layer; name: string; sub: string; lat: number;
 
 export default function Nearby() {
   const c = useTheme();
+  const city = useCity();
   const { radius: RADIUS, accessibleOnly } = useSettings();
   const [user, setUser] = useState<{ lat: number; lng: number } | null>(null);
-  const [center, setCenter] = useState(TAKSIM);
-  const [mapCenter, setMapCenter] = useState(TAKSIM);
+  const [center, setCenter] = useState(city.center);
+  const [mapCenter, setMapCenter] = useState(city.center);
+  // Seçili şehirde verisi olmayan katmanlar gösterilmez
+  const shown = LAYERS.filter((l) => l.key === 'stops' || city.has[l.key === 'park' ? 'parking' : l.key]).map((l) =>
+    l.key === 'park' ? { ...l, label: city.parkingName } : l,
+  );
   const [perm, setPerm] = useState<'unknown' | 'granted' | 'denied'>('unknown');
   const [layers, setLayers] = useState<Set<Layer>>(new Set(['stops', 'rail', 'ferry']));
 
@@ -81,11 +83,11 @@ export default function Nearby() {
   };
 
   // Sekmeler uygulama açılışında birlikte yüklendiği için konum, sekme ilk kez açıldığında istenir.
-  // İzin hiç sorulmadıysa burada sorulur; reddedildiyse tekrar sorulmaz ve Taksim gösterilir.
+  // İzin hiç sorulmadıysa burada sorulur; reddedildiyse tekrar sorulmaz ve şehir merkezi gösterilir.
   const located = useRef(false);
   const active = usePathname() === '/nearby';
   useEffect(() => {
-    if (!active || located.current) return;
+    if (!active || located.current || !city.has.nearby) return;
     const t = setTimeout(() => {
       located.current = true;
       locate(true);
@@ -95,15 +97,15 @@ export default function Nearby() {
   }, [active]);
 
 
-  const stops = useAsync(() => getAllStops(), [], { enabled: layers.has('stops') });
+  const stops = useAsync(() => getAllStops(), [], { enabled: layers.has('stops') && city.has.nearby });
   const rail = useAsync(async () => {
     const [st, lines] = await Promise.all([getAllRailStations(), getRailLines()]);
     const color = Object.fromEntries(lines.map((l) => [l.code, l.color]));
     return st.map((s) => ({ ...s, color: color[s.line] ?? Brand.blue }));
-  }, [], { enabled: layers.has('rail') });
-  const piers = useAsync(() => getPiers(), [], { enabled: layers.has('ferry') });
-  const parks = useAsync(() => getParks(), [], { enabled: layers.has('park'), refreshMs: 120000 });
-  const taxis = useAsync(() => getTaxiStands(), [], { enabled: layers.has('taxi') });
+  }, [], { enabled: layers.has('rail') && city.has.rail });
+  const piers = useAsync(() => getPiers(), [], { enabled: layers.has('ferry') && city.has.ferry });
+  const parks = useAsync(() => getParks(), [], { enabled: layers.has('park') && city.has.parking, refreshMs: 120000 });
+  const taxis = useAsync(() => getTaxiStands(), [], { enabled: layers.has('taxi') && city.has.taxi });
 
   const places: Place[] = useMemo(() => {
     const out: Place[] = [];
@@ -141,7 +143,7 @@ export default function Nearby() {
     }
     if (layers.has('ferry') && piers.data) {
       near(piers.data).forEach(({ x, dist }) =>
-        out.push({ id: `f${x.name}`, layer: 'ferry', name: `${x.name} iskelesi`, sub: 'Şehir Hatları', lat: x.lat, lng: x.lng, dist, onPress: () => router.push('/ferry') }),
+        out.push({ id: `f${x.name}`, layer: 'ferry', name: `${x.name} iskelesi`, sub: city.ferryOperator, lat: x.lat, lng: x.lng, dist, onPress: () => router.push('/ferry') }),
       );
     }
     if (layers.has('park') && parks.data) {
@@ -164,7 +166,7 @@ export default function Nearby() {
       );
     }
     return out.sort((a, b) => a.dist - b.dist);
-  }, [center, layers, stops.data, rail.data, piers.data, parks.data, taxis.data, RADIUS, accessibleOnly]);
+  }, [center, layers, stops.data, rail.data, piers.data, parks.data, taxis.data, RADIUS, accessibleOnly, city.ferryOperator]);
 
   const markers: MapMarker[] = useMemo(
     () =>
@@ -192,11 +194,19 @@ export default function Nearby() {
   const loadingAny = stops.loading || rail.loading || piers.loading || parks.loading || taxis.loading;
   const moved = distanceM(mapCenter, center) > 300;
 
+  if (!city.has.nearby)
+    return (
+      <View style={{ flex: 1, backgroundColor: c.background }}>
+        <Hero title="Yakınımda" subtitle={city.name} />
+        <Unavailable what="durak konumu" />
+      </View>
+    );
+
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
-      <Hero title="Yakınımda" subtitle="Çevrendeki durak, istasyon ve iskeleler" />
+      <Hero title="Yakınımda" subtitle={shown.length > 1 ? 'Çevrendeki durak, istasyon ve iskeleler' : 'Çevrendeki duraklar'} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={{ flexGrow: 0, flexShrink: 0 }}>
-        {LAYERS.map((l) => (
+        {shown.map((l) => (
           <Chip key={l.key} label={l.label} active={layers.has(l.key)} color={l.color} onPress={() => toggle(l.key)} />
         ))}
       </ScrollView>
@@ -227,12 +237,12 @@ export default function Nearby() {
 
       {perm === 'denied' ? (
         <T dim size={13} style={{ padding: 12 }}>
-          Konum izni olmadığı için Taksim çevresi gösteriliyor. Konum düğmesiyle izin verebilir ya da haritayı kaydırıp &quot;Bu bölgede ara&quot; ile istediğin yere bakabilirsin.
+          Konum izni olmadığı için {city.centerName} çevresi gösteriliyor. Konum düğmesiyle izin verebilir ya da haritayı kaydırıp &quot;Bu bölgede ara&quot; ile istediğin yere bakabilirsin.
         </T>
       ) : null}
       {perm !== 'denied' && noFix ? (
         <T dim size={13} style={{ padding: 12 }}>
-          Konumun şu an alınamadı, Taksim çevresi gösteriliyor. Telefonun konum ayarı açık mı, kontrol edip konum düğmesine tekrar bas.
+          Konumun şu an alınamadı, {city.centerName} çevresi gösteriliyor. Telefonun konum ayarı açık mı, kontrol edip konum düğmesine tekrar bas.
         </T>
       ) : null}
       {stops.error ? (

@@ -14,6 +14,7 @@ export type Arrival = {
   time?: string; // tahmini saat, ör. 08:16
   minutes?: number;
   notStarted: boolean; // "B" işaretli: sefere başlamamış ya da sinyal sorunlu
+  extra?: string; // araç özellikleri gibi ek bilgi
   raw: string;
 };
 

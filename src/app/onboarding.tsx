@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { CityList } from '@/components/city';
 import { PlaceButton } from '@/components/place-button';
 import { IconName } from '@/components/icon';
 import { Avatar, Brand, Button, Card, IconTile, T } from '@/components/ui';
@@ -19,14 +20,14 @@ const FEATURES: [IconName, string, string, string][] = [
 
 export default function Onboarding() {
   const c = useTheme();
-  const { profile } = useStore();
+  const { profile, city } = useStore();
   const [step, setStep] = useState(0);
   const [name, setName] = useState(profile?.name ?? '');
   const [color, setColor] = useState(profile?.color ?? PROFILE_COLORS[0]);
 
   const saveName = () => {
     actions.updateProfile({ name: name.trim(), color, createdAt: profile?.createdAt ?? Date.now() });
-    setStep(2);
+    setStep(3);
   };
 
   const finish = () => {
@@ -40,7 +41,7 @@ export default function Onboarding() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled">
           <View style={styles.dots}>
-            {[0, 1, 2].map((i) => (
+            {[0, 1, 2, 3].map((i) => (
               <View key={i} style={[styles.dot, { backgroundColor: i <= step ? Brand.red : c.backgroundSelected }]} />
             ))}
           </View>
@@ -79,6 +80,22 @@ export default function Onboarding() {
           {step === 1 ? (
             <>
               <T bold size={26}>
+                Hangi şehirdesin?
+              </T>
+              <T dim size={15}>
+                Hatlar, duraklar ve sefer saatleri seçtiğin şehre göre gelir. Sonradan profilinden değiştirebilirsin.
+              </T>
+              <CityList value={city} onPick={(id) => actions.setCity(id)} />
+              <Button title="Devam" onPress={() => city && setStep(2)} style={{ opacity: city ? 1 : 0.4 }} />
+              <Pressable onPress={() => setStep(0)} style={styles.link}>
+                <T dim>Geri</T>
+              </Pressable>
+            </>
+          ) : null}
+
+          {step === 2 ? (
+            <>
+              <T bold size={26}>
                 Sana nasıl hitap edelim?
               </T>
               <View style={{ alignItems: 'center', marginVertical: 8 }}>
@@ -108,13 +125,13 @@ export default function Onboarding() {
                 ))}
               </View>
               <Button title="Devam" onPress={saveName} />
-              <Pressable onPress={() => setStep(0)} style={styles.link}>
+              <Pressable onPress={() => setStep(1)} style={styles.link}>
                 <T dim>Geri</T>
               </Pressable>
             </>
           ) : null}
 
-          {step === 2 ? (
+          {step === 3 ? (
             <>
               <T bold size={26}>
                 {name.trim() ? `Merhaba ${name.trim().split(' ')[0]}, sık gittiğin yerler?` : 'Sık gittiğin yerler?'}

@@ -89,9 +89,9 @@ Yayın adımları:
 
 1. `main` üzerinde sürüm numarasını artıran bir PR aç, `CHANGELOG.md` dosyasına değişiklikleri yaz, birleştir.
 2. GitHub'da `main` dalından `prod` dalına PR aç ve birleştir.
-3. `Store yayını` workflow'u başlar, `production` ortamı için onay ister. Onaylayınca EAS iki platformda build alır ve mağazalara gönderir.
-   - Android: Play Console'a taslak olarak düşer. İlk yayınlardan sonra `eas.json` içindeki `releaseStatus` değerini `completed` yaparsan doğrudan yayına çıkar.
-   - iOS: App Store Connect'e yüklenir, incelemeye gönderme ve yayınlama App Store Connect'ten yapılır.
+3. `Store yayını` workflow'u başlar, `production` ortamı için onay ister. Onaylayınca EAS, `STORE_PLATFORMS` değişkenindeki platformlarda (`android`, `ios` ya da `all`) build alır ve mağazalara gönderir.
+   - Android: Play Console'da doğrudan incelemeye gider (`eas.json` içinde `releaseStatus: completed`).
+   - iOS: App Store Connect'e yüklenir ve TestFlight'ta görünür. Sürümü incelemeye gönderme ve yayınlama App Store Connect'ten yapılır: build'i sürüme ekle, "Add for Review" de.
 4. GitHub'da Releases bölümünden `v1.1.0` gibi bir release oluştur, CHANGELOG'daki notları yapıştır.
 
 Mağazaya yükleme sadece bu workflow ile yapılır. Yerel makineden `eas build` ya da `eas submit` ile mağazaya gönderim yapılmaz.
@@ -142,7 +142,7 @@ npx eas-cli init            # app.json'a projectId ve owner yazar, bunu PR ile m
 npx eas-cli credentials     # Android keystore ve iOS sertifikaları EAS'ta oluşturulur
 ```
 
-- iOS: App Store Connect'te `com.modernyazilim.acikdurak` kimliğiyle uygulama kaydını aç. App Store Connect API anahtarını `eas credentials` ile EAS'a yükle.
+- iOS: App Store Connect'te `com.modernyazilim.acikdurak` kimliğiyle uygulama kaydını aç, Apple ID'sini `eas.json` içindeki `ascAppId` alanına yaz. Dağıtım sertifikası ve provisioning profile `eas credentials:configure-build -p ios -e production` ile oluşturulur. App Store Connect API anahtarını `eas credentials` ile EAS'a yükleyip projeye bağla (App Store Connect > API Key for EAS Submit). Anahtar dosyası (`.p8`) asla repoya girmez.
 - Android: Play Console'da uygulamayı oluştur, ilk AAB'yi elle yükle (Google ilk yüklemeyi zorunlu tutuyor). Servis hesabı JSON anahtarını `eas credentials` ile EAS'a yükle. Bu dosya asla repoya girmez.
 - Expo hesabında bir robot kullanıcı oluştur, tokenını `EXPO_TOKEN` olarak `production` ortamına ekle.
 

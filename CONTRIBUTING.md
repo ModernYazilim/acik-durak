@@ -45,8 +45,9 @@ Telefonda Expo Go ile QR kodu okutman yeterli. Android emülatörde `npx expo st
 
 ## Veri kaynakları
 
-Uygulama İETT, İBB, Metro İstanbul ve Şehir Hatları'nın herkese açık sayfa ve servislerini kullanıyor. Bu konuda kesin kurallarımız var:
+Uygulama her şehirde belediyelerin ve ulaşım kurumlarının (İETT, İBB, EGO, ESHOT vb.) herkese açık sayfa ve servislerini kullanıyor. Yeni şehir eklemek için README'deki Şehirler bölümüne bak. Bu konuda kesin kurallarımız var:
 
+- **Erişimi açıkça yasaklayan, giriş ya da imza isteyen servisler eklenmez.**
 - **Captcha, erişim sınırı ya da benzeri güvenlik önlemlerini aşan kod kabul edilmez.** Kullanıcıdan doğrulama kodu istenen yerlerde kodu kullanıcı kendisi girer.
 - Servisleri gereğinden sık çağırma. Yenileme aralıkları kullanıcı ayarlarından gelir.
 - API anahtarı, token ya da kişisel veri commit'leme. Anahtar gerektiren bir servis eklemek istiyorsan önce issue aç.

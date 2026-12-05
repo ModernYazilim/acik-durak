@@ -22,6 +22,6 @@ Değiştirilmiş bir sürümü uygulama mağazalarında ya da başka bir yerde d
 
 Bu kurallar resmi uygulamanın kullanıcılarını sahte ya da değiştirilmiş kopyalardan korumak için var. Sorun varsa bir issue açabilirsin.
 
-## İETT, İBB ve diğer kurumlar
+## Belediyeler ve ulaşım kurumları
 
-Bu proje İETT, İBB, Metro İstanbul, Şehir Hatları ya da başka bir kamu kurumuyla bağlantılı değildir. Bu kurumların adları sadece veri kaynağını belirtmek için geçer, logoları projede kullanılmaz.
+Bu proje İETT, İBB, Metro İstanbul, Şehir Hatları, EGO, ESHOT, İZBAN, İzdeniz, MANULAŞ ya da başka bir belediye ve kamu kurumuyla bağlantılı değildir. Bu kurumların adları sadece veri kaynağını belirtmek için geçer, logoları projede kullanılmaz.

@@ -2,13 +2,14 @@ import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, Linking, Platform, Pressable, TextInput, View } from 'react-native';
 
-import { getParkDetail, getParks, Park } from '@/api/ibb';
+import { getParkDetail, getParks, Park } from '@/api/transit';
 import { MapView } from '@/components/map-view';
 import { Icon } from '@/components/icon';
 import { Brand, Button, Card, Empty, ErrorBox, Loading, Separator, T, timeAgo } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { trLower } from '@/lib/html';
+import { useCity } from '@/lib/store';
 
 function fillColor(p: Park) {
   if (!p.open) return '#888';
@@ -21,6 +22,7 @@ function fillColor(p: Park) {
 export default function Parking() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const c = useTheme();
+  const city = useCity();
   const parks = useAsync(() => getParks(), [], { refreshMs: 60000 });
   const [q, setQ] = useState('');
   const [selected, setSelected] = useState<number | null>(id ? Number(id) : null);
@@ -46,7 +48,7 @@ export default function Parking() {
     <View style={{ flex: 1, backgroundColor: c.background }}>
       <MapView
         style={{ height: 260 }}
-        center={sel ? [sel.lat, sel.lng] : [41.02, 28.98]}
+        center={sel ? [sel.lat, sel.lng] : [city.center.lat, city.center.lng]}
         zoom={sel ? 16 : 11}
         markers={list.slice(0, 400).map((p) => ({
           id: String(p.id),

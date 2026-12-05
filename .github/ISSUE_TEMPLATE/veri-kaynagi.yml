@@ -7,13 +7,18 @@ body:
     attributes:
       label: Hangi kaynak?
       options:
-        - İETT (iett.istanbul)
-        - İETT durak servisi (durak.iett.gov.tr)
-        - İBB açık veri / api.ibb.gov.tr
-        - Metro İstanbul
-        - Şehir Hatları
-        - İSPARK
-        - Yeni bir kaynak
+        - İstanbul: İETT (iett.istanbul)
+        - İstanbul: İETT durak servisi (durak.iett.gov.tr)
+        - İstanbul: İBB açık veri / api.ibb.gov.tr
+        - İstanbul: Metro İstanbul
+        - İstanbul: Şehir Hatları
+        - İstanbul: İSPARK
+        - İzmir (ESHOT, metro, tramvay, İZBAN, İzdeniz)
+        - Ankara (EGO)
+        - Kayseri
+        - Manisa (MANULAŞ)
+        - Mersin
+        - Yeni bir şehir ya da kaynak
     validations:
       required: true
   - type: textarea

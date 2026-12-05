@@ -6,6 +6,7 @@ Play Store ve App Store sayfalarındaki metinler ve görseller burada tutulur. M
 - `android/icon-512.png` mağaza simgesi, `android/feature-graphic.png` öne çıkan görsel (1024x500)
 - `ios/tr/` ad (30), alt başlık (30), anahtar kelimeler (100, virgülle, boşluksuz), tanıtım metni (170) ve açıklama (4000)
 - `android/screenshots/` telefon ekran görüntüleri. `raw-*.png` emülatörden alınan ham görüntüler, numaralı dosyalar mağazaya yüklenen hali.
+- `ios/screenshots/` App Store için 1290x2796 iPhone görselleri. Aynı ham görüntülerden, Android durum ve hareket çubuğu kırpılarak üretilir.
 
 Görselleri yeniden üretmek için:
 

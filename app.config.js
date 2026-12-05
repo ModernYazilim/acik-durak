@@ -11,17 +11,8 @@ module.exports = ({ config }) => {
   const ios = pick('GOOGLE_SERVICE_INFO_PLIST', './GoogleService-Info.plist');
   const plugins = [
     ...config.plugins,
-    // Firebase iOS SDK'sı statik framework ister
-    [
-      'expo-build-properties',
-      {
-        ios: {
-          useFrameworks: 'static',
-          forceStaticLinking: ['RNFBApp', 'RNFBAnalytics', 'RNFBCrashlytics', 'RNFBMessaging'],
-        },
-      },
-    ],
-    './plugins/firebase-no-adid',
+    // react-native-firebase, Firebase iOS SDK'sını SPM ile alır, bu da dinamik framework ister
+    ['expo-build-properties', { ios: { useFrameworks: 'dynamic' } }],
   ];
   if (!android || !ios) return { ...config, plugins };
   return {
@@ -31,7 +22,8 @@ module.exports = ({ config }) => {
     plugins: [
       ...plugins,
       '@react-native-firebase/app',
-      '@react-native-firebase/analytics',
+      // Reklam kimliği (IDFA) desteği olmadan derlenir, ATT izni gerekmez
+      ['@react-native-firebase/analytics', { ios: { withoutAdIdSupport: true } }],
       '@react-native-firebase/crashlytics',
       '@react-native-firebase/messaging',
     ],

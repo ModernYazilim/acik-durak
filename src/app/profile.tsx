@@ -154,6 +154,20 @@ export default function ProfileScreen() {
         value={settings.accessibleOnly}
         onChange={(accessibleOnly) => updateSettings({ accessibleOnly })}
       />
+      <Separator />
+      <ToggleRow
+        title="Duyuru bildirimleri"
+        subtitle="Önemli ulaşım duyuruları ve uygulama haberleri"
+        value={settings.news}
+        onChange={(news) => updateSettings({ news })}
+      />
+      <Separator />
+      <ToggleRow
+        title="Kullanım ve hata raporu gönder"
+        subtitle="Hangi ekranların kullanıldığı ve çökmeler anonim olarak bize gelir, uygulamayı düzeltmemize yardım eder"
+        value={settings.diagnostics}
+        onChange={(diagnostics) => updateSettings({ diagnostics })}
+      />
 
       <SectionTitle>Yedekleme</SectionTitle>
       <T dim size={13} style={{ paddingHorizontal: 16, paddingBottom: 4 }}>

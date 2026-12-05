@@ -1,6 +1,6 @@
 import { BarlowSemiCondensed_600SemiBold, BarlowSemiCondensed_700Bold, useFonts } from '@expo-google-fonts/barlow-semi-condensed';
 import * as Notifications from 'expo-notifications';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -9,6 +9,7 @@ import { useColorScheme } from 'react-native';
 import { Brand } from '@/components/ui';
 import { UpdateGate } from '@/components/update-gate';
 import { Colors, Display } from '@/constants/theme';
+import { listenForeground, logScreen, setDiagnostics, syncTopics } from '@/lib/firebase';
 import '@/lib/reminders';
 import { openItem } from '@/lib/nav';
 import { trackOpenAndMaybeAsk } from '@/lib/rating';
@@ -39,6 +40,26 @@ export default function RootLayout() {
     SplashScreen.hideAsync();
     trackOpenAndMaybeAsk();
   }, [ready]);
+
+  const pathname = usePathname();
+  const { diagnostics, news } = store.settings;
+  useEffect(() => {
+    if (ready) setDiagnostics(diagnostics);
+  }, [ready, diagnostics]);
+  useEffect(() => {
+    if (ready && diagnostics) logScreen(pathname);
+  }, [ready, diagnostics, pathname]);
+
+  // Duyuru bildirimleri: kurulum bittikten sonra izin bir kez sorulur
+  useEffect(() => {
+    if (!ready || !store.onboarded) return;
+    syncTopics(news, store.cityId);
+    if (!news) return;
+    listenForeground();
+    Notifications.getPermissionsAsync()
+      .then((p) => (p.status === 'undetermined' ? Notifications.requestPermissionsAsync() : null))
+      .catch(() => {});
+  }, [ready, store.onboarded, news, store.cityId]);
 
   // Hatırlatıcı bildirimine dokununca ilgili sayfayı aç
   useEffect(() => {

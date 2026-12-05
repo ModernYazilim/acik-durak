@@ -10,6 +10,8 @@ Bu dosyada her sürümdeki önemli değişiklikler yer alır.
 - İzmir: ESHOT otobüsleri (varış süreleri, canlı araç konumu, güzergah, saatler, duyurular), metro ve tramvay sefer sıklığı, İZBAN kalkış saatleri, İzdeniz vapur seferleri, taksi durakları
 - Ankara, Kayseri, Manisa ve Mersin: otobüs hatları, durak varış süreleri, hat durakları ve sefer saatleri. Manisa dışında canlı araç konumu da var
 - Bir veri seçili şehirde yayınlanmıyorsa ilgili menü kapalı görünüyor ve nedenini yazıyor
+- Duyuru bildirimleri (Firebase Cloud Messaging). Profilden kapatılabilir
+- Anonim kullanım istatistiği ve çökme raporu (Firebase Analytics ve Crashlytics). Profilden kapatılabilir, reklam kimliği kullanılmaz
 
 ### Değişenler
 

@@ -2,6 +2,12 @@
 
 Bu dosyada her sürümdeki önemli değişiklikler yer alır.
 
+## Yayınlanmadı
+
+### Eklenenler
+
+- Durak sayfasında yaklaşan otobüslerin canlı konumu haritada görünüyor. Hat filtresi seçilince sadece o hattın araçları kalıyor. Canlı konum yayınlanan şehirlerde: İstanbul, İzmir, Ankara, Kayseri, Mersin
+
 ## 1.0.1 (5 Aralık 2026)
 
 ### Eklenenler

@@ -12,6 +12,7 @@ export type MapMarker = {
   title?: string; // popup
   size?: number;
   kind?: 'dot' | 'pin' | 'badge';
+  top?: boolean; // öbür işaretlerin üstünde çizilir
 };
 
 export type MapLine = { coords: [number, number][]; color: string; width?: number; dashed?: boolean };
@@ -60,7 +61,7 @@ window.setData=function(d){try{
     var c=m.color||'#E3141E',h,s=m.size||12;
     if(m.kind==='badge'||m.label){h='<span class="b" style="background:'+c+'">'+esc(m.label||'')+'</span>'}
     else{h='<div class="d" style="width:'+s+'px;height:'+s+'px;background:'+c+'"></div>'}
-    var mk=L.marker([m.lat,m.lng],{icon:L.divIcon({html:h,className:'',iconSize:[0,0]})}).addTo(layer);
+    var mk=L.marker([m.lat,m.lng],{icon:L.divIcon({html:h,className:'',iconSize:[0,0]}),zIndexOffset:m.top?1000:0}).addTo(layer);
     if(m.title)mk.bindPopup(esc(m.title));
     mk.on('click',function(){post({t:'marker',id:m.id})});
     b.push(L.latLngBounds([m.lat,m.lng],[m.lat,m.lng]));

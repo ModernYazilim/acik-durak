@@ -92,12 +92,12 @@ export default function StopScreen() {
       id: `b-${b.line}-${b.door}`,
       lat: b.lat,
       lng: b.lng,
-      label: `${b.line} · ${b.door}`,
+      label: b.line,
       color: lineColor(b.line) === Brand.red ? '#B00010' : '#063C73',
-      title: [b.line, b.heading ? `${b.heading} yönü` : null, b.lastSeen ? b.lastSeen.slice(11, 16) : null].filter(Boolean).join(' · '),
+      title: [`${b.line} · ${b.door}`, b.heading ? `${b.heading} yönü` : null, b.lastSeen ? b.lastSeen.slice(11, 16) : null].filter(Boolean).join(' · '),
       kind: 'badge',
     }));
-    if (stopPos) out.push({ id: code, ...stopPos, label: 'D', color: Brand.green, title: name });
+    if (stopPos) out.push({ id: code, ...stopPos, label: 'D', color: Brand.green, title: name, top: true });
     return out;
   }, [buses, stopPos, code, name]);
 

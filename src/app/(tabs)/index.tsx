@@ -10,6 +10,7 @@ import { Icon } from '@/components/icon';
 import { Avatar, Brand, Card, Chevron, Empty, ErrorBox, Group, Hero, LineBadge, Loading, Row, Section, Separator, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
+import { track } from '@/lib/firebase';
 import { openItem } from '@/lib/nav';
 import { Favorite, favTitle, useCity, useStore } from '@/lib/store';
 
@@ -37,6 +38,14 @@ export default function Home() {
   const res = useAsync(() => search(term), [term], { enabled: term.length >= 2 });
   const results: SearchItem[] | null = searching ? (res.data ?? null) : null;
   const loading = searching && (res.loading || term !== q.trim());
+
+  // Aranan metin gönderilmez, sadece sonucun boş çıktığı ya da hata verdiği sayılır
+  const resCount = res.data?.length;
+  useEffect(() => {
+    if (term.length < 2) return;
+    if (res.error) track('search_error');
+    else if (resCount === 0) track('search_empty');
+  }, [term, resCount, res.error]);
 
   const activeReminders = reminders;
   const home = profile?.home;
@@ -125,11 +134,14 @@ export default function Home() {
             </>
           }
           ListEmptyComponent={!loading && !res.error ? <Empty text="Sonuç bulunamadı" /> : undefined}
-          renderItem={({ item }) => {
+          renderItem={({ item, index }) => {
             const fav = isFavorite(item);
             return (
               <Row
-                onPress={() => openItem(item)}
+                onPress={() => {
+                  track('search_select', { kind: item.kind, position: index + 1 });
+                  openItem(item);
+                }}
                 left={<FavIcon f={item} />}
                 title={item.name}
                 subtitle={item.kind === 'stop' ? `Durak kodu ${item.code}` : 'Otobüs hattı'}

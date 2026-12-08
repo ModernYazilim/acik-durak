@@ -6,6 +6,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { Appearance } from 'react-native';
 
 import { CITIES, City, CityId, DEFAULT_CITY } from '@/constants/cities';
+import { setUserProp, track } from '@/lib/firebase';
 
 export type Place = { label: string; lat: number; lng: number; stopCode?: string; stopName?: string };
 
@@ -158,20 +159,26 @@ export const favTitle = (f: Favorite) => f.alias || f.name;
 export const actions = {
   completeOnboarding(profile: Profile) {
     set((s) => ({ profile: stored(profile), onboarded: true, city: s.city ?? DEFAULT_CITY }));
+    track('onboarding_complete', { city: current() });
   },
   updateProfile(patch: Partial<Profile>) {
     set((s) => ({ profile: stored({ ...(s.profile ?? { name: '', color: PROFILE_COLORS[0], createdAt: Date.now() }), ...patch }) }));
   },
   setCity(city: CityId) {
-    if (CITIES[city]) set({ city });
+    if (!CITIES[city]) return;
+    if (state.onboarded && state.city !== city) track('city_change', { from: current(), to: city });
+    set({ city });
+    setUserProp('city', city);
   },
   setPlace(slot: 'home' | 'work', place: Place | undefined) {
     const city = current();
     const places = state.profile?.places ?? {};
+    track(place ? 'place_set' : 'place_clear', { slot });
     actions.updateProfile({ places: { ...places, [city]: { ...places[city], [slot]: place } } });
   },
   toggleFavorite(fav: Favorite) {
     const f = here(fav);
+    track(state.favorites.some((x) => same(x, f)) ? 'favorite_remove' : 'favorite_add', { kind: f.kind });
     set((s) => ({
       favorites: s.favorites.some((x) => same(x, f)) ? s.favorites.filter((x) => !same(x, f)) : [...s.favorites, f],
     }));
@@ -182,6 +189,7 @@ export const actions = {
   },
   removeFavorite(k: FavKey) {
     const key = here(k);
+    track('favorite_remove', { kind: key.kind });
     set((s) => ({ favorites: s.favorites.filter((x) => !same(x, key)) }));
   },
   /** Favoriyi kendi şehrinin listesinde bir yukarı ya da aşağı taşır. */
@@ -213,8 +221,11 @@ export const actions = {
   updateSettings(patch: Partial<Settings>) {
     set((s) => ({ settings: { ...s.settings, ...patch } }));
     if (patch.theme) applyTheme(patch.theme);
+    if (patch.theme) setUserProp('theme', patch.theme);
+    for (const [k, v] of Object.entries(patch)) if (k !== 'diagnostics') track('setting_change', { name: k, value: String(v) });
   },
   addReminder(r: Reminder) {
+    track('reminder_add', { kind: r.target?.kind ?? 'other' });
     set((s) => ({ reminders: [...s.reminders.filter((x) => x.at > Date.now()), r].sort((a, b) => a.at - b.at) }));
   },
   /** Zamanı geçmiş hatırlatıcıları listeden atar. */

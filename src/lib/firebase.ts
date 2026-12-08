@@ -48,8 +48,36 @@ export function setDiagnostics(enabled: boolean) {
   safe((f) => f.crashlytics.setCrashlyticsCollectionEnabled(f.crashlytics.getCrashlytics(), enabled));
 }
 
-export function logScreen(path: string) {
-  safe((f) => f.analytics.logScreenView(f.analytics.getAnalytics(), { screen_name: path, screen_class: path }));
+export function logScreen(name: string) {
+  safe((f) => f.analytics.logScreenView(f.analytics.getAnalytics(), { screen_name: name, screen_class: name }));
+}
+
+type Param = string | number;
+
+/**
+ * Kullanım olayı. Sadece ne yapıldığı gider (örneğin "favori eklendi, tür: durak"),
+ * arama metni, durak kodu ya da favorinin kendisi gibi kişiye özgü değerler gönderilmez.
+ * İstatistik kapalıysa Firebase olayı zaten göndermez.
+ */
+export function track(name: string, params?: Record<string, Param>) {
+  safe((f) => f.analytics.logEvent(f.analytics.getAnalytics(), name, params));
+}
+
+/** Raporları şehre ve temaya göre ayırmak için kullanıcı özelliği. */
+export function setUserProp(name: string, value: string) {
+  safe((f) => f.analytics.setUserProperty(f.analytics.getAnalytics(), name, value));
+}
+
+const errorSeen = new Map<string, number>();
+
+/** Veri kaynağı hatası. Aynı sunucu için 10 dakikada bir kez gönderilir. */
+export function trackSourceError(url: string, status: number) {
+  const host = /^https?:\/\/([^/?#]+)/.exec(url)?.[1] ?? 'unknown';
+  const key = `${host}:${status}`;
+  const now = Date.now();
+  if (now - (errorSeen.get(key) ?? 0) < 10 * 60 * 1000) return;
+  errorSeen.set(key, now);
+  track('source_error', { host, status });
 }
 
 /**

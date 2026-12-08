@@ -1,6 +1,6 @@
 import { BarlowSemiCondensed_600SemiBold, BarlowSemiCondensed_700Bold, useFonts } from '@expo-google-fonts/barlow-semi-condensed';
 import * as Notifications from 'expo-notifications';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider, usePathname } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -9,7 +9,7 @@ import { useColorScheme } from 'react-native';
 import { Brand } from '@/components/ui';
 import { UpdateGate } from '@/components/update-gate';
 import { Colors, Display } from '@/constants/theme';
-import { listenForeground, logScreen, setDiagnostics, syncTopics } from '@/lib/firebase';
+import { listenForeground, logScreen, setDiagnostics, setUserProp, syncTopics } from '@/lib/firebase';
 import '@/lib/reminders';
 import { openItem } from '@/lib/nav';
 import { trackOpenAndMaybeAsk } from '@/lib/rating';
@@ -41,14 +41,19 @@ export default function RootLayout() {
     trackOpenAndMaybeAsk();
   }, [ready]);
 
-  const pathname = usePathname();
-  const { diagnostics, news } = store.settings;
+  // Ekran adı rota şablonundan alınır (stop/[code]), her durak ayrı sayfa gibi sayılmasın
+  const segments = useSegments() as string[];
+  const screen = segments.filter((s) => !s.startsWith('(')).join('/') || 'home';
+  const { diagnostics, news, theme } = store.settings;
   useEffect(() => {
-    if (ready) setDiagnostics(diagnostics);
-  }, [ready, diagnostics]);
+    if (!ready) return;
+    setDiagnostics(diagnostics);
+    setUserProp('city', store.cityId);
+    setUserProp('theme', theme);
+  }, [ready, diagnostics, store.cityId, theme]);
   useEffect(() => {
-    if (ready && diagnostics) logScreen(pathname);
-  }, [ready, diagnostics, pathname]);
+    if (ready && diagnostics) logScreen(screen);
+  }, [ready, diagnostics, screen]);
 
   // Duyuru bildirimleri: kurulum bittikten sonra izin bir kez sorulur
   useEffect(() => {

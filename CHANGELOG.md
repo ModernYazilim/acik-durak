@@ -2,16 +2,26 @@
 
 Bu dosyada her sürümdeki önemli değişiklikler yer alır.
 
-## Yayınlanmadı
+## 1.0.2 (8 Aralık 2026)
 
 ### Eklenenler
 
-- Şehir seçimi: uygulama ilk açılışta şehri soruyor, profilden ya da ana sayfadaki şehir düğmesinden değiştirilebiliyor. Favoriler, son bakılanlar, ev ve iş adresi her şehir için ayrı tutuluyor
-- İzmir: ESHOT otobüsleri (varış süreleri, canlı araç konumu, güzergah, saatler, duyurular), metro ve tramvay sefer sıklığı, İZBAN kalkış saatleri, İzdeniz vapur seferleri, taksi durakları
-- Ankara, Kayseri, Manisa ve Mersin: otobüs hatları, durak varış süreleri, hat durakları ve sefer saatleri. Manisa dışında canlı araç konumu da var
-- Bir veri seçili şehirde yayınlanmıyorsa ilgili menü kapalı görünüyor ve nedenini yazıyor
+- Durak sayfasında yaklaşan otobüslerin canlı konumu haritada görünüyor. Hat filtresi seçilince sadece o hattın araçları kalıyor. Canlı konum yayınlanan şehirlerde: İstanbul, İzmir, Ankara, Kayseri, Mersin
+- Kullanım istatistiğine hangi özelliklerin kullanıldığı eklendi (arama, favori, hatırlatıcı, yol tarifi gibi). Aranan metin, durak kodu ya da favorinin kendisi gönderilmez. Profil ekranından kapatılabilir
+
+### Düzeltilenler
+
+- Android: bazı cihazlarda harita içeren ekranlarda görülen çökme
+
+## 1.0.1 (5 Aralık 2026)
+
+### Eklenenler
+
+- iOS: uygulama App Store'da da yayında
 - Duyuru bildirimleri (Firebase Cloud Messaging). Profilden kapatılabilir
 - Anonim kullanım istatistiği ve çökme raporu (Firebase Analytics ve Crashlytics). Profilden kapatılabilir, reklam kimliği kullanılmaz
+
+## 1.0.0
 
 ### Değişenler
 
@@ -26,6 +36,10 @@ Bu dosyada her sürümdeki önemli değişiklikler yer alır.
 
 ### Eklenenler
 
+- Şehir seçimi: uygulama ilk açılışta şehri soruyor, profilden ya da ana sayfadaki şehir düğmesinden değiştirilebiliyor. Favoriler, son bakılanlar, ev ve iş adresi her şehir için ayrı tutuluyor
+- İzmir: ESHOT otobüsleri (varış süreleri, canlı araç konumu, güzergah, saatler, duyurular), metro ve tramvay sefer sıklığı, İZBAN kalkış saatleri, İzdeniz vapur seferleri, taksi durakları
+- Ankara, Kayseri, Manisa ve Mersin: otobüs hatları, durak varış süreleri, hat durakları ve sefer saatleri. Manisa dışında canlı araç konumu da var
+- Bir veri seçili şehirde yayınlanmıyorsa ilgili menü kapalı görünüyor ve nedenini yazıyor
 - Otobüs: hat ve durak arama, duraktaki yaklaşan otobüsler, canlı araç konumları, sefer saatleri, araç özellikleri
 - Raylı sistemler: Metro İstanbul hatları, istasyonlar, sonraki seferler, hat durumu
 - Vapur: Şehir Hatları tarifeleri ve iptal seferler

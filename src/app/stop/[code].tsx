@@ -3,10 +3,11 @@ import { useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
 
 import { CaptchaRequired, DurakDetail, findStopKey, getPassingDetail } from '@/api/durak';
-import { getLinesAtStop, getStopArrivals, getStopInfo } from '@/api/transit';
+import { distanceM } from '@/api/ibb';
+import { getLinesAtStop, getLiveBuses, getStopArrivals, getStopInfo } from '@/api/transit';
 import { lineColor } from '@/components/city';
 import { CaptchaSheet } from '@/components/captcha-sheet';
-import { MapView } from '@/components/map-view';
+import { MapMarker, MapView } from '@/components/map-view';
 import { Icon } from '@/components/icon';
 import { Brand, Button, Card, Chevron, Chip, Empty, ErrorBox, Eta, Group, LineBadge, Loading, minutesColor, Row, SectionTitle, Separator, T, timeAgo } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
@@ -66,6 +67,40 @@ export default function StopScreen() {
   const name = info.data?.name ?? paramName ?? code;
   const lineCodes = useMemo(() => [...new Set((arrivals.data?.arrivals ?? []).map((a) => a.line))], [arrivals.data]);
   const list = (arrivals.data?.arrivals ?? []).filter((a) => !filter || a.line === filter);
+  // Duraktaki yaklaşan hatların canlı araçları haritada gösterilir
+  const liveLines = lineCodes.slice(0, LIVE_LINE_LIMIT);
+  const live = useAsync(
+    async () => {
+      const res = await Promise.allSettled(liveLines.map((l) => getLiveBuses(l)));
+      return res.flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
+    },
+    [liveLines.join(',')],
+    { refreshMs: 20000, enabled: city.has.liveBuses && liveLines.length > 0 },
+  );
+  const lat = info.data?.lat;
+  const lng = info.data?.lng;
+  const stopPos = useMemo(() => (lat && lng ? { lat, lng } : null), [lat, lng]);
+  const buses = useMemo(
+    () =>
+      (live.data ?? []).filter(
+        (b) => Number.isFinite(b.lat) && Number.isFinite(b.lng) && (!filter || b.line === filter) && (!stopPos || distanceM(stopPos, b) < LIVE_RADIUS_M),
+      ),
+    [live.data, filter, stopPos],
+  );
+  const mapMarkers = useMemo(() => {
+    const out: MapMarker[] = buses.map((b) => ({
+      id: `b-${b.line}-${b.door}`,
+      lat: b.lat,
+      lng: b.lng,
+      label: b.line,
+      color: lineColor(b.line) === Brand.red ? '#B00010' : '#063C73',
+      title: [`${b.line} · ${b.door}`, b.heading ? `${b.heading} yönü` : null, b.lastSeen ? b.lastSeen.slice(11, 16) : null].filter(Boolean).join(' · '),
+      kind: 'badge',
+    }));
+    if (stopPos) out.push({ id: code, ...stopPos, label: 'D', color: Brand.green, title: name, top: true });
+    return out;
+  }, [buses, stopPos, code, name]);
+
   const routeNames = useMemo(() => Object.fromEntries((lines.data ?? []).map((l) => [l.code, l.name])), [lines.data]);
 
   const fav = getFavorite({ kind: 'stop', code }) as Extract<Favorite, { kind: 'stop' }> | undefined;
@@ -94,13 +129,21 @@ export default function StopScreen() {
         style={{ backgroundColor: c.background }}
         contentContainerStyle={{ paddingBottom: 40 }}
         refreshControl={<RefreshControl refreshing={false} onRefresh={() => (arrivals.reload(), info.reload())} />}>
-        {info.data?.lat && info.data.lng ? (
+        {mapMarkers.length ? (
           <MapView
-            style={{ height: 180 }}
-            center={[info.data.lat, info.data.lng]}
+            style={{ height: buses.length ? 240 : 180 }}
+            center={stopPos ? [stopPos.lat, stopPos.lng] : undefined}
             zoom={16}
-            markers={[{ id: code, lat: info.data.lat, lng: info.data.lng, label: 'D', color: Brand.green, title: name }]}
+            fit={buses.length ? `${code}-${filter ?? ''}-${buses.length > 0}` : undefined}
+            markers={mapMarkers}
           />
+        ) : null}
+        {city.has.liveBuses && live.data ? (
+          <T dim size={12} style={{ paddingHorizontal: 16, paddingTop: 8 }}>
+            {buses.length
+              ? `Haritada ${buses.length} otobüs canlı görünüyor · ${timeAgo(live.updatedAt)}`
+              : 'Yakında canlı konumu görünen otobüs yok'}
+          </T>
         ) : null}
 
         <View style={styles.head}>
@@ -250,6 +293,10 @@ export default function StopScreen() {
     </>
   );
 }
+
+// Haritada sadece durağa yakın araçlar gösterilir, hattın öbür ucundakiler kalabalık yapmasın
+const LIVE_RADIUS_M = 6000;
+const LIVE_LINE_LIMIT = 8;
 
 function Feature({ label }: { label: string }) {
   const c = useTheme();

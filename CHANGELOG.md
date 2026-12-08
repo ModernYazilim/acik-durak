@@ -2,7 +2,7 @@
 
 Bu dosyada her sürümdeki önemli değişiklikler yer alır.
 
-## Yayınlanmadı
+## 1.0.2 (8 Aralık 2026)
 
 ### Eklenenler
 

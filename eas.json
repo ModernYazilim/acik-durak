@@ -10,7 +10,15 @@
     },
     "preview": {
       "distribution": "internal",
-      "android": { "buildType": "apk" }
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "simulator": {
+      "environment": "production",
+      "ios": {
+        "simulator": true
+      }
     },
     "production": {
       "autoIncrement": true

@@ -7,6 +7,11 @@ Bu dosyada her sürümdeki önemli değişiklikler yer alır.
 ### Eklenenler
 
 - Durak sayfasında yaklaşan otobüslerin canlı konumu haritada görünüyor. Hat filtresi seçilince sadece o hattın araçları kalıyor. Canlı konum yayınlanan şehirlerde: İstanbul, İzmir, Ankara, Kayseri, Mersin
+- Kullanım istatistiğine hangi özelliklerin kullanıldığı eklendi (arama, favori, hatırlatıcı, yol tarifi gibi). Aranan metin, durak kodu ya da favorinin kendisi gönderilmez. Profil ekranından kapatılabilir
+
+### Düzeltilenler
+
+- Android: bazı cihazlarda harita içeren ekranlarda görülen çökme
 
 ## 1.0.1 (5 Aralık 2026)
 

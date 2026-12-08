@@ -114,6 +114,8 @@ export function MapView({ markers, lines, center, centerKey, zoom, fit, user, on
         javaScriptEnabled
         domStorageEnabled
         setSupportMultipleWindows={false}
+        // Bazı Android cihazlarda WebView ekran geçişinde GPU tarafında çöküyor, ayrı katmanda çizilince düzeliyor
+        androidLayerType="hardware"
         style={[styles.web, { backgroundColor: 'transparent' }]}
       />
     </View>

@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { Linking, Platform } from 'react-native';
 
+import { track } from '@/lib/firebase';
 import type { Favorite, FavKind } from '@/lib/store';
 
 type Target = { kind: FavKind; code: string; name: string } | Favorite;
@@ -28,5 +29,6 @@ export function openDirections(to: { lat: number; lng: number; label?: string },
     Platform.OS === 'ios'
       ? `http://maps.apple.com/?daddr=${to.lat},${to.lng}&dirflg=${mode === 'walk' ? 'w' : 'r'}${to.label ? `&q=${encodeURIComponent(to.label)}` : ''}`
       : `https://www.google.com/maps/dir/?api=1&destination=${to.lat},${to.lng}&travelmode=${mode === 'walk' ? 'walking' : 'transit'}`;
+  track('directions_open', { mode });
   return Linking.openURL(url);
 }

@@ -2,6 +2,12 @@
 
 Bu dosyada her sürümdeki önemli değişiklikler yer alır.
 
+## 1.0.3 (9 Aralık 2026)
+
+### Düzeltilenler
+
+- iOS: alttaki sekme çubuğu bazı ekranlarda şeffaf kalıyor, liste yazıları sekme adlarıyla üst üste biniyordu
+
 ## 1.0.2 (8 Aralık 2026)
 
 ### Eklenenler

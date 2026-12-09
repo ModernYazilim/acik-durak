@@ -17,6 +17,8 @@ export default function TabsLayout() {
   return (
     <NativeTabs
       backgroundColor={colors.background}
+      // iOS 18 ve öncesinde sekme çubuğu liste sonuna gelindiğinde şeffaflaşıyor, yazılar üst üste biniyor
+      disableTransparentOnScrollEdge
       indicatorColor={colors.backgroundElement}
       tintColor={Brand.red}
       labelStyle={{ selected: { color: colors.text } }}>

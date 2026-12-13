@@ -1,14 +1,17 @@
 // Ana sayfa panosundaki canlı kartlar.
+import * as Location from 'expo-location';
 import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Arrival, getFerryTimetable, getLiveBuses, getRailTimes, getStopArrivals } from '@/api/transit';
+import { Arrival, getAllStops, getFerryTimetable, getLiveBuses, getRailTimes, getStopArrivals, nearestStops } from '@/api/transit';
 import { lineColor } from '@/components/city';
 import { FavIcon } from '@/components/fav-icon';
 import { Icon } from '@/components/icon';
 import { Brand, Card, Chevron, Eta, HERO_DIM, LineBadge, Row, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 import { openDirections, openItem } from '@/lib/nav';
 import { askReminder, timeToday } from '@/lib/reminders';
 import { Favorite, favTitle, Place, useCity, useSettings } from '@/lib/store';
@@ -217,6 +220,84 @@ export function PlaceStopCard({ slot, place }: { slot: 'home' | 'work'; place: P
           <ArrivalRows list={r.list} stopName={name} stopCode={place.stopCode} />
         ) : (
           <BoardNote text={r.loading ? 'Yükleniyor' : 'Şu an yaklaşan otobüs yok'} />
+        )}
+      </Card>
+    </Pressable>
+  );
+}
+
+/** Konum servisi bazen hiç cevap vermiyor; belirtilen sürede gelmezse null döner. */
+const within = <V,>(p: Promise<V>, ms: number) => Promise.race([p, new Promise<null>((r) => setTimeout(() => r(null), ms))]);
+
+type Near = { code: string; name: string; dist: number };
+
+/**
+ * Ana sayfada kullanıcıya en yakın durak. Konum izni ana sayfada kendiliğinden sorulmaz:
+ * izin yoksa kısa bir davet kartı çıkar, dokununca sorulur. skip: zaten gösterilen durak kodları.
+ */
+export function NearestStopCard({ skip }: { skip: Set<string> }) {
+  const c = useTheme();
+  const [perm, setPerm] = useState<'unknown' | 'granted' | 'ask' | 'denied'>('unknown');
+  const [near, setNear] = useState<Near | null>(null);
+
+  const find = async () => {
+    const last = await within(Location.getLastKnownPositionAsync({ maxAge: 10 * 60000 }), 3000);
+    const pos = last ?? (await within(Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), 10000));
+    if (!pos) return;
+    const stops = await getAllStops();
+    const s = nearestStops(stops, { lat: pos.coords.latitude, lng: pos.coords.longitude }, 1, 800)[0];
+    if (s) setNear({ code: s.c, name: s.n, dist: Math.round(s.dist) });
+  };
+
+  useEffect(() => {
+    Location.getForegroundPermissionsAsync()
+      .then((p) => {
+        if (p.status === 'granted') {
+          setPerm('granted');
+          return find();
+        }
+        setPerm(p.canAskAgain ? 'ask' : 'denied');
+      })
+      .catch(() => setPerm('denied'));
+  }, []);
+
+  const ask = async () => {
+    const p = await Location.requestForegroundPermissionsAsync().catch(() => null);
+    if (p?.status === 'granted') {
+      setPerm('granted');
+      find().catch(() => {});
+    } else setPerm('denied');
+  };
+
+  if (perm === 'ask') {
+    return (
+      <Pressable onPress={ask} accessibilityRole="button">
+        <Card style={[styles.card, styles.cardHead]}>
+          <Icon name="locate" size={22} color={Brand.green} filled />
+          <T size={14} style={{ flex: 1 }}>
+            {t('Konumunu açarsan en yakın durağı burada canlı gösteririz')}
+          </T>
+          <T size={14} color={c.link} style={{ fontWeight: '600' }}>
+            {t('Konumu aç')}
+          </T>
+        </Card>
+      </Pressable>
+    );
+  }
+  if (!near || skip.has(near.code)) return null;
+  return <NearStopBoard near={near} />;
+}
+
+function NearStopBoard({ near }: { near: Near }) {
+  const r = useArrivals(near.code);
+  return (
+    <Pressable onPress={() => openItem({ kind: 'stop', code: near.code, name: near.name })}>
+      <Card style={styles.card}>
+        <BoardHead icon="stop" color={Brand.green} title={near.name} sub={`${t('Sana en yakın durak')} · ${t('{m} m uzakta', { m: near.dist })}`} />
+        {r.list.length ? (
+          <ArrivalRows list={r.list} stopName={near.name} stopCode={near.code} />
+        ) : (
+          <BoardNote text={r.loading ? t('Yükleniyor') : t('Şu an yaklaşan otobüs yok')} />
         )}
       </Card>
     </Pressable>

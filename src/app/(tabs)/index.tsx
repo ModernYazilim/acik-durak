@@ -5,7 +5,7 @@ import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput,
 import { getAllStops, search, SearchItem } from '@/api/transit';
 import { lineColor } from '@/components/city';
 import { FavIcon, favSubtitle } from '@/components/fav-icon';
-import { FavFerryRow, FavLineRow, FavStationCard, FavStopCard, PlaceCard, PlaceStopCard } from '@/components/home-cards';
+import { FavFerryRow, FavLineRow, FavStationCard, FavStopCard, NearestStopCard, PlaceCard, PlaceStopCard } from '@/components/home-cards';
 import { Icon } from '@/components/icon';
 import { Avatar, Brand, Card, Chevron, Empty, ErrorBox, Group, Hero, LineBadge, Loading, Row, Section, Separator, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
@@ -166,6 +166,13 @@ export default function Home() {
           ) : null}
           {settings.liveOnHome && work?.stopCode && work.stopCode !== home?.stopCode && !favStops.has(work.stopCode) ? (
             <PlaceStopCard key={`w${refreshKey}`} slot="work" place={{ ...work, stopCode: work.stopCode }} />
+          ) : null}
+
+          {settings.liveOnHome && city.has.nearby ? (
+            <NearestStopCard
+              key={`n${refreshKey}`}
+              skip={new Set([...liveFavs.filter((f) => f.kind === 'stop').map((f) => f.code), home?.stopCode, work?.stopCode].filter((x): x is string => !!x))}
+            />
           ) : null}
 
           {activeReminders.length ? (

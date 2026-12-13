@@ -6,6 +6,7 @@ import { Alert, Pressable, ScrollView, Share, StyleSheet, TextInput, View } from
 import { PlaceButton } from '@/components/place-button';
 import { Avatar, Brand, Chevron, ChoiceRow, Row, SectionTitle, Separator, T, ToggleRow } from '@/components/ui';
 import { useTheme } from '@/hooks/use-theme';
+import { LANGS, LangSetting, t } from '@/i18n';
 import { openStorePage } from '@/lib/rating';
 import { actions, exportBackup, PROFILE_COLORS, useCity, useStore } from '@/lib/store';
 
@@ -90,6 +91,15 @@ export default function ProfileScreen() {
         title="Hatırlatıcılar"
         subtitle={reminders.length ? `${reminders.length} aktif hatırlatıcı` : 'Aktif hatırlatıcı yok'}
         right={<Chevron />}
+      />
+
+      {/* Dili bilmeyen biri de bulabilsin diye başlık iki dilde */}
+      <SectionTitle>Dil · Language</SectionTitle>
+      <ChoiceRow
+        title={t('Uygulama dili')}
+        value={settings.language}
+        options={[{ value: 'system' as LangSetting, label: t('Telefonun dili') }, ...LANGS.map((l) => ({ value: l.id as LangSetting, label: l.native }))]}
+        onChange={(language) => updateSettings({ language })}
       />
 
       <SectionTitle>Görünüm</SectionTitle>

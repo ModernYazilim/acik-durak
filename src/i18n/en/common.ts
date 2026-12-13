@@ -1,0 +1,16 @@
+// Birden fazla ekranda geçen metinler.
+const common: Record<string, string> = {
+  Geri: 'Back',
+  'Gezi rehberi': 'City guide',
+  'Popüler yerler, gezi rotaları ve toplu taşımayla nasıl gidileceği': 'Popular places, walking routes and how to get there by public transport',
+  'Dil': 'Language',
+  'Telefonun dili': 'Phone language',
+  'Sana en yakın durak': 'Your nearest stop',
+  '{m} m uzakta': '{m} m away',
+  'Yükleniyor': 'Loading',
+  'Şu an yaklaşan otobüs yok': 'No buses approaching right now',
+  'Konumunu açarsan en yakın durağı burada canlı gösteririz': 'Turn on location to see your nearest stop here live',
+  'Konumu aç': 'Turn on location',
+};
+
+export default common;

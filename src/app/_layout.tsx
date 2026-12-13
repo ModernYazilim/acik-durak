@@ -9,6 +9,7 @@ import { useColorScheme } from 'react-native';
 import { Brand } from '@/components/ui';
 import { UpdateGate } from '@/components/update-gate';
 import { Colors, Display } from '@/constants/theme';
+import { t } from '@/i18n';
 import { listenForeground, logScreen, setDiagnostics, setUserProp, syncTopics } from '@/lib/firebase';
 import '@/lib/reminders';
 import { openItem } from '@/lib/nav';
@@ -91,31 +92,33 @@ export default function RootLayout() {
       <UpdateGate>
         {/* Şehir değişince bütün ekranlar yeni şehrin verisiyle baştan kurulur */}
         <Stack
-          key={store.onboarded ? store.cityId : 'onboarding'}
+          key={store.onboarded ? `${store.cityId}-${store.settings.language}` : `onboarding-${store.settings.language}`}
           screenOptions={{
-            headerBackTitle: 'Geri',
+            headerBackTitle: t('Geri'),
             headerStyle: { backgroundColor: hero },
             headerTintColor: '#fff',
             headerTitleStyle: { fontFamily: Display.bold, fontSize: 21 },
             headerShadowVisible: false,
           }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="stop/[code]" options={{ title: 'Durak' }} />
-          <Stack.Screen name="line/[code]" options={{ title: 'Hat' }} />
-          <Stack.Screen name="rail/[id]" options={{ title: 'Raylı sistem' }} />
-          <Stack.Screen name="ferry/line" options={{ title: 'Vapur seferleri' }} />
-          <Stack.Screen name="parking" options={{ title: 'Otoparklar' }} />
-          <Stack.Screen name="announcements" options={{ title: 'Duyurular' }} />
-          <Stack.Screen name="fares" options={{ title: 'Ücret tarifesi' }} />
-          <Stack.Screen name="traffic" options={{ title: 'Trafik durumu' }} />
-          <Stack.Screen name="profile" options={{ title: 'Profil ve ayarlar' }} />
-          <Stack.Screen name="city" options={{ title: 'Şehir seç' }} />
-          <Stack.Screen name="favorites" options={{ title: 'Favorilerim' }} />
-          <Stack.Screen name="favorite-edit" options={{ title: 'Favoriyi düzenle', presentation: 'modal' }} />
-          <Stack.Screen name="reminders" options={{ title: 'Hatırlatıcılar' }} />
+          <Stack.Screen name="stop/[code]" options={{ title: t('Durak') }} />
+          <Stack.Screen name="line/[code]" options={{ title: t('Hat') }} />
+          <Stack.Screen name="rail/[id]" options={{ title: t('Raylı sistem') }} />
+          <Stack.Screen name="ferry/line" options={{ title: t('Vapur seferleri') }} />
+          <Stack.Screen name="parking" options={{ title: t('Otoparklar') }} />
+          <Stack.Screen name="announcements" options={{ title: t('Duyurular') }} />
+          <Stack.Screen name="fares" options={{ title: t('Ücret tarifesi') }} />
+          <Stack.Screen name="traffic" options={{ title: t('Trafik durumu') }} />
+          <Stack.Screen name="profile" options={{ title: t('Profil ve ayarlar') }} />
+          <Stack.Screen name="city" options={{ title: t('Şehir seç') }} />
+          <Stack.Screen name="favorites" options={{ title: t('Favorilerim') }} />
+          <Stack.Screen name="favorite-edit" options={{ title: t('Favoriyi düzenle'), presentation: 'modal' }} />
+          <Stack.Screen name="reminders" options={{ title: t('Hatırlatıcılar') }} />
           <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
-          <Stack.Screen name="place-picker" options={{ title: 'Konum seç' }} />
-          <Stack.Screen name="restore" options={{ title: 'Yedekten geri yükle', presentation: 'modal' }} />
+          <Stack.Screen name="place-picker" options={{ title: t('Konum seç') }} />
+          <Stack.Screen name="guide/index" options={{ title: t('Gezi rehberi') }} />
+          <Stack.Screen name="guide/[id]" options={{ title: t('Gezi rehberi') }} />
+          <Stack.Screen name="restore" options={{ title: t('Yedekten geri yükle'), presentation: 'modal' }} />
         </Stack>
       </UpdateGate>
     </ThemeProvider>

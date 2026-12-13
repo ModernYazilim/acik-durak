@@ -8,12 +8,16 @@ import { Avatar, Brand, Card, Chevron, Group, Hero, IconTile, Row, Section, T, t
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { City, Feature, missingText } from '@/constants/cities';
+import { GUIDES } from '@/constants/guide';
 import { useCity, useStore } from '@/lib/store';
 
 type MenuLink = { title: string; sub: string; href: Href; icon: IconName; color: string; needs?: Feature };
 
 // needs: bu veri seçili şehirde yoksa satır kapalı görünür
 const links = (city: City): MenuLink[] => [
+  ...(GUIDES[city.id]
+    ? [{ title: 'Gezi rehberi', sub: 'Popüler yerler, gezi rotaları ve toplu taşımayla nasıl gidileceği', href: '/guide' as Href, icon: 'guide' as IconName, color: '#B23A2E' }]
+    : []),
   { title: 'Favorilerim', sub: 'Sırala, yeniden adlandır, durakta görünecek hatları seç', href: '/favorites', icon: 'star', color: Brand.orange },
   { title: 'Hatırlatıcılar', sub: 'Kurulu sefer hatırlatıcıları', href: '/reminders', icon: 'alarm', color: Brand.red },
   { title: 'Duyurular', sub: `${city.busOperator} güzergah değişiklikleri ve sefer duyuruları`, href: '/announcements', icon: 'megaphone', color: Brand.blue, needs: 'busAnnouncements' },

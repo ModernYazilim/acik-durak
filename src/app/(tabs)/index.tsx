@@ -7,8 +7,9 @@ import { lineColor } from '@/components/city';
 import { FavIcon, favSubtitle } from '@/components/fav-icon';
 import { FavFerryRow, FavLineRow, FavStationCard, FavStopCard, NearestStopCard, PlaceCard, PlaceStopCard } from '@/components/home-cards';
 import { Icon } from '@/components/icon';
-import { Avatar, Brand, Card, Chevron, Empty, ErrorBox, Group, Hero, LineBadge, Loading, Row, Section, Separator, T } from '@/components/ui';
+import { Avatar, Brand, Card, Chevron, Empty, ErrorBox, Group, Hero, IconTile, LineBadge, Loading, Row, Section, Separator, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
+import { GUIDES } from '@/constants/guide';
 import { useTheme } from '@/hooks/use-theme';
 import { locale, t } from '@/i18n';
 import { track } from '@/lib/firebase';
@@ -244,13 +245,25 @@ export default function Home() {
                   key={l.code}
                   onPress={() => openItem({ kind: 'line', code: l.code, name: l.name })}
                   left={<LineBadge code={l.code} color={lineColor(l.code)} />}
-                  title={l.name}
+                  title={t(l.name)}
                   subtitle={city.has.liveBuses ? t('Canlı konum ve sefer saatleri') : t('Güzergah ve sefer saatleri')}
                   right={<Chevron />}
                 />
               ))}
             </Group>
           </Section>
+
+          {GUIDES[city.id] ? (
+            <Group style={{ marginTop: 28 }}>
+              <Row
+                onPress={() => router.push('/guide')}
+                left={<IconTile name="guide" color="#B23A2E" />}
+                title={t('Gezi rehberi')}
+                subtitle={t('Popüler yerler, gezi rotaları ve toplu taşımayla nasıl gidileceği')}
+                right={<Chevron />}
+              />
+            </Group>
+          ) : null}
         </ScrollView>
       )}
     </View>

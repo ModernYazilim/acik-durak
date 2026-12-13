@@ -29,6 +29,9 @@ const navTheme = (dark: boolean) => {
 };
 
 export default function RootLayout() {
+  // React Compiler sabit argümanlı t() çağrılarını önbelleğe alıyor. Bu bileşen dil değişince
+  // baştan kurulmadığı için başlıklar eski dilde kalmasın diye derleyici burada kapalı.
+  'use no memo';
   const scheme = useColorScheme();
   const store = useStore();
   const [fontsLoaded, fontError] = useFonts({ BarlowSemiCondensed_600SemiBold, BarlowSemiCondensed_700Bold });
@@ -93,32 +96,33 @@ export default function RootLayout() {
         {/* Şehir değişince bütün ekranlar yeni şehrin verisiyle baştan kurulur */}
         <Stack
           key={store.onboarded ? `${store.cityId}-${store.settings.language}` : `onboarding-${store.settings.language}`}
-          screenOptions={{
+          // Başlıklar fonksiyonla verilir ki dil değişince açık ekranlarda da güncellensin
+          screenOptions={() => ({
             headerBackTitle: t('Geri'),
             headerStyle: { backgroundColor: hero },
             headerTintColor: '#fff',
             headerTitleStyle: { fontFamily: Display.bold, fontSize: 21 },
             headerShadowVisible: false,
-          }}>
+          })}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="stop/[code]" options={{ title: t('Durak') }} />
-          <Stack.Screen name="line/[code]" options={{ title: t('Hat') }} />
-          <Stack.Screen name="rail/[id]" options={{ title: t('Raylı sistem') }} />
-          <Stack.Screen name="ferry/line" options={{ title: t('Vapur seferleri') }} />
-          <Stack.Screen name="parking" options={{ title: t('Otoparklar') }} />
-          <Stack.Screen name="announcements" options={{ title: t('Duyurular') }} />
-          <Stack.Screen name="fares" options={{ title: t('Ücret tarifesi') }} />
-          <Stack.Screen name="traffic" options={{ title: t('Trafik durumu') }} />
-          <Stack.Screen name="profile" options={{ title: t('Profil ve ayarlar') }} />
-          <Stack.Screen name="city" options={{ title: t('Şehir seç') }} />
-          <Stack.Screen name="favorites" options={{ title: t('Favorilerim') }} />
-          <Stack.Screen name="favorite-edit" options={{ title: t('Favoriyi düzenle'), presentation: 'modal' }} />
-          <Stack.Screen name="reminders" options={{ title: t('Hatırlatıcılar') }} />
+          <Stack.Screen name="stop/[code]" options={() => ({ title: t('Durak') })} />
+          <Stack.Screen name="line/[code]" options={() => ({ title: t('Hat') })} />
+          <Stack.Screen name="rail/[id]" options={() => ({ title: t('Raylı sistem') })} />
+          <Stack.Screen name="ferry/line" options={() => ({ title: t('Vapur seferleri') })} />
+          <Stack.Screen name="parking" options={() => ({ title: t('Otoparklar') })} />
+          <Stack.Screen name="announcements" options={() => ({ title: t('Duyurular') })} />
+          <Stack.Screen name="fares" options={() => ({ title: t('Ücret tarifesi') })} />
+          <Stack.Screen name="traffic" options={() => ({ title: t('Trafik durumu') })} />
+          <Stack.Screen name="profile" options={() => ({ title: t('Profil ve ayarlar') })} />
+          <Stack.Screen name="city" options={() => ({ title: t('Şehir seç') })} />
+          <Stack.Screen name="favorites" options={() => ({ title: t('Favorilerim') })} />
+          <Stack.Screen name="favorite-edit" options={() => ({ title: t('Favoriyi düzenle'), presentation: 'modal' })} />
+          <Stack.Screen name="reminders" options={() => ({ title: t('Hatırlatıcılar') })} />
           <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
-          <Stack.Screen name="place-picker" options={{ title: t('Konum seç') }} />
-          <Stack.Screen name="guide/index" options={{ title: t('Gezi rehberi') }} />
-          <Stack.Screen name="guide/[id]" options={{ title: t('Gezi rehberi') }} />
-          <Stack.Screen name="restore" options={{ title: t('Yedekten geri yükle'), presentation: 'modal' }} />
+          <Stack.Screen name="place-picker" options={() => ({ title: t('Konum seç') })} />
+          <Stack.Screen name="guide/index" options={() => ({ title: t('Gezi rehberi') })} />
+          <Stack.Screen name="guide/[id]" options={() => ({ title: t('Gezi rehberi') })} />
+          <Stack.Screen name="restore" options={() => ({ title: t('Yedekten geri yükle'), presentation: 'modal' })} />
         </Stack>
       </UpdateGate>
     </ThemeProvider>

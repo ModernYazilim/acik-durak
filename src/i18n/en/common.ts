@@ -1,6 +1,7 @@
 // Birden fazla ekranda geçen metinler.
 const common: Record<string, string> = {
   Geri: 'Back',
+  '1 rota': '1 route',
   Durak: 'Stop',
   'Şehir seç': 'Choose city',
   'Favoriyi düzenle': 'Edit favourite',

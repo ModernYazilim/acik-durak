@@ -31,7 +31,7 @@ export default function GuideHome() {
               onPress={() => open(a.id)}
               left={<IconTile name="guide" color={a.color} />}
               title={pick(a.title)}
-              subtitle={`${pick(a.sub)} · ${t('{n} rota', { n: a.routes.length })}`}
+              subtitle={`${pick(a.sub)} · ${(a.routes.length === 1 ? t('1 rota') : t('{n} rota', { n: a.routes.length }))}`}
               right={<Chevron />}
             />
           ))}

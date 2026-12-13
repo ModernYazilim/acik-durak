@@ -38,6 +38,8 @@ async function checkUpdate(): Promise<boolean> {
 }
 
 export function UpdateGate({ children }: { children: ReactNode }) {
+  // Dil değişince bu bileşen baştan kurulmuyor, t() sonuçları önbelleğe alınmasın
+  'use no memo';
   const c = useTheme();
   const [blocked, setBlocked] = useState(false);
 

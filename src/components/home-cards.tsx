@@ -272,7 +272,7 @@ export function NearestStopCard({ skip }: { skip: Set<string> }) {
   if (perm === 'ask') {
     return (
       <Pressable onPress={ask} accessibilityRole="button">
-        <Card style={[styles.card, styles.cardHead]}>
+        <Card style={[styles.card, styles.cardHead, { marginTop: 16 }]}>
           <Icon name="locate" size={22} color={Brand.green} filled />
           <T size={14} style={{ flex: 1 }}>
             {t('Konumunu açarsan en yakın durağı burada canlı gösteririz')}

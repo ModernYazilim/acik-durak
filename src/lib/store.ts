@@ -224,9 +224,10 @@ export const actions = {
     set((s) => ({ recents: s.recents.filter((x) => cityOf(x) !== current()) }));
   },
   updateSettings(patch: Partial<Settings>) {
+    // Dil, ekranlar yeniden çizilmeden önce değişmeli
+    if (patch.language) setLang(patch.language);
     set((s) => ({ settings: { ...s.settings, ...patch } }));
     if (patch.theme) applyTheme(patch.theme);
-    if (patch.language) setLang(patch.language);
     if (patch.theme) setUserProp('theme', patch.theme);
     for (const [k, v] of Object.entries(patch)) if (k !== 'diagnostics') track('setting_change', { name: k, value: String(v) });
   },

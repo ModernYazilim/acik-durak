@@ -13,7 +13,6 @@ Bu dosyada her sürümdeki önemli değişiklikler yer alır.
 ### Düzeltilenler
 
 - Durak haritası bazen hiç yakınlaşmamış, çok uzaktan açılıyordu. Harita artık durağa ve en yakın birkaç araca odaklanıyor
-
 - iOS: alttaki sekme çubuğu bazı ekranlarda şeffaf kalıyor, liste yazıları sekme adlarıyla üst üste biniyordu
 
 ## 1.0.2 (8 Aralık 2026)

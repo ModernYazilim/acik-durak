@@ -2,10 +2,21 @@
 
 Bu dosyada her sürümdeki önemli değişiklikler yer alır.
 
-## 1.0.3 (9 Aralık 2026)
+## 1.0.3 (13 Aralık 2026)
+
+### Eklenenler
+
+- Durak sayfasında sadece durağa doğru gelen otobüsler haritada görünüyor, durağı geçmiş olanlar gösterilmiyor
+- Yaklaşan otobüs listesinde aracın kaç durak önce olduğu yazıyor
+- Canlı araçlar haritada beyaz kutulu otobüs işaretiyle gösteriliyor. Rengi aracın gittiği yönün güzergah rengiyle aynı
+
+### Kaldırılanlar
+
+- Durak sayfasındaki "Araç detaylarını göster" düğmesi. İETT'nin bu servisi her sorguda doğrulama kodu istiyor ve çoğu zaman sonuç dönmüyordu
 
 ### Düzeltilenler
 
+- Durak haritası bazen hiç yakınlaşmamış, çok uzaktan açılıyordu. Harita artık durağa ve en yakın birkaç araca odaklanıyor
 - iOS: alttaki sekme çubuğu bazı ekranlarda şeffaf kalıyor, liste yazıları sekme adlarıyla üst üste biniyordu
 
 ## 1.0.2 (8 Aralık 2026)

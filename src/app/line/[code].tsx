@@ -4,7 +4,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-n
 
 import { getLineAlerts, getLineMeta, getLineNotes, getLiveBuses, getRouteShapes, getRouteStops, getRouteVariants, getTimetable } from '@/api/transit';
 import { lineColor } from '@/components/city';
-import { MapLine, MapMarker, MapView } from '@/components/map-view';
+import { DIR_COLORS, MapLine, MapMarker, MapView } from '@/components/map-view';
 import { Icon } from '@/components/icon';
 import { Brand, Card, Chip, Empty, ErrorBox, LineBadge, Loading, Row, SectionTitle, Separator, T, timeAgo } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
@@ -13,7 +13,6 @@ import { openItem } from '@/lib/nav';
 import { useCity, useStore } from '@/lib/store';
 
 type Tab = 'map' | 'stops' | 'times' | 'info';
-const DIR_COLORS = { G: Brand.red, D: Brand.blue } as const;
 
 export default function LineScreen() {
   const { code, name: paramName } = useLocalSearchParams<{ code: string; name?: string }>();
@@ -63,10 +62,11 @@ export default function LineScreen() {
         id: `b-${b.door}`,
         lat: b.lat,
         lng: b.lng,
-        label: `🚌 ${b.door}`,
-        color: b.direction === 'G' ? '#B00010' : '#063C73',
-        title: `${b.door} · ${b.heading} yönü · ${b.lastSeen.slice(11)}`,
-        kind: 'badge',
+        label: b.door,
+        color: DIR_COLORS[b.direction],
+        title: [b.door, b.heading ? `${b.heading} yönü` : null, b.lastSeen ? b.lastSeen.slice(11, 16) : null].filter(Boolean).join(' · '),
+        kind: 'bus',
+        fit: false,
       }),
     );
     return out;
@@ -145,6 +145,9 @@ export default function LineScreen() {
               </View>
             ) : null}
             <MapView style={{ flex: 1 }} lines={mapLines} markers={mapMarkers} fit={shapes.data ? code : false} />
+            <T dim size={11} style={{ paddingHorizontal: 16, paddingTop: 8 }}>
+              Beyaz kutulu işaretler canlı araçlar. Rengi gittiği yönün güzergah rengiyle aynı.
+            </T>
             <View style={[styles.legend, { backgroundColor: c.background }]}>
               <Legend color={DIR_COLORS.G} label={shapes.data?.G ? `${shapes.data.G.stops[0]?.name ?? ''} kalkışlı` : 'Gidiş'} />
               {shapes.data && !shapes.data.D ? null : (

@@ -6,7 +6,7 @@ import { Alert, Pressable, ScrollView, Share, StyleSheet, TextInput, View } from
 import { PlaceButton } from '@/components/place-button';
 import { Avatar, Brand, Chevron, ChoiceRow, Row, SectionTitle, Separator, T, ToggleRow } from '@/components/ui';
 import { useTheme } from '@/hooks/use-theme';
-import { LANGS, LangSetting, t } from '@/i18n';
+import { LANGS, LangSetting, locale, t } from '@/i18n';
 import { openStorePage } from '@/lib/rating';
 import { actions, exportBackup, PROFILE_COLORS, useCity, useStore } from '@/lib/store';
 
@@ -16,22 +16,22 @@ export default function ProfileScreen() {
   const { profile, favorites, reminders, settings, updateSettings } = useStore();
   const [name, setName] = useState(profile?.name ?? '');
 
-  const since = profile?.createdAt ? new Date(profile.createdAt).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  const since = profile?.createdAt ? new Date(profile.createdAt).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' }) : '';
 
   const backup = async () => {
     const text = exportBackup();
     await Clipboard.setStringAsync(text);
-    Alert.alert('Yedek kopyalandı', 'Yedek metni panoya kopyalandı. Kendine mesaj ya da not olarak kaydedebilirsin.', [
-      { text: 'Tamam' },
-      { text: 'Paylaş', onPress: () => Share.share({ message: text, title: 'Açık Durak yedeği' }) },
+    Alert.alert(t('Yedek kopyalandı'), t('Yedek metni panoya kopyalandı. Kendine mesaj ya da not olarak kaydedebilirsin.'), [
+      { text: t('Tamam') },
+      { text: t('Paylaş'), onPress: () => Share.share({ message: text, title: t('Açık Durak yedeği') }) },
     ]);
   };
 
   const reset = () =>
-    Alert.alert('Tüm veriler silinsin mi?', 'Profil, favoriler, ayarlar ve hatırlatıcılar bu telefondan silinir. Geri alınamaz.', [
-      { text: 'Vazgeç', style: 'cancel' },
+    Alert.alert(t('Tüm veriler silinsin mi?'), t('Profil, favoriler, ayarlar ve hatırlatıcılar bu telefondan silinir. Geri alınamaz.'), [
+      { text: t('Vazgeç'), style: 'cancel' },
       {
-        text: 'Sil',
+        text: t('Sil'),
         style: 'destructive',
         onPress: () => {
           actions.resetAll();
@@ -50,12 +50,13 @@ export default function ProfileScreen() {
             value={name}
             onChangeText={setName}
             onEndEditing={() => actions.updateProfile({ name: name.trim() })}
-            placeholder="Adın"
+            placeholder={t('Adın')}
             placeholderTextColor={c.textSecondary}
             style={[styles.name, { color: c.text, borderColor: c.backgroundSelected }]}
           />
           <T dim size={12}>
-            {since ? `${since} tarihinden beri · ` : ''}Bu telefonda kayıtlı
+            {since ? `${t('{date} tarihinden beri', { date: since })} · ` : ''}
+            {t('Bu telefonda kayıtlı')}
           </T>
         </View>
       </View>
@@ -69,27 +70,27 @@ export default function ProfileScreen() {
         ))}
       </View>
 
-      <SectionTitle>Şehir</SectionTitle>
+      <SectionTitle>{t('Şehir')}</SectionTitle>
       <Row
         onPress={() => router.push('/city')}
         title={city.name}
-        subtitle="Hatlar, duraklar ve favoriler seçtiğin şehre göre gelir"
+        subtitle={t('Hatlar, duraklar ve favoriler seçtiğin şehre göre gelir')}
         right={<Chevron />}
       />
 
-      <SectionTitle>{`Yerlerim (${city.name})`}</SectionTitle>
+      <SectionTitle>{t('Yerlerim ({city})', { city: city.name })}</SectionTitle>
       <View style={{ paddingHorizontal: 16, gap: 8 }}>
-        <PlaceButton slot="home" label="Ev" />
-        <PlaceButton slot="work" label="İş / Okul" />
+        <PlaceButton slot="home" label={t('Ev')} />
+        <PlaceButton slot="work" label={t('İş / Okul')} />
       </View>
 
-      <SectionTitle>Kişisel</SectionTitle>
-      <Row onPress={() => router.push('/favorites')} title="Favorilerim" subtitle={`${favorites.length} kayıt · sırala, yeniden adlandır, sil`} right={<Chevron />} />
+      <SectionTitle>{t('Kişisel')}</SectionTitle>
+      <Row onPress={() => router.push('/favorites')} title={t('Favorilerim')} subtitle={t('{n} kayıt · sırala, yeniden adlandır, sil', { n: favorites.length })} right={<Chevron />} />
       <Separator />
       <Row
         onPress={() => router.push('/reminders')}
-        title="Hatırlatıcılar"
-        subtitle={reminders.length ? `${reminders.length} aktif hatırlatıcı` : 'Aktif hatırlatıcı yok'}
+        title={t('Hatırlatıcılar')}
+        subtitle={reminders.length ? t('{n} aktif hatırlatıcı', { n: reminders.length }) : t('Aktif hatırlatıcı yok')}
         right={<Chevron />}
       />
 
@@ -102,27 +103,27 @@ export default function ProfileScreen() {
         onChange={(language) => updateSettings({ language })}
       />
 
-      <SectionTitle>Görünüm</SectionTitle>
+      <SectionTitle>{t('Görünüm')}</SectionTitle>
       <ChoiceRow
-        title="Tema"
+        title={t('Tema')}
         value={settings.theme}
         options={[
-          { value: 'system', label: 'Sistem' },
-          { value: 'light', label: 'Açık' },
-          { value: 'dark', label: 'Koyu' },
+          { value: 'system', label: t('Sistem') },
+          { value: 'light', label: t('Açık') },
+          { value: 'dark', label: t('Koyu') },
         ]}
         onChange={(theme) => updateSettings({ theme })}
       />
       <Separator />
       <ToggleRow
-        title="Ana sayfada canlı süreler"
-        subtitle="Favori duraklarının ve istasyonlarının varış süreleri ana sayfada görünür"
+        title={t('Ana sayfada canlı süreler')}
+        subtitle={t('Favori duraklarının ve istasyonlarının varış süreleri ana sayfada görünür')}
         value={settings.liveOnHome}
         onChange={(liveOnHome) => updateSettings({ liveOnHome })}
       />
       <Separator />
       <ToggleRow
-        title="Son bakılanları göster"
+        title={t('Son bakılanları göster')}
         value={settings.showRecents}
         onChange={(showRecents) => {
           updateSettings({ showRecents });
@@ -130,68 +131,68 @@ export default function ProfileScreen() {
         }}
       />
 
-      <SectionTitle>Veri ve bildirim</SectionTitle>
+      <SectionTitle>{t('Veri ve bildirim')}</SectionTitle>
       <ChoiceRow
-        title="Varış sürelerini yenile"
-        subtitle="Sık yenileme daha fazla mobil veri harcar"
+        title={t('Varış sürelerini yenile')}
+        subtitle={t('Sık yenileme daha fazla mobil veri harcar')}
         value={settings.refreshSec}
         options={[
-          { value: 15, label: '15 sn' },
-          { value: 30, label: '30 sn' },
-          { value: 60, label: '1 dk' },
+          { value: 15, label: t('{n} sn', { n: 15 }) },
+          { value: 30, label: t('{n} sn', { n: 30 }) },
+          { value: 60, label: t('{n} dk', { n: 1 }) },
         ]}
         onChange={(refreshSec) => updateSettings({ refreshSec })}
       />
       <Separator />
       <ChoiceRow
-        title="Hatırlatma süresi"
-        subtitle="Araç gelmeden kaç dakika önce bildirim gelsin"
+        title={t('Hatırlatma süresi')}
+        subtitle={t('Araç gelmeden kaç dakika önce bildirim gelsin')}
         value={settings.remindBefore}
-        options={[3, 5, 10, 15].map((m) => ({ value: m, label: `${m} dk` }))}
+        options={[3, 5, 10, 15].map((m) => ({ value: m, label: t('{n} dk', { n: m }) }))}
         onChange={(remindBefore) => updateSettings({ remindBefore })}
       />
       <Separator />
       <ChoiceRow
-        title="Yakınımda arama mesafesi"
+        title={t('Yakınımda arama mesafesi')}
         value={settings.radius}
         options={[500, 1000, 2000].map((m) => ({ value: m, label: m < 1000 ? `${m} m` : `${m / 1000} km` }))}
         onChange={(radius) => updateSettings({ radius })}
       />
       <Separator />
       <ToggleRow
-        title="Sadece engelli erişimine uygun duraklar"
-        subtitle="Yakınımda ekranında uygun olmayan duraklar gizlenir"
+        title={t('Sadece engelli erişimine uygun duraklar')}
+        subtitle={t('Yakınımda ekranında uygun olmayan duraklar gizlenir')}
         value={settings.accessibleOnly}
         onChange={(accessibleOnly) => updateSettings({ accessibleOnly })}
       />
       <Separator />
       <ToggleRow
-        title="Duyuru bildirimleri"
-        subtitle="Önemli ulaşım duyuruları ve uygulama haberleri"
+        title={t('Duyuru bildirimleri')}
+        subtitle={t('Önemli ulaşım duyuruları ve uygulama haberleri')}
         value={settings.news}
         onChange={(news) => updateSettings({ news })}
       />
       <Separator />
       <ToggleRow
-        title="Kullanım ve hata raporu gönder"
-        subtitle="Hangi ekranların kullanıldığı ve çökmeler anonim olarak bize gelir, uygulamayı düzeltmemize yardım eder"
+        title={t('Kullanım ve hata raporu gönder')}
+        subtitle={t('Hangi ekranların kullanıldığı ve çökmeler anonim olarak bize gelir, uygulamayı düzeltmemize yardım eder')}
         value={settings.diagnostics}
         onChange={(diagnostics) => updateSettings({ diagnostics })}
       />
 
-      <SectionTitle>Yedekleme</SectionTitle>
+      <SectionTitle>{t('Yedekleme')}</SectionTitle>
       <T dim size={13} style={{ paddingHorizontal: 16, paddingBottom: 4 }}>
-        Hesap sunucusu olmadığı için verilerin sadece bu telefonda duruyor. Telefon değiştirirken yedeği al, yeni telefonda geri yükle.
+        {t('Hesap sunucusu olmadığı için verilerin sadece bu telefonda duruyor. Telefon değiştirirken yedeği al, yeni telefonda geri yükle.')}
       </T>
-      <Row onPress={backup} title={<T color={c.link}>Yedeği kopyala / paylaş</T>} />
+      <Row onPress={backup} title={<T color={c.link}>{t('Yedeği kopyala / paylaş')}</T>} />
       <Separator />
-      <Row onPress={() => router.push('/restore')} title={<T color={c.link}>Yedekten geri yükle</T>} />
+      <Row onPress={() => router.push('/restore')} title={<T color={c.link}>{t('Yedekten geri yükle')}</T>} />
 
       <SectionTitle>Açık Durak</SectionTitle>
-      <Row onPress={openStorePage} title={<T color={c.link}>Uygulamayı puanla</T>} subtitle="Beğendiysen mağazada puan vermen daha çok kişiye ulaşmamıza yardım eder" />
+      <Row onPress={openStorePage} title={<T color={c.link}>{t('Uygulamayı puanla')}</T>} subtitle={t('Beğendiysen mağazada puan vermen daha çok kişiye ulaşmamıza yardım eder')} />
 
-      <SectionTitle>Hesap</SectionTitle>
-      <Row onPress={reset} title={<T color={Brand.red}>Tüm verileri sil ve çıkış yap</T>} />
+      <SectionTitle>{t('Hesap')}</SectionTitle>
+      <Row onPress={reset} title={<T color={Brand.red}>{t('Tüm verileri sil ve çıkış yap')}</T>} />
     </ScrollView>
   );
 }

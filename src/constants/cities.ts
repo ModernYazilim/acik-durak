@@ -1,6 +1,8 @@
 // Desteklenen şehirler ve her şehirde hangi verinin bulunduğu.
 // Bir özellik `has` içinde false ise ilgili menü kapalı görünür ve nedenini söyler.
 
+import { t } from '@/i18n';
+
 export type CityId = 'istanbul' | 'izmir' | 'ankara' | 'kayseri' | 'manisa' | 'mersin';
 
 export type Feature =
@@ -229,4 +231,4 @@ export const CITY_LIST: City[] = [CITIES.istanbul, CITIES.ankara, CITIES.izmir, 
 export const DEFAULT_CITY: CityId = 'istanbul';
 
 /** Bir özellik o şehirde yokken gösterilen kısa açıklama. */
-export const missingText = (city: City) => `${city.name} için bu veri yok`;
+export const missingText = (city: City) => t('{city} için bu veri yok', { city: city.name });

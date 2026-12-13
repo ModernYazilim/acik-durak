@@ -3,6 +3,7 @@
 // şehirlerde de çalışsın diye koordinatla en yakın güzergah durağı bulunur.
 import type { LiveBus, RouteShape } from '@/api/transit';
 import { distanceM } from '@/api/transit';
+import { t } from '@/i18n';
 
 type Shapes = { G: RouteShape | null; D: RouteShape | null };
 type Point = { lat: number; lng: number };
@@ -45,7 +46,7 @@ export function busPosition(bus: LiveBus, shapes: Shapes | undefined, stop: Poin
 
 /** "3 durak önce", "Durakta" gibi kısa metin. */
 export function stopsAwayText(n: number) {
-  if (n <= 0) return 'Durakta';
-  if (n === 1) return 'Bir önceki durakta';
-  return `${n} durak önce`;
+  if (n <= 0) return t('Durakta');
+  if (n === 1) return t('Bir önceki durakta');
+  return t('{n} durak önce', { n });
 }

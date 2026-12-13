@@ -5,6 +5,7 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { CITIES, type CityId } from '@/constants/cities';
+import { t as tl } from '@/i18n';
 
 type FB = {
   analytics: typeof import('@react-native-firebase/analytics');
@@ -104,7 +105,7 @@ export function listenForeground() {
   if (listening || Platform.OS !== 'android') return;
   safe((f) => {
     listening = true;
-    Notifications.setNotificationChannelAsync(CHANNEL, { name: 'Duyurular', importance: 4 }).catch(() => {});
+    Notifications.setNotificationChannelAsync(CHANNEL, { name: tl('Duyurular'), importance: 4 }).catch(() => {});
     f.messaging.onMessage(f.messaging.getMessaging(), async (msg) => {
       const n = msg.notification;
       if (!n?.title && !n?.body) return;

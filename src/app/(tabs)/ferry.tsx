@@ -7,6 +7,7 @@ import { Icon } from '@/components/icon';
 import { Brand, Chevron, ErrorBox, Group, Hero, Loading, Row, Section, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 import { useCity } from '@/lib/store';
 
 export default function FerryHome() {
@@ -21,7 +22,7 @@ export default function FerryHome() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
-      <Hero title="Vapur" subtitle={on ? `${city.ferryOperator} sefer tarifeleri` : city.name} />
+      <Hero title={t('Vapur')} subtitle={on ? t('{operator} sefer tarifeleri', { operator: city.ferryOperator }) : city.name} />
       {on ? null : <Unavailable what="vapur" />}
       <ScrollView
         style={on ? undefined : { display: 'none' }}
@@ -32,14 +33,14 @@ export default function FerryHome() {
             <Icon name={noCancel ? 'check' : 'warning'} size={22} color={noCancel ? Brand.green : c.warnText} filled />
             <View style={{ flex: 1, gap: 3 }}>
               <T size={14} color={noCancel ? undefined : c.warnText} style={{ fontWeight: '700' }}>
-                İptal seferler{cancel.data.date ? `, ${cancel.data.date}` : ''}
+                {t('İptal seferler')}{cancel.data.date ? `, ${cancel.data.date}` : ''}
               </T>
               <T size={13} color={noCancel ? c.textSecondary : c.warnText}>
-                {cancel.data.text || 'Bilgi alınamadı'}
+                {cancel.data.text || t('Bilgi alınamadı')}
               </T>
               {cancel.data.others.length ? (
                 <T dim size={12} style={{ marginTop: 4 }}>
-                  Son duyurular: {cancel.data.others.slice(0, 4).join(' · ')}
+                  {t('Son duyurular: {list}', { list: cancel.data.others.slice(0, 4).join(' · ') })}
                 </T>
               ) : null}
             </View>
@@ -72,8 +73,8 @@ export default function FerryHome() {
         ))}
 
         <T dim size={12} style={{ padding: 20 }}>
-          {city.id === 'istanbul' ? 'Turyol, Dentur ve İDO seferleri için herkese açık güncel bir veri servisi bulunamadı. ' : 'Bir iskeleye dokununca o iskeleden kalkan seferler açılır. '}
-          <T size={12} color={c.link}>Yakınımda</T> sekmesinde iskeleleri haritada görebilirsin.
+          {city.id === 'istanbul' ? t('Turyol, Dentur ve İDO seferleri için herkese açık güncel bir veri servisi bulunamadı.') : t('Bir iskeleye dokununca o iskeleden kalkan seferler açılır.')}{' '}
+          {t('İskeleleri Yakınımda sekmesinde haritada görebilirsin.')}
         </T>
       </ScrollView>
     </View>

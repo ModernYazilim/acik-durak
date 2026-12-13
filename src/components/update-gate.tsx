@@ -7,6 +7,7 @@ import { AppState, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { Brand, T } from '@/components/ui';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 import { openStorePage } from '@/lib/rating';
 
 type Updates = typeof import('expo-in-app-updates');
@@ -59,10 +60,10 @@ export function UpdateGate({ children }: { children: ReactNode }) {
   return (
     <View style={[styles.wrap, { backgroundColor: c.background }]}>
       <T bold size={24} style={{ textAlign: 'center' }}>
-        Güncelleme gerekli
+        {t('Güncelleme gerekli')}
       </T>
       <T dim style={{ textAlign: 'center' }}>
-        Açık Durak&apos;ın yeni sürümü yayında. Devam etmek için uygulamayı güncellemen gerekiyor.
+        {t("Açık Durak'ın yeni sürümü yayında. Devam etmek için uygulamayı güncellemen gerekiyor.")}
       </T>
       <Pressable
         accessibilityRole="button"
@@ -73,7 +74,7 @@ export function UpdateGate({ children }: { children: ReactNode }) {
         }}
         style={({ pressed }) => [styles.button, { opacity: pressed ? 0.8 : 1 }]}>
         <T bold color="#fff">
-          Şimdi güncelle
+          {t('Şimdi güncelle')}
         </T>
       </Pressable>
     </View>

@@ -6,6 +6,9 @@ Bu dosyada her sürümdeki önemli değişiklikler yer alır.
 
 ### Eklenenler
 
+- İngilizce dil desteği. Uygulama telefonun dilini algılıyor, Profil sayfasından ya da ilk açılışta dil değiştirilebiliyor
+- Gezi rehberi (İstanbul): bölgelere göre gezilecek yerler, gezi rotaları ve toplu taşımayla nasıl gidileceği. Havalimanı bağlantıları, İstanbulkart ve Boğaz turu bilgisi
+- Ana sayfada konuma en yakın durağın canlı varış süreleri
 - Durak sayfasında sadece durağa doğru gelen otobüsler haritada görünüyor, durağı geçmiş olanlar gösterilmiyor
 - Yaklaşan otobüs listesinde aracın kaç durak önce olduğu yazıyor
 - Canlı araçlar haritada beyaz kutulu otobüs işaretiyle gösteriliyor. Rengi aracın gittiği yönün güzergah rengiyle aynı

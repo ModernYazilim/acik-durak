@@ -3,6 +3,7 @@ import { BLUE, clockAfter, hhmm, isTime, keyed, localSearch, NONE, num, once, RE
 import type { Arrival } from '@/api/iett';
 import { stripTags } from '@/lib/html';
 import { request } from '@/lib/http';
+import { t as tl } from '@/i18n';
 
 const URL = 'https://ulasim.mersin.bel.tr/ajax/bilgi.php';
 
@@ -111,9 +112,9 @@ const mersin: Source = {
       (await dirsOf(line)).map(async (d) => {
         const [rows, list] = await Promise.all([ask({ tipi: 'tarifeler', hat_no: `${line}-${d}` }), lineStops(`${line}-${d}`).catch(() => [] as LineStop[])]);
         return {
-          title: list[0] ? `${list[0].name} kalkışlı` : d === 'G' ? 'Gidiş' : 'Dönüş',
+          title: list[0] ? tl('{name} kalkışlı', { name: list[0].name }) : d === 'G' ? tl('Gidiş') : tl('Dönüş'),
           days: DAYS.map(([label, re]) => ({
-            label,
+            label: tl(label),
             times: rows
               .filter((r) => re.test(r.tarife_gun))
               .map((r) => ({ time: hhmm(r.saat), note: r.aciklama || undefined, highlighted: false }))
@@ -137,7 +138,7 @@ const mersin: Source = {
           line,
           routeCode: '',
           direction: d as 'G' | 'D',
-          heading: list.length ? list[list.length - 1].name : d === 'G' ? 'Gidiş' : 'Dönüş',
+          heading: list.length ? list[list.length - 1].name : d === 'G' ? tl('Gidiş') : tl('Dönüş'),
           lastSeen: b.sefer_saat ? `${' '.repeat(11)}${b.sefer_saat} seferi` : '',
         }));
       }),

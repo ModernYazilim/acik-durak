@@ -2,6 +2,7 @@
 // Servisler anahtar istemiyor. openapi.izmir.bel.tr zaman zaman 5xx döndürdüğü için istekler birkaç kez denenir.
 import { Any, hhmm, isTime, keyed, localSearch, num, once, pad, stopCache, title, wait } from '@/api/common';
 import type { FerryLine, FerryNotice, FerryTable, Pier } from '@/api/ferry';
+import { t as tl } from '@/i18n';
 import type { IettAnnouncement, LineMeta, LiveBus, Park, StopLite, TaxiStand, TrafficIndex } from '@/api/ibb';
 import type {
   Arrival,
@@ -111,7 +112,7 @@ export async function getStopArrivals(code: string): Promise<StopArrivals> {
       const sec = Number(b.durationToTarget);
       const minutes = Number.isFinite(sec) ? Math.max(0, Math.round(sec / 60)) : undefined;
       const at = minutes === undefined ? undefined : new Date(now + sec * 1000);
-      const extra = [b.disabled ? 'Engelli erişimi' : '', b.bicycle ? 'Bisiklet aparatı' : '', b.airConditioner ? 'Klima' : '', b.electric ? 'Elektrikli' : '']
+      const extra = [b.disabled ? tl('Engelli erişimi') : '', b.bicycle ? tl('Bisiklet aparatı') : '', b.airConditioner ? tl('Klima') : '', b.electric ? tl('Elektrikli') : '']
         .filter(Boolean)
         .join(' · ');
       return {
@@ -202,14 +203,14 @@ function nextDay(match: (day: number) => boolean) {
 
 export async function getTimetable(line: string): Promise<Timetable> {
   const days = [
-    { label: 'Hafta içi', date: nextDay((d) => d >= 1 && d <= 5) },
-    { label: 'Cumartesi', date: nextDay((d) => d === 6) },
-    { label: 'Pazar', date: nextDay((d) => d === 0) },
+    { label: tl('Hafta içi'), date: nextDay((d) => d >= 1 && d <= 5) },
+    { label: tl('Cumartesi'), date: nextDay((d) => d === 6) },
+    { label: tl('Pazar'), date: nextDay((d) => d === 0) },
   ];
   const info = await lineOf(line);
   const dirs = [
-    { yon: 1, title: info?.from ? `${info.from} kalkışlı` : 'Gidiş' },
-    { yon: 2, title: info?.to ? `${info.to} kalkışlı` : 'Dönüş' },
+    { yon: 1, title: info?.from ? tl('{name} kalkışlı', { name: info.from }) : tl('Gidiş') },
+    { yon: 2, title: info?.to ? tl('{name} kalkışlı', { name: info.to }) : tl('Dönüş') },
   ];
   const tables = await Promise.all(
     dirs.map(async (dir) => ({
@@ -256,7 +257,7 @@ export async function getLineNotes(line: string): Promise<LineNotes> {
   const info = await lineOf(line);
   return {
     notes: [],
-    info: [info?.route ? `Güzergah: ${info.route}` : '', info?.from && info.to ? `Başlangıç ve bitiş: ${info.from} - ${info.to}` : ''].filter(Boolean),
+    info: [info?.route ? tl('Güzergah: {route}', { route: info.route }) : '', info?.from && info.to ? tl('Başlangıç ve bitiş: {from} - {to}', { from: info.from, to: info.to }) : ''].filter(Boolean),
   };
 }
 
@@ -282,7 +283,7 @@ export async function getLiveBuses(line: string): Promise<LiveBus[]> {
         line,
         routeCode: '',
         direction: back ? ('D' as const) : ('G' as const),
-        heading: title((back ? info?.from : info?.to) ?? (back ? 'Dönüş' : 'Gidiş')),
+        heading: ((n) => (n ? title(n) : back ? tl('Dönüş') : tl('Gidiş')))(back ? info?.from : info?.to),
         lastSeen: String(b.Tarih ?? ''),
       };
     })
@@ -475,7 +476,7 @@ export async function getPiers(): Promise<Pier[]> {
 
 /** Tarife iskele bazında geldiği için her iskele bir satır olarak listelenir. path: "pier:<id>" */
 export async function getFerryLines(): Promise<FerryLine[]> {
-  return (await piers()).map((p) => ({ group: 'İskeleden kalkışlar', name: `${p.name} iskelesi`, path: `pier:${p.id}` }));
+  return (await piers()).map((p) => ({ group: tl('İskeleden kalkışlar'), name: tl('{name} iskelesi', { name: p.name }), path: `pier:${p.id}` }));
 }
 
 export async function getFerryTimetable(path: string): Promise<FerryTable[]> {
@@ -495,15 +496,15 @@ export async function getFerryTimetable(path: string): Promise<FerryTable[]> {
       const noted = trips.some((t) => t.IptalMi || String(t.Aciklama ?? '').trim());
       const rows = trips
         .map((t) => {
-          const dest = ((t.VarisYerleri ?? []) as Any[]).map((v) => String(v.iskeleAdi)).join(' - ') + (t.arabaliVapurSeferi ? ' (arabalı)' : '');
-          const note = t.IptalMi ? `İptal${t.IptalAciklama ? `: ${String(t.IptalAciklama).trim()}` : ''}` : String(t.Aciklama ?? '').trim();
+          const dest = ((t.VarisYerleri ?? []) as Any[]).map((v) => String(v.iskeleAdi)).join(' - ') + (t.arabaliVapurSeferi ? ` (${tl('arabalı')})` : '');
+          const note = t.IptalMi ? `${tl('İptal')}${t.IptalAciklama ? `: ${String(t.IptalAciklama).trim()}` : ''}` : String(t.Aciklama ?? '').trim();
           return noted ? [hhmm(t.KalkisSaati), dest, note] : [hhmm(t.KalkisSaati), dest];
         })
         .sort((a, b) => a[0].localeCompare(b[0]));
       const columns = [
-        { pier: pier?.name ?? 'Kalkış', kind: 'Kalkış' },
-        { pier: 'Varış', kind: 'İskele' },
-        ...(noted ? [{ pier: 'Not', kind: '' }] : []),
+        { pier: pier?.name ?? tl('Kalkış'), kind: tl('Kalkış') },
+        { pier: tl('Varış'), kind: tl('İskele') },
+        ...(noted ? [{ pier: tl('Not'), kind: '' }] : []),
       ];
       return { day, notes: [], columns, rows };
     }),
@@ -526,7 +527,7 @@ export async function getTaxiStands(): Promise<TaxiStand[]> {
   return rows
     .slice(1)
     .map((r) => r.split(';'))
-    .map((c) => ({ name: (c[iName] ?? '').trim() || 'Taksi durağı', district: title(c[iDist] ?? ''), lat: num(c[iLat]), lng: num(c[iLng]) }))
+    .map((c) => ({ name: (c[iName] ?? '').trim() || tl('Taksi durağı'), district: title(c[iDist] ?? ''), lat: num(c[iLat]), lng: num(c[iLng]) }))
     .filter((t) => Number.isFinite(t.lat) && Number.isFinite(t.lng));
 }
 

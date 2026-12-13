@@ -10,6 +10,7 @@ import { Icon } from '@/components/icon';
 import { Brand, Button, Chip, ErrorBox, Hero, Loading, Row, Separator, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 import { openItem } from '@/lib/nav';
 import { useCity, useSettings } from '@/lib/store';
 
@@ -36,7 +37,7 @@ export default function Nearby() {
   const [mapCenter, setMapCenter] = useState(city.center);
   // Seçili şehirde verisi olmayan katmanlar gösterilmez
   const shown = LAYERS.filter((l) => l.key === 'stops' || city.has[l.key === 'park' ? 'parking' : l.key]).map((l) =>
-    l.key === 'park' ? { ...l, label: city.parkingName } : l,
+    l.key === 'park' ? { ...l, label: t(city.parkingName) } : { ...l, label: t(l.label) },
   );
   const [perm, setPerm] = useState<'unknown' | 'granted' | 'denied'>('unknown');
   const [layers, setLayers] = useState<Set<Layer>>(new Set(['stops', 'rail', 'ferry']));
@@ -119,7 +120,7 @@ export default function Nearby() {
           id: `s${s.c}`,
           layer: 'stops',
           name: s.n,
-          sub: [s.y ? `${s.y} yönü` : '', s.d, s.a ? 'Engelli uygun' : ''].filter(Boolean).join(' · '),
+          sub: [s.y ? t('{dir} yönü', { dir: s.y }) : '', s.d, s.a ? t('Engelli uygun') : ''].filter(Boolean).join(' · '),
           lat: s.la,
           lng: s.lo,
           dist: s.dist,
@@ -133,7 +134,7 @@ export default function Nearby() {
           id: `r${x.id}`,
           layer: 'rail',
           name: `${x.line} ${x.name}`,
-          sub: [x.lifts ? `${x.lifts} asansör` : '', x.escalators ? `${x.escalators} yürüyen merdiven` : ''].filter(Boolean).join(' · '),
+          sub: [x.lifts ? t('{n} asansör', { n: x.lifts }) : '', x.escalators ? t('{n} yürüyen merdiven', { n: x.escalators }) : ''].filter(Boolean).join(' · '),
           lat: x.lat,
           lng: x.lng,
           dist,
@@ -143,7 +144,7 @@ export default function Nearby() {
     }
     if (layers.has('ferry') && piers.data) {
       near(piers.data).forEach(({ x, dist }) =>
-        out.push({ id: `f${x.name}`, layer: 'ferry', name: `${x.name} iskelesi`, sub: city.ferryOperator, lat: x.lat, lng: x.lng, dist, onPress: () => router.push('/ferry') }),
+        out.push({ id: `f${x.name}`, layer: 'ferry', name: t('{name} iskelesi', { name: x.name }), sub: city.ferryOperator, lat: x.lat, lng: x.lng, dist, onPress: () => router.push('/ferry') }),
       );
     }
     if (layers.has('park') && parks.data) {
@@ -152,7 +153,7 @@ export default function Nearby() {
           id: `p${x.id}`,
           layer: 'park',
           name: x.name,
-          sub: `${x.empty}/${x.capacity} boş · ${x.type} · ${x.hours}`,
+          sub: `${t('{n}/{cap} boş', { n: x.empty, cap: x.capacity })} · ${x.type} · ${x.hours}`,
           lat: x.lat,
           lng: x.lng,
           dist,
@@ -162,7 +163,7 @@ export default function Nearby() {
     }
     if (layers.has('taxi') && taxis.data) {
       near(taxis.data).forEach(({ x, dist }) =>
-        out.push({ id: `t${x.name}${x.lat}`, layer: 'taxi', name: x.name, sub: 'Taksi durağı', lat: x.lat, lng: x.lng, dist }),
+        out.push({ id: `t${x.name}${x.lat}`, layer: 'taxi', name: x.name, sub: t('Taksi durağı'), lat: x.lat, lng: x.lng, dist }),
       );
     }
     return out.sort((a, b) => a.dist - b.dist);
@@ -197,14 +198,14 @@ export default function Nearby() {
   if (!city.has.nearby)
     return (
       <View style={{ flex: 1, backgroundColor: c.background }}>
-        <Hero title="Yakınımda" subtitle={city.name} />
-        <Unavailable what="durak konumu" />
+        <Hero title={t('Yakınımda')} subtitle={city.name} />
+        <Unavailable what={t('durak konumu')} />
       </View>
     );
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
-      <Hero title="Yakınımda" subtitle={shown.length > 1 ? 'Çevrendeki durak, istasyon ve iskeleler' : 'Çevrendeki duraklar'} />
+      <Hero title={t('Yakınımda')} subtitle={shown.length > 1 ? t('Çevrendeki durak, istasyon ve iskeleler') : t('Çevrendeki duraklar')} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={{ flexGrow: 0, flexShrink: 0 }}>
         {shown.map((l) => (
           <Chip key={l.key} label={l.label} active={layers.has(l.key)} color={l.color} onPress={() => toggle(l.key)} />
@@ -223,12 +224,12 @@ export default function Nearby() {
           onMoveEnd={(m) => setMapCenter({ lat: m.lat, lng: m.lng })}
         />
         <View style={styles.mapButtons}>
-          {moved ? <Button title="Bu bölgede ara" onPress={() => setCenter(mapCenter)} color={Brand.blue} /> : null}
+          {moved ? <Button title={t('Bu bölgede ara')} onPress={() => setCenter(mapCenter)} color={Brand.blue} /> : null}
           <Pressable
             onPress={() => locate(true, true)}
             disabled={locating}
             accessibilityRole="button"
-            accessibilityLabel={locating ? 'Konum alınıyor' : 'Konumuma git'}
+            accessibilityLabel={locating ? t('Konum alınıyor') : t('Konumuma git')}
             style={[styles.fab, { backgroundColor: c.surface, opacity: locating ? 0.6 : 1 }]}>
             <Icon name="locate" size={24} color={Brand.blue} filled />
           </Pressable>
@@ -237,12 +238,12 @@ export default function Nearby() {
 
       {perm === 'denied' ? (
         <T dim size={13} style={{ padding: 12 }}>
-          Konum izni olmadığı için {city.centerName} çevresi gösteriliyor. Konum düğmesiyle izin verebilir ya da haritayı kaydırıp &quot;Bu bölgede ara&quot; ile istediğin yere bakabilirsin.
+          {t('Konum izni olmadığı için {place} çevresi gösteriliyor. Konum düğmesiyle izin verebilir ya da haritayı kaydırıp "Bu bölgede ara" ile istediğin yere bakabilirsin.', { place: city.centerName })}
         </T>
       ) : null}
       {perm !== 'denied' && noFix ? (
         <T dim size={13} style={{ padding: 12 }}>
-          Konumun şu an alınamadı, {city.centerName} çevresi gösteriliyor. Telefonun konum ayarı açık mı, kontrol edip konum düğmesine tekrar bas.
+          {t('Konumun şu an alınamadı, {place} çevresi gösteriliyor. Telefonun konum ayarı açık mı, kontrol edip konum düğmesine tekrar bas.', { place: city.centerName })}
         </T>
       ) : null}
       {stops.error ? (
@@ -256,8 +257,8 @@ export default function Nearby() {
         keyExtractor={(p) => p.id}
         ItemSeparatorComponent={Separator}
         contentContainerStyle={{ paddingBottom: 120 }}
-        ListHeaderComponent={loadingAny && places.length === 0 ? <Loading label="İlk açılışta durak listesi indiriliyor" /> : undefined}
-        ListEmptyComponent={!loadingAny ? <T dim style={{ padding: 24, textAlign: 'center' }}>Bu çevrede seçili türde yer yok</T> : undefined}
+        ListHeaderComponent={loadingAny && places.length === 0 ? <Loading label={t('İlk açılışta durak listesi indiriliyor')} /> : undefined}
+        ListEmptyComponent={!loadingAny ? <T dim style={{ padding: 24, textAlign: 'center' }}>{t('Bu çevrede seçili türde yer yok')}</T> : undefined}
         renderItem={({ item }) => (
           <Row
             onPress={item.onPress}

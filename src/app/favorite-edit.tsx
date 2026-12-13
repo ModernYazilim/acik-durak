@@ -6,6 +6,7 @@ import { getLinesAtStop } from '@/api/transit';
 import { Button, Chip, Empty, Loading, SectionTitle, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 import { actions, FavKind, useStore } from '@/lib/store';
 
 export default function FavoriteEdit() {
@@ -18,7 +19,7 @@ export default function FavoriteEdit() {
   const [lines, setLines] = useState<string[]>(fav?.kind === 'stop' ? (fav.lines ?? []) : []);
   const stopLines = useAsync(() => getLinesAtStop(code), [code], { enabled: kind === 'stop' });
 
-  if (!fav) return <Empty text="Bu favori artık yok" />;
+  if (!fav) return <Empty text={t('Bu favori artık yok')} />;
 
   const toggleLine = (l: string) => setLines((cur) => (cur.includes(l) ? cur.filter((x) => x !== l) : [...cur, l]));
 
@@ -28,10 +29,10 @@ export default function FavoriteEdit() {
   };
 
   const remove = () =>
-    Alert.alert('Favoriden çıkarılsın mı?', fav.name, [
-      { text: 'Vazgeç', style: 'cancel' },
+    Alert.alert(t('Favoriden çıkarılsın mı?'), fav.name, [
+      { text: t('Vazgeç'), style: 'cancel' },
       {
-        text: 'Çıkar',
+        text: t('Çıkar'),
         style: 'destructive',
         onPress: () => {
           actions.removeFavorite(fav);
@@ -47,16 +48,16 @@ export default function FavoriteEdit() {
           {fav.name}
         </T>
         <T dim size={13}>
-          {fav.kind === 'stop' ? `Durak ${fav.code}` : fav.kind === 'line' ? `Hat ${fav.code}` : ''}
+          {fav.kind === 'stop' ? t('Durak {code}', { code: fav.code }) : fav.kind === 'line' ? t('Hat {code}', { code: fav.code }) : ''}
         </T>
       </View>
 
-      <SectionTitle>Görünen ad</SectionTitle>
+      <SectionTitle>{t('Görünen ad')}</SectionTitle>
       <View style={{ paddingHorizontal: 16 }}>
         <TextInput
           value={alias}
           onChangeText={setAlias}
-          placeholder={fav.kind === 'stop' ? 'Ör. Ev durağı, Okul önü' : 'Ör. İşe giden'}
+          placeholder={fav.kind === 'stop' ? t('Ör. Ev durağı, Okul önü') : t('Ör. İşe giden')}
           placeholderTextColor={c.textSecondary}
           style={[styles.input, { color: c.text, backgroundColor: c.backgroundElement }]}
         />
@@ -64,9 +65,9 @@ export default function FavoriteEdit() {
 
       {fav.kind === 'stop' ? (
         <>
-          <SectionTitle>Ana sayfada gösterilecek hatlar</SectionTitle>
+          <SectionTitle>{t('Ana sayfada gösterilecek hatlar')}</SectionTitle>
           <T dim size={13} style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
-            Hiçbirini seçmezsen duraktan geçen tüm hatlar görünür.
+            {t('Hiçbirini seçmezsen duraktan geçen tüm hatlar görünür.')}
           </T>
           {stopLines.loading && !stopLines.data ? <Loading /> : null}
           <View style={styles.chips}>
@@ -78,8 +79,8 @@ export default function FavoriteEdit() {
       ) : null}
 
       <View style={{ padding: 16, gap: 10, marginTop: 12 }}>
-        <Button title="Kaydet" onPress={save} />
-        <Button title="Favorilerden çıkar" onPress={remove} color={c.neutral} />
+        <Button title={t('Kaydet')} onPress={save} />
+        <Button title={t('Favorilerden çıkar')} onPress={remove} color={c.neutral} />
       </View>
     </ScrollView>
   );

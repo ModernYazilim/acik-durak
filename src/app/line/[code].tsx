@@ -9,6 +9,7 @@ import { Icon } from '@/components/icon';
 import { Brand, Card, Chip, Empty, ErrorBox, LineBadge, Loading, Row, SectionTitle, Separator, T, timeAgo } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 import { openItem } from '@/lib/nav';
 import { useCity, useStore } from '@/lib/store';
 
@@ -64,7 +65,7 @@ export default function LineScreen() {
         lng: b.lng,
         label: b.door,
         color: DIR_COLORS[b.direction],
-        title: [b.door, b.heading ? `${b.heading} yönü` : null, b.lastSeen ? b.lastSeen.slice(11, 16) : null].filter(Boolean).join(' · '),
+        title: [b.door, b.heading ? t('{h} yönü', { h: b.heading }) : null, b.lastSeen ? b.lastSeen.slice(11, 16) : null].filter(Boolean).join(' · '),
         kind: 'bus',
         fit: false,
       }),
@@ -85,7 +86,7 @@ export default function LineScreen() {
   const currentDir = directions[dir];
   const dirTitle = (i: number) => {
     const s = directions[i]?.stops;
-    return s?.length ? `${s[0].name} kalkışlı` : `Yön ${i + 1}`;
+    return s?.length ? t('{name} kalkışlı', { name: s[0].name }) : t('Yön {n}', { n: i + 1 });
   };
 
   return (
@@ -108,7 +109,11 @@ export default function LineScreen() {
               {name}
             </T>
             <T dim size={12}>
-              {!city.has.liveBuses ? `${city.name} için canlı araç konumu yok` : live.data ? `${live.data.length} araç seferde · ${timeAgo(live.updatedAt)}` : 'Canlı konum yükleniyor'}
+              {!city.has.liveBuses
+                ? t('{city} için canlı araç konumu yok', { city: city.name })
+                : live.data
+                  ? `${t('{n} araç seferde', { n: live.data.length })} · ${timeAgo(live.updatedAt)}`
+                  : t('Canlı konum yükleniyor')}
             </T>
           </View>
         </View>
@@ -126,10 +131,10 @@ export default function LineScreen() {
         <View style={styles.tabs}>
           {(
             [
-              ['map', 'Harita'],
-              ['stops', 'Duraklar'],
-              ['times', 'Saatler'],
-              ['info', 'Bilgi'],
+              ['map', t('Harita')],
+              ['stops', t('Duraklar')],
+              ['times', t('Saatler')],
+              ['info', t('Bilgi')],
             ] as [Tab, string][]
           ).map(([k, l]) => (
             <Chip key={k} label={l} active={tab === k} onPress={() => setTab(k)} />
@@ -138,7 +143,7 @@ export default function LineScreen() {
 
         {tab === 'map' ? (
           <View style={{ flex: 1 }}>
-            {shapes.loading && !shapes.data ? <Loading label="Güzergah yükleniyor" /> : null}
+            {shapes.loading && !shapes.data ? <Loading label={t('Güzergah yükleniyor')} /> : null}
             {shapes.error ?? live.error ? (
               <View style={{ paddingHorizontal: 16, paddingBottom: 10 }}>
                 <ErrorBox error={shapes.error ?? live.error} onRetry={() => (shapes.reload(), live.reload())} />
@@ -146,12 +151,12 @@ export default function LineScreen() {
             ) : null}
             <MapView style={{ flex: 1 }} lines={mapLines} markers={mapMarkers} fit={shapes.data ? code : false} />
             <T dim size={11} style={{ paddingHorizontal: 16, paddingTop: 8 }}>
-              Beyaz kutulu işaretler canlı araçlar. Rengi gittiği yönün güzergah rengiyle aynı.
+              {t('Beyaz kutulu işaretler canlı araçlar. Rengi gittiği yönün güzergah rengiyle aynı.')}
             </T>
             <View style={[styles.legend, { backgroundColor: c.background }]}>
-              <Legend color={DIR_COLORS.G} label={shapes.data?.G ? `${shapes.data.G.stops[0]?.name ?? ''} kalkışlı` : 'Gidiş'} />
+              <Legend color={DIR_COLORS.G} label={shapes.data?.G ? t('{name} kalkışlı', { name: shapes.data.G.stops[0]?.name ?? '' }) : t('Gidiş')} />
               {shapes.data && !shapes.data.D ? null : (
-                <Legend color={DIR_COLORS.D} label={shapes.data?.D ? `${shapes.data.D.stops[0]?.name ?? ''} kalkışlı` : 'Dönüş'} />
+                <Legend color={DIR_COLORS.D} label={shapes.data?.D ? t('{name} kalkışlı', { name: shapes.data.D.stops[0]?.name ?? '' }) : t('Dönüş')} />
               )}
             </View>
           </View>
@@ -180,7 +185,7 @@ export default function LineScreen() {
                       </View>
                     }
                     title={`${s.order}. ${s.name}`}
-                    subtitle={[s.district, buses ? `Yakında: ${buses.join(', ')}` : ''].filter(Boolean).join(' · ') || `Durak ${s.code}`}
+                    subtitle={[s.district, buses ? t('Yakında: {list}', { list: buses.join(', ') }) : ''].filter(Boolean).join(' · ') || t('Durak {code}', { code: s.code })}
                     style={{ paddingVertical: 6 }}
                   />
                 </View>
@@ -200,15 +205,15 @@ export default function LineScreen() {
                     <Chip key={d.label} label={d.label} active={day === i} onPress={() => setDay(i)} />
                   ))}
                 </View>
-                {times.data.length === 0 ? <Empty text="Planlanan sefer saati bulunamadı" /> : null}
-                {times.data.map((t) => {
-                  const d = t.days[day];
+                {times.data.length === 0 ? <Empty text={t('Planlanan sefer saati bulunamadı')} /> : null}
+                {times.data.map((tt) => {
+                  const d = tt.days[day];
                   return (
-                    <View key={t.title}>
-                      <SectionTitle>{t.title}</SectionTitle>
+                    <View key={tt.title}>
+                      <SectionTitle>{tt.title}</SectionTitle>
                       {!d?.times.length ? (
                         <T dim style={{ paddingHorizontal: 16 }}>
-                          Bu gün için sefer yok
+                          {t('Bu gün için sefer yok')}
                         </T>
                       ) : (
                         <View style={styles.grid}>
@@ -230,13 +235,13 @@ export default function LineScreen() {
                   );
                 })}
                 <Card style={{ margin: 16, gap: 6 }}>
-                  <T dim size={12}>Saatler hat başından kalkış saatleridir.</T>
+                  <T dim size={12}>{t('Saatler hat başından kalkış saatleridir.')}</T>
                   {(notes.data?.notes ?? []).map((n, i) => (
                     <T key={i} dim size={12}>
                       {n}
                     </T>
                   ))}
-                  {city.has.variants ? <T dim size={12}>Harf işaretli saatlerin güzergahı Bilgi sekmesindeki varyantlarda.</T> : null}
+                  {city.has.variants ? <T dim size={12}>{t('Harf işaretli saatlerin güzergahı Bilgi sekmesindeki varyantlarda.')}</T> : null}
                 </Card>
               </>
             ) : null}
@@ -246,25 +251,25 @@ export default function LineScreen() {
         {tab === 'info' ? (
           <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
             <Card style={{ margin: 16, gap: 8 }}>
-              <Info label="Hat" value={`${code} · ${name}`} />
-              {meta.data?.lengthKm ? <Info label="Hat uzunluğu" value={`${meta.data.lengthKm.toFixed(1)} km`} /> : null}
-              {meta.data?.tripMinutes ? <Info label="Ortalama sefer süresi" value={`${Math.round(meta.data.tripMinutes)} dk`} /> : null}
-              {meta.data?.tariff ? <Info label="Tarife" value={meta.data.tariff} /> : null}
+              <Info label={t('Hat')} value={`${code} · ${name}`} />
+              {meta.data?.lengthKm ? <Info label={t('Hat uzunluğu')} value={`${meta.data.lengthKm.toFixed(1)} km`} /> : null}
+              {meta.data?.tripMinutes ? <Info label={t('Ortalama sefer süresi')} value={t('{n} dk', { n: Math.round(meta.data.tripMinutes) })} /> : null}
+              {meta.data?.tariff ? <Info label={t('Tarife')} value={meta.data.tariff} /> : null}
               {(notes.data?.info ?? []).map((l) => {
                 const [k, ...v] = l.split(':');
                 return v.length ? <Info key={l} label={k.trim()} value={v.join(':').trim()} /> : null;
               })}
-              {shapes.data?.G ? <Info label="Durak sayısı" value={`${shapes.data.G.stops.length} / ${shapes.data.D?.stops.length ?? '-'}`} /> : null}
+              {shapes.data?.G ? <Info label={t('Durak sayısı')} value={`${shapes.data.G.stops.length} / ${shapes.data.D?.stops.length ?? '-'}`} /> : null}
             </Card>
-            {city.has.variants ? <SectionTitle>Güzergah varyantları</SectionTitle> : null}
+            {city.has.variants ? <SectionTitle>{t('Güzergah varyantları')}</SectionTitle> : null}
             {variants.loading && !variants.data ? <Loading /> : null}
             {(variants.data ?? []).map((v) => (
               <View key={v.code}>
-                <Row left={<LineBadge code={v.direction === 'G' ? 'Gidiş' : 'Dönüş'} color={DIR_COLORS[v.direction]} />} title={v.name} subtitle={v.code} />
+                <Row left={<LineBadge code={v.direction === 'G' ? t('Gidiş') : t('Dönüş')} color={DIR_COLORS[v.direction]} />} title={v.name} subtitle={v.code} />
                 <Separator />
               </View>
             ))}
-            {city.has.variants && variants.data?.length === 0 ? <Empty text="Ek güzergah yok" /> : null}
+            {city.has.variants && variants.data?.length === 0 ? <Empty text={t('Ek güzergah yok')} /> : null}
           </ScrollView>
         ) : null}
       </View>

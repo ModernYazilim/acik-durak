@@ -6,7 +6,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { Appearance } from 'react-native';
 
 import { CITIES, City, CityId, DEFAULT_CITY } from '@/constants/cities';
-import { LangSetting, setLang } from '@/i18n';
+import { LangSetting, setLang, t } from '@/i18n';
 import { setUserProp, track } from '@/lib/firebase';
 
 export type Place = { label: string; lat: number; lng: number; stopCode?: string; stopName?: string };
@@ -312,10 +312,10 @@ export function importBackup(text: string): { ok: true; favorites: number } | { 
     const start = text.indexOf('{');
     data = JSON.parse(text.slice(start, text.lastIndexOf('}') + 1));
   } catch {
-    return { ok: false, error: 'Yedek metni okunamadı. Metnin tamamını kopyaladığından emin ol.' };
+    return { ok: false, error: t('Yedek metni okunamadı. Metnin tamamını kopyaladığından emin ol.') };
   }
   if (!BACKUP_APPS.includes(data?.app) || !Array.isArray(data.favorites)) {
-    return { ok: false, error: 'Bu metin Açık Durak yedeği değil.' };
+    return { ok: false, error: t('Bu metin Açık Durak yedeği değil.') };
   }
   const favs = (data.favorites as Favorite[]).filter((f) => f && typeof f.code === 'string' && typeof f.name === 'string');
   set((s) => ({

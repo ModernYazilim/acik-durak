@@ -1,0 +1,98 @@
+// Raylı sistem, vapur, ücret, otopark, trafik ve duyuru ekranları.
+const rail: Record<string, string> = {
+  // Raylı sistemler
+  'Raylı sistemler': 'Rail',
+  'Raylı sistem': 'Rail',
+  'raylı sistem': 'rail',
+  çalışıyor: 'working',
+  '{n} arızalı': '{n} out of service',
+  'Aksaklık var': 'Disruption',
+  Metro: 'Metro',
+  Tramvay: 'Tram',
+  Füniküler: 'Funicular',
+  Teleferik: 'Cable car',
+  'Halkalı - Gebze banliyö hattı': 'Halkalı - Gebze commuter line',
+  'TCDD Taşımacılık işletiyor, herkese açık bir canlı veri servisi yok. Sefer aralığı Halkalı - Gebze arasında yaklaşık 15 dk, Zeytinburnu - Maltepe arasında yaklaşık 8 dk. Bu değerler resmi kaynaktan değil, değişebilir.':
+    'Run by TCDD Taşımacılık, with no public live data service. Trains run about every 15 min between Halkalı and Gebze, and about every 8 min between Zeytinburnu and Maltepe. These figures are not official and may change.',
+  'İşletme saatleri {from} - {to}': 'Operating hours {from} - {to}',
+  'Sefer sıklığı': 'Frequency',
+  'Sefer sıklığı bilgisi yok': 'No frequency information',
+  '{day} (bugün)': '{day} (today)',
+  'Hafta içi': 'Weekdays',
+  Cumartesi: 'Saturday',
+  Pazar: 'Sunday',
+  'Pazar ve tatil': 'Sunday and holidays',
+  şimdi: 'now',
+  '{n} dk': '{n} min',
+  arayla: 'apart',
+  'Bu hat için kalkış saati yayınlanmıyor, gün içindeki sefer aralığı gösteriliyor.': 'This line does not publish departure times, so the frequency during the day is shown.',
+  Yön: 'Direction',
+  '{station} kalkış saatleri': 'Departures from {station}',
+  'Kalkış saatleri': 'Departures',
+  'Bu istasyon ve yön favorilerinde': 'This station and direction are in favourites',
+  'Bu istasyon ve yönü favorilere ekle': 'Add this station and direction to favourites',
+  'Saate dokunarak hatırlatıcı kurabilirsin.': 'Tap a time to set a reminder.',
+  'Bu saatten sonra sefer görünmüyor': 'No more departures today',
+  '{code} seferi': '{code} departure',
+  '{dir} yönü': 'towards {dir}',
+  İstasyonlar: 'Stations',
+  '{n} asansör': '{n} lifts',
+  '{n} yürüyen merdiven': '{n} escalators',
+  'Bebek odası': 'Baby room',
+  Mescit: 'Prayer room',
+  '+{n} dk': '+{n} min',
+  '+dk değerleri seçili istasyondan seçili yönde tahmini yolculuk süresidir.': '+min values are estimated travel times from the selected station in the selected direction.',
+  Gizle: 'Hide',
+  Göster: 'Show',
+  'Hat hakkında': 'About this line',
+
+  // Vapur
+  Vapur: 'Ferry',
+  vapur: 'ferry',
+  '{operator} sefer tarifeleri': '{operator} timetables',
+  'İptal seferler': 'Cancelled sailings',
+  'Bilgi alınamadı': 'Could not load information',
+  'Son duyurular: {list}': 'Latest notices: {list}',
+  'Turyol, Dentur ve İDO seferleri için herkese açık güncel bir veri servisi bulunamadı.': 'No public, up-to-date data is available for Turyol, Dentur and İDO sailings.',
+  'Bir iskeleye dokununca o iskeleden kalkan seferler açılır.': 'Tap a pier to see the sailings leaving from it.',
+  'İskeleleri Yakınımda sekmesinde haritada görebilirsin.': 'You can see the piers on the map in the Nearby tab.',
+  'Vapur seferleri': 'Ferry sailings',
+  'Sefer tablosu bulunamadı': 'No timetable found',
+  'KALKIŞ İSKELESİ': 'DEPARTURE PIER',
+  '{pier} kalkışlı': 'From {pier}',
+  GÜN: 'DAY',
+  'Tarife {n}': 'Timetable {n}',
+  'Bir sefere dokunarak hatırlatıcı kurabilirsin.': 'Tap a sailing to set a reminder.',
+  'Bugünün tarifesi değil, hatırlatıcı sadece bugünün seferlerine kurulabilir.': 'This is not today\'s timetable. Reminders can only be set for today\'s sailings.',
+  '{pier} kalkışı': 'departing {pier}',
+
+  // Ücretler
+  'Ücretler Metro İstanbul servisinden geliyor. Otobüs ve metrobüs mesafe bazlı ücretleri, aktarma indirimleri için İETT ücret tarifesine bakabilirsin.':
+    'Fares come from the Metro İstanbul service. For distance-based bus and metrobus fares and transfer discounts, see the İETT fare table.',
+
+  // Otopark
+  '{empty} / {capacity} boş': '{empty} / {capacity} free',
+  Kapalı: 'Closed',
+  'İlk {n} dk ücretsiz': 'First {n} min free',
+  'Aylık abonman: {fee} ₺': 'Monthly pass: {fee} ₺',
+  'Yol tarifi': 'Directions',
+  'Otopark ya da ilçe ara': 'Search car park or district',
+  '{n} otopark': '{n} car parks',
+  'Sonuç yok': 'No results',
+
+  // Trafik
+  '{city} trafik indeksi': '{city} traffic index',
+  'Avrupa yakası': 'European side',
+  'Anadolu yakası': 'Asian side',
+  'Güncelleme {ago}': 'Updated {ago}',
+  'Son 24 saat (saatlik en yüksek)': 'Last 24 hours (hourly peak)',
+  'Trafik indeksi İBB Trafik Kontrol Merkezi verisidir. 0 akıcı, 100 tamamen tıkalı trafiği ifade eder.': 'The traffic index comes from the İBB Traffic Control Centre. 0 means free flowing, 100 means fully congested.',
+
+  // Duyurular
+  Genel: 'General',
+  'Otobüs ({operator})': 'Bus ({operator})',
+  'Hat kodu ya da kelime ile filtrele': 'Filter by line code or word',
+  'Duyuru yok': 'No announcements',
+};
+
+export default rail;

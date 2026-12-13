@@ -2,6 +2,7 @@
 import * as Notifications from 'expo-notifications';
 import { Alert, Platform } from 'react-native';
 
+import { locale, t } from '@/i18n';
 import { actions, FavKey, getState } from '@/lib/store';
 
 Notifications.setNotificationHandler({
@@ -20,7 +21,7 @@ async function ensurePermission() {
   if (Platform.OS === 'android' && !channelReady) {
     try {
       await Notifications.setNotificationChannelAsync(CHANNEL, {
-        name: 'Sefer hatırlatıcıları',
+        name: t('Sefer hatırlatıcıları'),
         importance: 6, // AndroidImportance.HIGH
         vibrationPattern: [0, 250, 150, 250],
         enableVibrate: true,
@@ -44,11 +45,11 @@ type Input = { title: string; body: string; at: Date; target?: FavKey & { name: 
 
 export async function scheduleReminder({ title, body, at, target }: Input) {
   if (at.getTime() < Date.now() + 15000) {
-    Alert.alert('Süre çok kısa', 'Hatırlatma zamanı geçmiş ya da çok yakın.');
+    Alert.alert(t('Süre çok kısa'), t('Hatırlatma zamanı geçmiş ya da çok yakın.'));
     return false;
   }
   if (!(await ensurePermission())) {
-    Alert.alert('Bildirim izni yok', 'Hatırlatıcı için telefon ayarlarından bu uygulamaya bildirim izni vermelisin.');
+    Alert.alert(t('Bildirim izni yok'), t('Hatırlatıcı için telefon ayarlarından bu uygulamaya bildirim izni vermelisin.'));
     return false;
   }
   const id = await Notifications.scheduleNotificationAsync({
@@ -67,7 +68,7 @@ export async function cancelReminder(id: string) {
   } catch {}
 }
 
-const hhmm = (d: Date) => d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+const hhmm = (d: Date) => d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
 
 /**
  * "X dakika sonra gelecek" türü bir sefer için kullanıcıya sorup hatırlatıcı kurar.
@@ -77,29 +78,29 @@ export function askReminder(opts: { what: string; place: string; departure: Date
   const lead = getState().settings.remindBefore;
   const minsLeft = Math.round((opts.departure.getTime() - Date.now()) / 60000);
   if (minsLeft <= 1) {
-    Alert.alert('Çok yakın', `${opts.what} zaten gelmek üzere.`);
+    Alert.alert(t('Çok yakın'), t('{what} zaten gelmek üzere.', { what: opts.what }));
     return;
   }
   const options = [...new Set([lead, 2, 10].filter((m) => m < minsLeft))].sort((a, b) => b - a).slice(0, 2);
   Alert.alert(
-    `${opts.what} hatırlatıcısı`,
-    `${opts.place}, tahmini ${hhmm(opts.departure)} (${minsLeft} dk sonra). Ne zaman haber verelim?`,
+    t('{what} hatırlatıcısı', { what: opts.what }),
+    t('{place}, tahmini {time} ({n} dk sonra). Ne zaman haber verelim?', { place: opts.place, time: hhmm(opts.departure), n: minsLeft }),
     [
-      { text: 'Vazgeç', style: 'cancel' },
+      { text: t('Vazgeç'), style: 'cancel' },
       ...options.map((m) => ({
-        text: `${m} dk kala`,
+        text: t('{n} dk kala', { n: m }),
         onPress: async () => {
           const at = new Date(opts.departure.getTime() - m * 60000);
           try {
             const ok = await scheduleReminder({
-              title: `${opts.what} ${m} dk sonra`,
-              body: `${opts.place}, tahmini ${hhmm(opts.departure)}. Süre trafiğe göre değişebilir.`,
+              title: t('{what} {n} dk sonra', { what: opts.what, n: m }),
+              body: t('{place}, tahmini {time}. Süre trafiğe göre değişebilir.', { place: opts.place, time: hhmm(opts.departure) }),
               at,
               target: opts.target,
             });
-            if (ok) Alert.alert('Hatırlatıcı kuruldu', `${hhmm(at)} saatinde bildirim gelecek.`);
+            if (ok) Alert.alert(t('Hatırlatıcı kuruldu'), t('{time} saatinde bildirim gelecek.', { time: hhmm(at) }));
           } catch (e) {
-            Alert.alert('Hatırlatıcı kurulamadı', e instanceof Error ? e.message : String(e));
+            Alert.alert(t('Hatırlatıcı kurulamadı'), e instanceof Error ? e.message : String(e));
           }
         },
       })),

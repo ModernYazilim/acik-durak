@@ -30,7 +30,6 @@ Bakılıp eklenmeyenler: Denizli, Bursa ve Malatya servisleri izinsiz erişimi a
 ## Özellikler (İstanbul)
 
 - **Otobüs:** hat ve durak arama, duraktaki yaklaşan otobüsler ve kaç dakika kaldığı (30 sn'de bir yenilenir), duraktan geçen hatlar, durak duyuruları, yol tarifi.
-- **Araç detayları:** durak.iett.gov.tr üzerinden kapı no, klima, wifi, USB, bisiklet aparatı, engelli erişimi. Bu servis her sorguda doğrulama kodu istiyor, kodu kullanıcı uygulamada girer.
 - **Hat:** haritada güzergah, iki yönün durakları, canlı araç konumları (20 sn), durak listesinde aracın yaklaştığı duraklar, sefer saatleri (iş günü / cumartesi / pazar, ÖHO ayrımı), hat uzunluğu, sefer süresi, tarife, güzergah varyantları.
 - **Yakınımda:** konuma göre yakındaki otobüs durakları, metro/tramvay istasyonları, vapur iskeleleri, İSPARK otoparkları ve taksi durakları.
 - **Raylı sistemler:** Metro İstanbul'un tüm hatları, istasyonlar (asansör, yürüyen merdiven, WC, mescit), yöne göre sonraki seferler, istasyonlar arası süre, arıza ve hat durumu.
@@ -48,7 +47,6 @@ Bakılıp eklenmeyenler: Denizli, Bursa ve Malatya servisleri izinsiz erişimi a
 |---|---|
 | iett.istanbul (site uçları) | arama, durak varış süreleri, hat durakları, güzergah çizgisi, sefer saatleri |
 | api.ibb.gov.tr/iett (SOAP) | canlı araç konumu, tüm duraklar, hat bilgisi, duyurular |
-| durak.iett.gov.tr | araç özellikleri (doğrulama kodlu) |
 | api.ibb.gov.tr/MetroIstanbul | raylı sistem hatları, istasyonlar, sefer saatleri, durum |
 | sehirhatlari.istanbul | vapur tarifeleri (HTML) |
 | api.ibb.gov.tr/ispark, tkmservices | otopark doluluk, trafik indeksi |

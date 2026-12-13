@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { lineColor } from '@/components/city';
 import { Icon } from '@/components/icon';
 import { Brand, LineBadge } from '@/components/ui';
+import { t } from '@/i18n';
 import type { Favorite, FavKind } from '@/lib/store';
 
 type Item = { kind: FavKind; code: string; name: string } | Favorite;
@@ -22,17 +23,17 @@ export function FavIcon({ f }: { f: Item }) {
 export function favSubtitle(f: Favorite) {
   switch (f.kind) {
     case 'stop':
-      return [f.alias ? f.name : null, f.district, `Durak ${f.code}`, f.lines?.length ? `${f.lines.join(', ')} hatları` : null]
+      return [f.alias ? f.name : null, f.district, t('Durak {code}', { code: f.code }), f.lines?.length ? t('{lines} hatları', { lines: f.lines.join(', ') }) : null]
         .filter(Boolean)
         .join(' · ');
     case 'line':
-      return f.alias ? `${f.code} · ${f.name}` : 'Otobüs hattı';
+      return f.alias ? `${f.code} · ${f.name}` : t('Otobüs hattı');
     case 'rail':
-      return 'Raylı sistem hattı';
+      return t('Raylı sistem hattı');
     case 'station':
-      return `${f.lineCode} · ${f.dirName} yönü`;
+      return `${f.lineCode} · ${t('{dir} yönü', { dir: f.dirName })}`;
     case 'ferry':
-      return 'Vapur hattı';
+      return t('Vapur hattı');
   }
 }
 

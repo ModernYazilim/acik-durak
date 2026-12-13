@@ -1,6 +1,7 @@
 // Metro İstanbul mobil API: metro, tramvay, füniküler, teleferik.
 import { stripTags } from '@/lib/html';
 import { request } from '@/lib/http';
+import { t as tl } from '@/i18n';
 
 const BASE = 'https://api.ibb.gov.tr/MetroIstanbul/api/MetroMobile/V2';
 
@@ -8,7 +9,7 @@ type Wrap<T> = { Success: boolean; Error: unknown; Data: T };
 
 async function get<T>(path: string): Promise<T> {
   const r = JSON.parse(await request(`${BASE}/${path}`, { headers: { Accept: 'application/json' } })) as Wrap<T>;
-  if (!r.Success) throw new Error('Metro servisi hata döndürdü');
+  if (!r.Success) throw new Error(tl('Metro servisi hata döndürdü'));
   return r.Data;
 }
 
@@ -20,7 +21,7 @@ async function post<T>(path: string, body: unknown): Promise<T> {
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     }),
   ) as Wrap<T>;
-  if (!r.Success) throw new Error('Metro servisi hata döndürdü');
+  if (!r.Success) throw new Error(tl('Metro servisi hata döndürdü'));
   return r.Data;
 }
 

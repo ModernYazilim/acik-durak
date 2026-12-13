@@ -9,6 +9,7 @@ import { Icon } from '@/components/icon';
 import { Brand, Card, Chip, Empty, ErrorBox, Loading, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 import { askReminder, timeToday } from '@/lib/reminders';
 import { useCity, useStore } from '@/lib/store';
 
@@ -74,7 +75,7 @@ export default function FerryLine() {
     <>
       <Stack.Screen
         options={{
-          title: name ?? 'Vapur seferleri',
+          title: name ?? t('Vapur seferleri'),
           headerRight: () => (
             <Pressable hitSlop={10} onPress={() => toggleFavorite({ kind: 'ferry', code: path, name: name ?? path })}>
               <Icon name="star" size={24} color={fav ? Brand.rail : '#fff'} filled={!!fav} />
@@ -104,16 +105,16 @@ export default function FerryLine() {
             />
           </View>
         ) : null}
-        {tables.data?.length === 0 ? <Empty text="Sefer tablosu bulunamadı" /> : null}
+        {tables.data?.length === 0 ? <Empty text={t('Sefer tablosu bulunamadı')} /> : null}
 
         {grouped && dirs.length > 1 ? (
           <View style={styles.group}>
             <T dim size={12} bold>
-              KALKIŞ İSKELESİ
+              {t('KALKIŞ İSKELESİ')}
             </T>
             <View style={styles.chips}>
               {dirs.map((d) => (
-                <Chip key={d} label={`${d} kalkışlı`} active={d === curDir} color={Brand.ferry} onPress={() => setDir(d)} />
+                <Chip key={d} label={t('{pier} kalkışlı', { pier: d })} active={d === curDir} color={Brand.ferry} onPress={() => setDir(d)} />
               ))}
             </View>
           </View>
@@ -121,19 +122,19 @@ export default function FerryLine() {
         {grouped && days.length > 1 ? (
           <View style={styles.group}>
             <T dim size={12} bold>
-              GÜN
+              {t('GÜN')}
             </T>
             <View style={styles.chips}>
               {days.map((d) => (
-                <Chip key={d} label={d === todayType() ? `${d} (bugün)` : d} active={d === curDay} color={Brand.ferry} onPress={() => setDay(d)} />
+                <Chip key={d} label={d === todayType() ? t('{day} (bugün)', { day: t(d) }) : t(d)} active={d === curDay} color={Brand.ferry} onPress={() => setDay(d)} />
               ))}
             </View>
           </View>
         ) : null}
         {!grouped && all.length > 1 ? (
           <View style={[styles.chips, { paddingHorizontal: 16, paddingBottom: 16 }]}>
-            {all.map((t, i) => (
-              <Chip key={i} label={`Tarife ${i + 1}`} active={idx === i} color={Brand.ferry} onPress={() => setIdx(i)} />
+            {all.map((_, i) => (
+              <Chip key={i} label={t('Tarife {n}', { n: i + 1 })} active={idx === i} color={Brand.ferry} onPress={() => setIdx(i)} />
             ))}
           </View>
         ) : null}
@@ -141,7 +142,7 @@ export default function FerryLine() {
         {table ? (
           <>
             <T dim size={12} style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
-              {isToday ? 'Bir sefere dokunarak hatırlatıcı kurabilirsin.' : 'Bugünün tarifesi değil, hatırlatıcı sadece bugünün seferlerine kurulabilir.'}
+              {isToday ? t('Bir sefere dokunarak hatırlatıcı kurabilirsin.') : t('Bugünün tarifesi değil, hatırlatıcı sadece bugünün seferlerine kurulabilir.')}
             </T>
             {table.notes.length ? (
               <Card style={{ marginHorizontal: 16, marginBottom: 12, gap: 2 }}>
@@ -174,12 +175,12 @@ export default function FerryLine() {
                       key={ri}
                       disabled={past || !isToday}
                       onPress={() => {
-                        const t = /(\d{1,2}:\d{2})/.exec(r[0] ?? '')?.[1];
-                        if (t)
+                        const hm = /(\d{1,2}:\d{2})/.exec(r[0] ?? '')?.[1];
+                        if (hm)
                           askReminder({
-                            what: 'Vapur',
-                            place: `${table.columns[0]?.pier ?? ''} kalkışı`,
-                            departure: timeToday(t),
+                            what: t('Vapur'),
+                            place: t('{pier} kalkışı', { pier: table.columns[0]?.pier ?? '' }),
+                            departure: timeToday(hm),
                             target: { kind: 'ferry', code: path, name: name ?? path },
                           });
                       }}

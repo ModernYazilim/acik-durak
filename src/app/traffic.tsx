@@ -4,6 +4,7 @@ import { getTrafficHistory, getTrafficIndex } from '@/api/transit';
 import { Card, ErrorBox, Loading, SectionTitle, T, timeAgo, trafficColor } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 import { useCity } from '@/lib/store';
 
 export default function Traffic() {
@@ -30,7 +31,7 @@ export default function Traffic() {
       {idx.data ? (
         <Card style={{ alignItems: 'center', gap: 4 }}>
           <T dim size={13}>
-            {city.name} trafik indeksi
+            {t('{city} trafik indeksi', { city: city.name })}
           </T>
           <T bold size={56} color={trafficColor(idx.data.city)}>
             %{idx.data.city}
@@ -41,7 +42,7 @@ export default function Traffic() {
                 %{idx.data.avrupa}
               </T>
               <T dim size={12}>
-                Avrupa yakası
+                {t('Avrupa yakası')}
               </T>
             </View>
             <View style={{ alignItems: 'center' }}>
@@ -49,17 +50,17 @@ export default function Traffic() {
                 %{idx.data.anadolu}
               </T>
               <T dim size={12}>
-                Anadolu yakası
+                {t('Anadolu yakası')}
               </T>
             </View>
           </View>
           <T dim size={11}>
-            Güncelleme {timeAgo(idx.updatedAt)}
+            {t('Güncelleme {ago}', { ago: timeAgo(idx.updatedAt) })}
           </T>
         </Card>
       ) : null}
 
-      <SectionTitle>Son 24 saat (saatlik en yüksek)</SectionTitle>
+      <SectionTitle>{t('Son 24 saat (saatlik en yüksek)')}</SectionTitle>
       {hist.loading && !hist.data ? <Loading /> : null}
       {hourly.length ? (
         <Card>
@@ -80,7 +81,7 @@ export default function Traffic() {
         </Card>
       ) : null}
       <T dim size={12}>
-        Trafik indeksi İBB Trafik Kontrol Merkezi verisidir. 0 akıcı, 100 tamamen tıkalı trafiği ifade eder.
+        {t('Trafik indeksi İBB Trafik Kontrol Merkezi verisidir. 0 akıcı, 100 tamamen tıkalı trafiği ifade eder.')}
       </T>
     </ScrollView>
   );

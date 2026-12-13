@@ -5,6 +5,7 @@ import { Alert, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { Brand, Button, T } from '@/components/ui';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 import { importBackup } from '@/lib/store';
 
 export default function Restore() {
@@ -20,24 +21,23 @@ export default function Restore() {
       setErr(r.error);
       return;
     }
-    Alert.alert('Yedek yüklendi', `Profilin, ayarların ve ${r.favorites} favori geri yüklendi.`);
+    Alert.alert(t('Yedek yüklendi'), t('Profilin, ayarların ve {n} favori geri yüklendi.', { n: r.favorites }));
     router.dismissTo('/');
   };
 
   return (
     <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
       <T dim size={14}>
-        Eski telefonunda Profil ve ayarlar &gt; Yedeği kopyala ile aldığın metni buraya yapıştır. Favoriler mevcut olanlarla birleştirilir; profil ve ayarlar
-        yedektekiyle değiştirilir.
+        {t('Eski telefonunda Profil ve ayarlar > Yedeği kopyala ile aldığın metni buraya yapıştır. Favoriler mevcut olanlarla birleştirilir; profil ve ayarlar yedektekiyle değiştirilir.')}
       </T>
       <TextInput
         value={text}
-        onChangeText={(t) => {
-          setText(t);
+        onChangeText={(v) => {
+          setText(v);
           setErr(null);
         }}
         multiline
-        placeholder="Yedek metni"
+        placeholder={t('Yedek metni')}
         placeholderTextColor={c.textSecondary}
         style={[styles.input, { color: c.text, backgroundColor: c.backgroundElement }]}
         autoCorrect={false}
@@ -45,8 +45,8 @@ export default function Restore() {
       />
       {err ? <T color={Brand.red} size={13}>{err}</T> : null}
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Button title="Panodan yapıştır" onPress={paste} color={Brand.blue} style={{ flex: 1 }} />
-        <Button title="Geri yükle" onPress={restore} disabled={!text.trim()} style={{ flex: 1 }} />
+        <Button title={t('Panodan yapıştır')} onPress={paste} color={Brand.blue} style={{ flex: 1 }} />
+        <Button title={t('Geri yükle')} onPress={restore} disabled={!text.trim()} style={{ flex: 1 }} />
       </View>
     </ScrollView>
   );

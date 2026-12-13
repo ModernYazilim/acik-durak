@@ -49,6 +49,10 @@ const ICONS = {
   policy: ['lock.shield', 'lock.shield.fill', 'policy'],
   doc: ['doc.text', 'doc.text.fill', 'description'],
   clock: ['clock', 'clock.fill', 'schedule'],
+  walk: ['figure.walk', 'figure.walk', 'directions_walk'],
+  cable: ['cablecar', 'cablecar.fill', 'gondola_lift'],
+  language: ['globe', 'globe', 'language'],
+  guide: ['map', 'map.fill', 'tour'],
 } as const satisfies Record<string, readonly [Sf, Sf, Md]>;
 
 export type IconName = keyof typeof ICONS;

@@ -4,6 +4,7 @@ import { clockAfter, isTime, keyed, NONE, num, once, Source, title } from '@/api
 import type { Arrival, SearchItem } from '@/api/iett';
 import { decodeEntities, stripTags, trLower } from '@/lib/html';
 import { request, requestJson } from '@/lib/http';
+import { t as tl } from '@/i18n';
 
 const LIVE = 'https://egocptsrvand.ego.gov.tr/mblSrv14/service.asp';
 const PAGE = 'https://www.ego.gov.tr/HareketSaatleri';
@@ -67,12 +68,12 @@ const ankara: Source = {
       .sort((a, b) => Number(trLower(b.code) === q) - Number(trLower(a.code) === q) || a.code.localeCompare(b.code, 'tr', { numeric: true }))
       .slice(0, 25)
       .map((l) => ({ kind: 'line', code: l.code, name: l.name }));
-    if (/^\d{5}$/.test(q)) out.unshift({ kind: 'stop', code: q, name: stopNames.get(q) ?? `${q} numaralı durak` });
+    if (/^\d{5}$/.test(q)) out.unshift({ kind: 'stop', code: q, name: stopNames.get(q) ?? tl('{code} numaralı durak', { code: q }) });
     return out;
   },
 
   async getStopInfo(code) {
-    return { code, name: stopNames.get(code) ?? `${code} numaralı durak`, district: '' };
+    return { code, name: stopNames.get(code) ?? tl('{code} numaralı durak', { code }), district: '' };
   },
 
   async getStopArrivals(code) {
@@ -87,7 +88,7 @@ const ankara: Source = {
         }
         // Araç yoksa servis ilk duraktan sonraki kalkış saatini yazar
         const t = /(\d{1,2}:\d{2})/.exec(String(r.sure ?? ''))?.[1];
-        return { line: String(r.hat_no), route: String(r.hat_ad ?? ''), notStarted: false, extra: t ? `Yolda araç yok, ilk duraktan ${t} kalkışlı` : 'Yolda araç yok', raw: String(r.sure ?? '') };
+        return { line: String(r.hat_no), route: String(r.hat_ad ?? ''), notStarted: false, extra: t ? tl('Yolda araç yok, ilk duraktan {time} kalkışlı', { time: t }) : tl('Yolda araç yok'), raw: String(r.sure ?? '') };
       })
       .sort((a, b) => (a.minutes ?? 9999) - (b.minutes ?? 9999));
     return { arrivals, notes: [], announcements: [] };
@@ -104,7 +105,7 @@ const ankara: Source = {
   async getRouteStops(line) {
     const list = parseStops(await page(line));
     if (!list.length) return [];
-    return [{ title: 'Güzergah', stops: list.map((s) => ({ order: s.order, code: s.code, name: s.name, district: s.address })) }];
+    return [{ title: tl('Güzergah'), stops: list.map((s) => ({ order: s.order, code: s.code, name: s.name, district: s.address })) }];
   },
 
   async getTimetable(line) {
@@ -124,7 +125,7 @@ const ankara: Source = {
           return { time: m[1], note: note ? '*' : undefined, highlighted: !!note };
         }),
     }));
-    return days.some((d) => d.times.length) ? [{ title: 'İlk duraktan kalkış', days }] : [];
+    return days.some((d) => d.times.length) ? [{ title: tl('İlk duraktan kalkış'), days }] : [];
   },
 
   async getLineNotes(line) {
@@ -148,7 +149,7 @@ const ankara: Source = {
         ['Süre', kv(html, 'Süresi')],
       ]
         .filter(([, v]) => v)
-        .map(([k, v]) => `${k}: ${v}`),
+        .map(([k, v]) => `${tl(k)}: ${v}`),
     };
   },
 

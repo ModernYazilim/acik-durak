@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Açık Durak",
+    "NSLocationWhenInUseUsageDescription": "Yakınındaki durakları, istasyonları ve otoparkları göstermek için konumun kullanılır."
+  }
+}

@@ -1,6 +1,8 @@
 // Desteklenen şehirler ve her şehirde hangi verinin bulunduğu.
 // Bir özellik `has` içinde false ise ilgili menü kapalı görünür ve nedenini söyler.
 
+import { t } from '@/i18n';
+
 export type CityId = 'istanbul' | 'izmir' | 'ankara' | 'kayseri' | 'manisa' | 'mersin';
 
 export type Feature =
@@ -8,7 +10,6 @@ export type Feature =
   | 'ferry'
   | 'liveBuses'
   | 'nearby' // durak koordinatları: Yakınımda ve haritada duraklar
-  | 'vehicleDetail' // durakta araç bazında kapı no, klima vb.
   | 'variants' // hat güzergah varyantları
   | 'railStatus' // raylı sistem aksaklık ve ekipman durumu
   | 'ferryNotices' // iptal edilen vapur seferleri
@@ -51,7 +52,6 @@ const ALL: Record<Feature, boolean> = {
   ferry: true,
   liveBuses: true,
   nearby: true,
-  vehicleDetail: true,
   variants: true,
   railStatus: true,
   ferryNotices: true,
@@ -68,7 +68,6 @@ const NO_EXTRAS: Record<Feature, boolean> = {
   rail: false,
   ferry: false,
   liveBuses: false,
-  vehicleDetail: false,
   variants: false,
   railStatus: false,
   ferryNotices: false,
@@ -127,7 +126,6 @@ export const CITIES: Record<CityId, City> = {
     centerName: 'Konak',
     has: {
       ...ALL,
-      vehicleDetail: false,
       variants: false,
       railStatus: false,
       ferryNotices: false,
@@ -233,4 +231,4 @@ export const CITY_LIST: City[] = [CITIES.istanbul, CITIES.ankara, CITIES.izmir, 
 export const DEFAULT_CITY: CityId = 'istanbul';
 
 /** Bir özellik o şehirde yokken gösterilen kısa açıklama. */
-export const missingText = (city: City) => `${city.name} için bu veri yok`;
+export const missingText = (city: City) => t('{city} için bu veri yok', { city: city.name });

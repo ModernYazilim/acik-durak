@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Açık Durak",
+    "NSLocationWhenInUseUsageDescription": "Your location is used to show nearby stops, stations and car parks."
+  }
+}

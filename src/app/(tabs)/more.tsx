@@ -7,19 +7,24 @@ import { Icon, IconName } from '@/components/icon';
 import { Avatar, Brand, Card, Chevron, Group, Hero, IconTile, Row, Section, T, trafficColor } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
-import { City, Feature, missingText } from '@/constants/cities';
+import { t } from '@/i18n';
+import { City, Feature } from '@/constants/cities';
+import { GUIDES } from '@/constants/guide';
 import { useCity, useStore } from '@/lib/store';
 
 type MenuLink = { title: string; sub: string; href: Href; icon: IconName; color: string; needs?: Feature };
 
 // needs: bu veri seçili şehirde yoksa satır kapalı görünür
 const links = (city: City): MenuLink[] => [
-  { title: 'Favorilerim', sub: 'Sırala, yeniden adlandır, durakta görünecek hatları seç', href: '/favorites', icon: 'star', color: Brand.orange },
-  { title: 'Hatırlatıcılar', sub: 'Kurulu sefer hatırlatıcıları', href: '/reminders', icon: 'alarm', color: Brand.red },
-  { title: 'Duyurular', sub: `${city.busOperator} güzergah değişiklikleri ve sefer duyuruları`, href: '/announcements', icon: 'megaphone', color: Brand.blue, needs: 'busAnnouncements' },
-  { title: city.id === 'istanbul' ? 'İSPARK otoparkları' : 'Otoparklar', sub: 'Anlık boş yer sayısı, ücret ve çalışma saatleri', href: '/parking', icon: 'parking', color: '#6A1B9A', needs: 'parking' },
-  { title: 'Trafik durumu', sub: `${city.name} trafik indeksi ve son 24 saat`, href: '/traffic', icon: 'traffic', color: Brand.green, needs: 'traffic' },
-  { title: 'Ücret tarifesi', sub: 'Kart ve elektronik bilet ücretleri', href: '/fares', icon: 'fares', color: Brand.ferry, needs: 'fares' },
+  ...(GUIDES[city.id]
+    ? [{ title: t('Gezi rehberi'), sub: t('Popüler yerler, gezi rotaları ve toplu taşımayla nasıl gidileceği'), href: '/guide' as Href, icon: 'guide' as IconName, color: '#B23A2E' }]
+    : []),
+  { title: t('Favorilerim'), sub: t('Sırala, yeniden adlandır, durakta görünecek hatları seç'), href: '/favorites', icon: 'star', color: Brand.orange },
+  { title: t('Hatırlatıcılar'), sub: t('Kurulu sefer hatırlatıcıları'), href: '/reminders', icon: 'alarm', color: Brand.red },
+  { title: t('Duyurular'), sub: t('{op} güzergah değişiklikleri ve sefer duyuruları', { op: city.busOperator }), href: '/announcements', icon: 'megaphone', color: Brand.blue, needs: 'busAnnouncements' },
+  { title: city.id === 'istanbul' ? t('İSPARK otoparkları') : t('Otoparklar'), sub: t('Anlık boş yer sayısı, ücret ve çalışma saatleri'), href: '/parking', icon: 'parking', color: '#6A1B9A', needs: 'parking' },
+  { title: t('Trafik durumu'), sub: t('{city} trafik indeksi ve son 24 saat', { city: city.name }), href: '/traffic', icon: 'traffic', color: Brand.green, needs: 'traffic' },
+  { title: t('Ücret tarifesi'), sub: t('Kart ve elektronik bilet ücretleri'), href: '/fares', icon: 'fares', color: Brand.ferry, needs: 'fares' },
 ];
 
 const ABOUT = [
@@ -36,14 +41,14 @@ export default function More() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
-      <Hero title="Daha fazla" />
+      <Hero title={t('Daha fazla')} />
       <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
         <Group style={{ marginTop: 16 }}>
           <Row
             onPress={() => router.push('/profile')}
             left={<Avatar name={profile?.name} color={profile?.color} />}
-            title={profile?.name || 'Profilim'}
-            subtitle={`${city.name} · ${favorites.length} favori, ${reminders.length} hatırlatıcı, ayarlar`}
+            title={profile?.name || t('Profilim')}
+            subtitle={`${city.name} · ${t('{f} favori, {r} hatırlatıcı, ayarlar', { f: favorites.length, r: reminders.length })}`}
             right={<Chevron />}
           />
         </Group>
@@ -53,8 +58,8 @@ export default function More() {
             {(
               [
                 [city.name, traffic.data.city],
-                ['Avrupa', traffic.data.avrupa],
-                ['Anadolu', traffic.data.anadolu],
+                [t('Avrupa'), traffic.data.avrupa],
+                [t('Anadolu'), traffic.data.anadolu],
               ] as [string, number][]
             ).map(([l, v]) => (
               <View key={l} style={{ alignItems: 'center' }}>
@@ -62,7 +67,7 @@ export default function More() {
                   %{v}
                 </T>
                 <T dim size={12}>
-                  {l} trafik
+                  {t('{area} trafik', { area: l })}
                 </T>
               </View>
             ))}
@@ -78,7 +83,7 @@ export default function More() {
                 style={{ opacity: 0.5 }}
                 left={<IconTile name={l.icon} color={c.neutral} />}
                 title={l.title}
-                subtitle={missingText(city)}
+                subtitle={t('{city} için bu veri yok', { city: city.name })}
               />
             ) : (
               <Row key={l.title} onPress={() => router.push(l.href)} left={<IconTile name={l.icon} color={l.color} />} title={l.title} subtitle={l.sub} right={<Chevron />} />
@@ -86,24 +91,24 @@ export default function More() {
           })}
         </Group>
 
-        <Section title="Faydalı bağlantılar">
+        <Section title={t('Faydalı bağlantılar')}>
           <Group>
             {city.links.map((l) => (
-              <Row key={l.title} onPress={() => WebBrowser.openBrowserAsync(l.url)} title={l.title} subtitle={l.sub} right={<Icon name="open" size={18} color={c.neutral} />} />
+              <Row key={l.title} onPress={() => WebBrowser.openBrowserAsync(l.url)} title={t(l.title)} subtitle={t(l.sub)} right={<Icon name="open" size={18} color={c.neutral} />} />
             ))}
           </Group>
         </Section>
 
-        <Section title="Hakkında">
+        <Section title={t('Hakkında')}>
           <Group>
             {ABOUT.map((l) => (
-              <Row key={l.title} onPress={() => WebBrowser.openBrowserAsync(l.url)} title={l.title} right={<Icon name="open" size={18} color={c.neutral} />} />
+              <Row key={l.title} onPress={() => WebBrowser.openBrowserAsync(l.url)} title={t(l.title)} right={<Icon name="open" size={18} color={c.neutral} />} />
             ))}
           </Group>
         </Section>
 
         <T dim size={11} style={{ padding: 20 }}>
-          Veri kaynakları: {city.sources}. Veriler anlık alınır. Varış süreleri tahminidir, trafiğe göre değişebilir. Harita © OpenStreetMap katkıcıları.
+          {t('Veri kaynakları: {sources}. Veriler anlık alınır. Varış süreleri tahminidir, trafiğe göre değişebilir. Harita © OpenStreetMap katkıcıları.', { sources: t(city.sources) })}
         </T>
       </ScrollView>
     </View>

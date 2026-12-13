@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, IconName } from '@/components/icon';
 import { Display } from '@/constants/theme';
+import { locale, t } from '@/i18n';
 import { useTheme } from '@/hooks/use-theme';
 
 // Simgedeki renkler: kırmızı otobüs, sarı raylı sistem, mavi deniz, lacivert zemin
@@ -208,11 +209,11 @@ export function Eta({ minutes, size = 26, live }: { minutes?: number; size?: num
     <View style={styles.eta}>
       {live && minutes !== undefined ? <Icon name="live" size={13} color={Brand.green} style={{ alignSelf: 'flex-start', marginTop: 2 }} /> : null}
       <T display bold size={now ? size * 0.7 : size} color={soon ? Brand.red : c.text}>
-        {minutes === undefined ? '-' : now ? 'şimdi' : minutes}
+        {minutes === undefined ? '-' : now ? t('şimdi') : minutes}
       </T>
       {minutes !== undefined && !now ? (
         <T size={12} color={soon ? Brand.red : c.textSecondary}>
-          dk
+          {t('dk')}
         </T>
       ) : null}
     </View>
@@ -278,9 +279,9 @@ export function ErrorBox({ error, onRetry }: { error?: Error; onRetry?: () => vo
   if (!error) return null;
   return (
     <Card style={{ gap: 8, alignItems: 'flex-start' }}>
-      <T bold>Veri alınamadı</T>
+      <T bold>{t('Veri alınamadı')}</T>
       <T dim size={13}>{error.message}</T>
-      {onRetry ? <Button title="Tekrar dene" onPress={onRetry} color={Brand.blue} /> : null}
+      {onRetry ? <Button title={t('Tekrar dene')} onPress={onRetry} color={Brand.blue} /> : null}
     </Card>
   );
 }
@@ -304,7 +305,7 @@ export function Avatar({ name, color, size = 44 }: { name?: string; color?: stri
       .trim()
       .split(/\s+/)
       .slice(0, 2)
-      .map((w) => w[0]?.toLocaleUpperCase('tr-TR'))
+      .map((w) => w[0]?.toLocaleUpperCase(locale()))
       .join('') || '?';
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color ?? Brand.red, alignItems: 'center', justifyContent: 'center' }}>
@@ -361,7 +362,7 @@ export function trafficColor(v: number) {
 
 export function timeAgo(d?: Date) {
   if (!d) return '';
-  return d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  return d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 }
 
 const styles = StyleSheet.create({

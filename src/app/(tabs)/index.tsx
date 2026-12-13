@@ -5,11 +5,13 @@ import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput,
 import { getAllStops, search, SearchItem } from '@/api/transit';
 import { lineColor } from '@/components/city';
 import { FavIcon, favSubtitle } from '@/components/fav-icon';
-import { FavFerryRow, FavLineRow, FavStationCard, FavStopCard, PlaceCard, PlaceStopCard } from '@/components/home-cards';
+import { FavFerryRow, FavLineRow, FavStationCard, FavStopCard, NearestStopCard, PlaceCard, PlaceStopCard } from '@/components/home-cards';
 import { Icon } from '@/components/icon';
-import { Avatar, Brand, Card, Chevron, Empty, ErrorBox, Group, Hero, LineBadge, Loading, Row, Section, Separator, T } from '@/components/ui';
+import { Avatar, Brand, Card, Chevron, Empty, ErrorBox, Group, Hero, IconTile, LineBadge, Loading, Row, Section, Separator, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
+import { GUIDES } from '@/constants/guide';
 import { useTheme } from '@/hooks/use-theme';
+import { locale, t } from '@/i18n';
 import { track } from '@/lib/firebase';
 import { openItem } from '@/lib/nav';
 import { Favorite, favTitle, useCity, useStore } from '@/lib/store';
@@ -81,13 +83,13 @@ export default function Home() {
           <T display bold size={24} color="#fff" style={{ flex: 1, letterSpacing: 0.5 }} accessibilityRole="header">
             AÇIK DURAK
           </T>
-          <Pressable onPress={() => router.push('/city')} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Şehir: ${city.name}. Değiştir`} style={styles.city}>
+          <Pressable onPress={() => router.push('/city')} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('Şehir: {city}. Değiştir', { city: city.name })} style={styles.city}>
             <T size={14} color="#fff" style={{ fontWeight: '600' }}>
               {city.name}
             </T>
             <Icon name="chevron" size={16} color="#fff" />
           </Pressable>
-          <Pressable onPress={() => router.push('/profile')} hitSlop={8} accessibilityLabel="Profil ve ayarlar">
+          <Pressable onPress={() => router.push('/profile')} hitSlop={8} accessibilityLabel={t('Profil ve ayarlar')}>
             <Avatar name={profile?.name} color={profile?.color} size={36} />
           </Pressable>
         </View>
@@ -96,7 +98,7 @@ export default function Home() {
           <TextInput
             value={q}
             onChangeText={setQ}
-            placeholder={city.searchHint}
+            placeholder={t(city.searchHint)}
             placeholderTextColor="#7A8194"
             style={styles.input}
             autoCorrect={false}
@@ -104,7 +106,7 @@ export default function Home() {
             returnKeyType="search"
           />
           {q ? (
-            <Pressable onPress={() => setQ('')} hitSlop={10} accessibilityLabel="Aramayı temizle">
+            <Pressable onPress={() => setQ('')} hitSlop={10} accessibilityLabel={t('Aramayı temizle')}>
               <Icon name="close" size={20} color="#5A6275" />
             </Pressable>
           ) : null}
@@ -133,7 +135,7 @@ export default function Home() {
               ) : null}
             </>
           }
-          ListEmptyComponent={!loading && !res.error ? <Empty text="Sonuç bulunamadı" /> : undefined}
+          ListEmptyComponent={!loading && !res.error ? <Empty text={t('Sonuç bulunamadı')} /> : undefined}
           renderItem={({ item, index }) => {
             const fav = isFavorite(item);
             return (
@@ -144,7 +146,7 @@ export default function Home() {
                 }}
                 left={<FavIcon f={item} />}
                 title={item.name}
-                subtitle={item.kind === 'stop' ? `Durak kodu ${item.code}` : 'Otobüs hattı'}
+                subtitle={item.kind === 'stop' ? t('Durak kodu {code}', { code: item.code }) : t('Otobüs hattı')}
                 right={
                   <Pressable hitSlop={10} onPress={() => toggleFavorite(item)}>
                     <Icon name="star" size={24} color={fav ? Brand.orange : c.neutral} filled={fav} />
@@ -168,25 +170,34 @@ export default function Home() {
             <PlaceStopCard key={`w${refreshKey}`} slot="work" place={{ ...work, stopCode: work.stopCode }} />
           ) : null}
 
+          {settings.liveOnHome && city.has.nearby ? (
+            <NearestStopCard
+              key={`n${refreshKey}`}
+              skip={new Set([...liveFavs.filter((f) => f.kind === 'stop').map((f) => f.code), home?.stopCode, work?.stopCode].filter((x): x is string => !!x))}
+            />
+          ) : null}
+
           {activeReminders.length ? (
             <Pressable onPress={() => router.push('/reminders')} style={[styles.reminder, { backgroundColor: c.warnBackground }]}>
               <Icon name="alarm" size={20} color={c.warnText} filled />
               <T color={c.warnText} size={14} style={{ flex: 1, fontWeight: '600' }}>
-                {activeReminders.length} hatırlatıcı kurulu, sıradaki{' '}
-                {new Date(activeReminders[0].at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}
+                {t('{n} hatırlatıcı kurulu, sıradaki {time}', {
+                  n: activeReminders.length,
+                  time: new Date(activeReminders[0].at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }),
+                })}
               </T>
               <Icon name="chevron" size={20} color={c.warnText} />
             </Pressable>
           ) : null}
 
           <Section
-            title="Favorilerim"
+            title={t('Favorilerim')}
             first
             right={
               favorites.length ? (
                 <Pressable onPress={() => router.push('/favorites')} hitSlop={8}>
                   <T size={14} color={c.link} style={{ fontWeight: '600' }}>
-                    Düzenle
+                    {t('Düzenle')}
                   </T>
                 </Pressable>
               ) : undefined
@@ -195,9 +206,9 @@ export default function Home() {
               <Card style={{ marginHorizontal: 16, flexDirection: 'row', gap: 14, alignItems: 'center' }}>
                 <Icon name="star" size={30} color={Brand.orange} filled />
                 <View style={{ flex: 1, gap: 4 }}>
-                  <T style={{ fontWeight: '600' }}>Henüz favorin yok</T>
+                  <T style={{ fontWeight: '600' }}>{t('Henüz favorin yok')}</T>
                   <T dim size={13}>
-                    Durak, hat, istasyon ya da vapur sayfasındaki yıldıza dokun. Favori durakların burada canlı varış süreleriyle görünür.
+                    {t('Durak, hat, istasyon ya da vapur sayfasındaki yıldıza dokun. Favori durakların burada canlı varış süreleriyle görünür.')}
                   </T>
                 </View>
               </Card>
@@ -211,11 +222,11 @@ export default function Home() {
 
           {settings.showRecents && recents.length > 0 ? (
             <Section
-              title="Son bakılanlar"
+              title={t('Son bakılanlar')}
               right={
                 <Pressable onPress={clearRecents} hitSlop={8}>
                   <T size={14} color={c.link} style={{ fontWeight: '600' }}>
-                    Temizle
+                    {t('Temizle')}
                   </T>
                 </Pressable>
               }>
@@ -227,20 +238,32 @@ export default function Home() {
             </Section>
           ) : null}
 
-          <Section title="Sık kullanılan hatlar">
+          <Section title={t('Sık kullanılan hatlar')}>
             <Group>
               {city.quickLines.map((l) => (
                 <Row
                   key={l.code}
                   onPress={() => openItem({ kind: 'line', code: l.code, name: l.name })}
                   left={<LineBadge code={l.code} color={lineColor(l.code)} />}
-                  title={l.name}
-                  subtitle={city.has.liveBuses ? 'Canlı konum ve sefer saatleri' : 'Güzergah ve sefer saatleri'}
+                  title={t(l.name)}
+                  subtitle={city.has.liveBuses ? t('Canlı konum ve sefer saatleri') : t('Güzergah ve sefer saatleri')}
                   right={<Chevron />}
                 />
               ))}
             </Group>
           </Section>
+
+          {GUIDES[city.id] ? (
+            <Group style={{ marginTop: 28 }}>
+              <Row
+                onPress={() => router.push('/guide')}
+                left={<IconTile name="guide" color="#B23A2E" />}
+                title={t('Gezi rehberi')}
+                subtitle={t('Popüler yerler, gezi rotaları ve toplu taşımayla nasıl gidileceği')}
+                right={<Chevron />}
+              />
+            </Group>
+          ) : null}
         </ScrollView>
       )}
     </View>

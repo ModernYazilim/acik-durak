@@ -5,6 +5,7 @@ import { CityList } from '@/components/city';
 import { T } from '@/components/ui';
 import { CityId } from '@/constants/cities';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 import { actions, useStore } from '@/lib/store';
 
 export default function CityScreen() {
@@ -22,11 +23,11 @@ export default function CityScreen() {
   return (
     <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={{ padding: 16, gap: 14 }}>
       <T dim size={14}>
-        Favorilerin, son baktıkların, ev ve iş adresin her şehir için ayrı tutulur. Şehir değiştirince silinmez, geri döndüğünde yerinde olur.
+        {t('Favorilerin, son baktıkların, ev ve iş adresin her şehir için ayrı tutulur. Şehir değiştirince silinmez, geri döndüğünde yerinde olur.')}
       </T>
       <CityList value={cityId} onPick={pick} />
       <T dim size={12}>
-        Yeni şehirler, belediyesi veriyi herkese açık yayınladıkça eklenir.
+        {t('Yeni şehirler, belediyesi veriyi herkese açık yayınladıkça eklenir.')}
       </T>
     </ScrollView>
   );

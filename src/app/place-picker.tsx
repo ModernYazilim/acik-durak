@@ -9,6 +9,7 @@ import { MapView } from '@/components/map-view';
 import { Brand, Button, Row, Separator, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 import { actions, useCity, useStore } from '@/lib/store';
 
 type LatLng = { lat: number; lng: number };
@@ -20,7 +21,7 @@ export default function PlacePicker() {
   const CENTER = useCity().center;
   const { profile } = useStore();
   const existing = profile?.[slot];
-  const defaultLabel = slot === 'home' ? 'Ev' : 'İş';
+  const defaultLabel = slot === 'home' ? t('Ev') : t('İş');
 
   const [target, setTarget] = useState<{ p: LatLng; zoom: number }>(
     existing ? { p: existing, zoom: 16 } : { p: CENTER, zoom: 11 },
@@ -33,8 +34,8 @@ export default function PlacePicker() {
   const [locErr, setLocErr] = useState<string | null>(null);
 
   useEffect(() => {
-    const t = setTimeout(() => setTerm(q.trim()), 350);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setTerm(q.trim()), 350);
+    return () => clearTimeout(timer);
   }, [q]);
 
   const results = useAsync(async () => (await search(term)).filter((r) => r.kind === 'stop').slice(0, 8), [term], {
@@ -58,7 +59,7 @@ export default function PlacePicker() {
     setLocErr(null);
     const { status } = await Location.requestForegroundPermissionsAsync();
     if (status !== 'granted') {
-      setLocErr('Konum izni verilmedi.');
+      setLocErr(t('Konum izni verilmedi.'));
       return;
     }
     const p = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
@@ -83,13 +84,13 @@ export default function PlacePicker() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.background }} edges={['bottom']}>
-      <Stack.Screen options={{ title: slot === 'home' ? 'Ev konumu' : 'İş konumu' }} />
+      <Stack.Screen options={{ title: slot === 'home' ? t('Ev konumu') : t('İş konumu') }} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={{ padding: 12 }}>
           <TextInput
             value={q}
             onChangeText={setQ}
-            placeholder="Yakınındaki bir durağı ara"
+            placeholder={t('Yakınındaki bir durağı ara')}
             placeholderTextColor={c.textSecondary}
             style={[styles.input, { color: c.text, backgroundColor: c.backgroundElement }]}
             autoCorrect={false}
@@ -102,8 +103,8 @@ export default function PlacePicker() {
             keyExtractor={(i) => i.code}
             keyboardShouldPersistTaps="handled"
             ItemSeparatorComponent={Separator}
-            ListEmptyComponent={<T dim style={{ padding: 16 }}>{results.loading ? 'Aranıyor' : 'Durak bulunamadı'}</T>}
-            renderItem={({ item }) => <Row onPress={() => pickStop(item.code)} title={item.name} subtitle={`Durak ${item.code}`} />}
+            ListEmptyComponent={<T dim style={{ padding: 16 }}>{results.loading ? t('Aranıyor') : t('Durak bulunamadı')}</T>}
+            renderItem={({ item }) => <Row onPress={() => pickStop(item.code)} title={item.name} subtitle={t('Durak {code}', { code: item.code })} />}
           />
         ) : (
           <>
@@ -124,30 +125,30 @@ export default function PlacePicker() {
                 </T>
               </View>
               <View style={styles.locBtn}>
-                <Button title="Konumum" onPress={useMyLocation} color={c.neutral} />
+                <Button title={t('Konumum')} onPress={useMyLocation} color={c.neutral} />
               </View>
             </View>
 
             <View style={styles.bottom}>
               <T dim size={13}>
                 {zoom < 14
-                  ? 'Haritayı yakınlaştırıp iğneyi adresinin üstüne getir.'
+                  ? t('Haritayı yakınlaştırıp iğneyi adresinin üstüne getir.')
                   : near
-                    ? `En yakın durak: ${near.n} (${Math.round(near.dist)} m). Ana sayfada bu durağın varış süreleri görünecek.`
-                    : 'Bu noktaya 800 m içinde durak bulunamadı.'}
+                    ? t('En yakın durak: {name} ({m} m). Ana sayfada bu durağın varış süreleri görünecek.', { name: near.n, m: Math.round(near.dist) })
+                    : t('Bu noktaya 800 m içinde durak bulunamadı.')}
               </T>
               {locErr ? <T size={13} color={Brand.red}>{locErr}</T> : null}
               <TextInput
                 value={label}
                 onChangeText={setLabel}
-                placeholder="Bu yere bir ad ver"
+                placeholder={t('Bu yere bir ad ver')}
                 placeholderTextColor={c.textSecondary}
                 style={[styles.input, { color: c.text, backgroundColor: c.backgroundElement }]}
               />
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 {existing ? (
                   <Button
-                    title="Kaldır"
+                    title={t('Kaldır')}
                     color={c.neutral}
                     style={{ flex: 1 }}
                     onPress={() => {
@@ -156,7 +157,7 @@ export default function PlacePicker() {
                     }}
                   />
                 ) : null}
-                <Button title="Kaydet" onPress={save} disabled={zoom < 14} style={{ flex: 2 }} />
+                <Button title={t('Kaydet')} onPress={save} disabled={zoom < 14} style={{ flex: 2 }} />
               </View>
             </View>
           </>

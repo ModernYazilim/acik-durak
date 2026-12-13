@@ -3,6 +3,7 @@ import { File, Paths } from 'expo-file-system';
 
 import { decodeEntities } from '@/lib/html';
 import { request, requestJson } from '@/lib/http';
+import { t as tl } from '@/i18n';
 
 const IETT = 'https://api.ibb.gov.tr/iett';
 
@@ -238,7 +239,7 @@ export async function getTaxiStands(): Promise<TaxiStand[]> {
   );
   return gj.features
     .map((f) => ({
-      name: f.properties.DURAK_ADI ?? 'Taksi durağı',
+      name: f.properties.DURAK_ADI ?? tl('Taksi durağı'),
       district: f.properties.ILCE_ADI ?? f.properties.ILCE,
       lng: f.geometry?.coordinates?.[0],
       lat: f.geometry?.coordinates?.[1],

@@ -2,6 +2,7 @@
 import { BLUE, clockAfter, isTime, keyed, localSearch, NONE, once, shapeFromStops, Source, stopCache } from '@/api/common';
 import type { Arrival } from '@/api/iett';
 import { requestJson } from '@/lib/http';
+import { t as tl } from '@/i18n';
 
 const BASE = 'https://www.manulas.com.tr/api/public';
 
@@ -44,7 +45,7 @@ const manisa: Source = {
         minutes,
         time: minutes === undefined ? undefined : clockAfter(minutes * 60),
         notStarted: false,
-        extra: [a.stopsRemaining ? `${a.stopsRemaining} durak kaldı` : '', a.plate].filter(Boolean).join(' · ') || undefined,
+        extra: [a.stopsRemaining ? tl('{n} durak kaldı', { n: a.stopsRemaining }) : '', a.plate].filter(Boolean).join(' · ') || undefined,
         raw: '',
       };
     });
@@ -77,8 +78,8 @@ const manisa: Source = {
       label,
       times: (Array.isArray(list) ? list : []).map(String).filter(isTime).map((time) => ({ time, highlighted: false })),
     });
-    const days = [day('Hafta içi', t.weekday), day('Cumartesi', t.saturday), day('Pazar', t.sunday)];
-    return days.some((x) => x.times.length) ? [{ title: 'Kalkış saatleri', days }] : [];
+    const days = [day(tl('Hafta içi'), t.weekday), day(tl('Cumartesi'), t.saturday), day(tl('Pazar'), t.sunday)];
+    return days.some((x) => x.times.length) ? [{ title: tl('Kalkış saatleri'), days }] : [];
   },
 
   async getLineMeta(line) {

@@ -6,6 +6,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { Appearance } from 'react-native';
 
 import { CITIES, City, CityId, DEFAULT_CITY } from '@/constants/cities';
+import { LangSetting, setLang, t } from '@/i18n';
 import { setUserProp, track } from '@/lib/firebase';
 
 export type Place = { label: string; lat: number; lng: number; stopCode?: string; stopName?: string };
@@ -44,6 +45,8 @@ export type Settings = {
   diagnostics: boolean;
   /** Duyuru bildirimleri */
   news: boolean;
+  /** Uygulama dili. system: telefonun dili */
+  language: LangSetting;
 };
 
 export type Reminder = { id: string; title: string; body: string; at: number; target?: FavKey & { name: string } };
@@ -69,6 +72,7 @@ export const DEFAULT_SETTINGS: Settings = {
   liveOnHome: true,
   diagnostics: true,
   news: true,
+  language: 'system',
 };
 
 export const PROFILE_COLORS = ['#E3141E', '#0B5CAD', '#1E8E3E', '#E58A00', '#0F7DB8', '#6A1B9A', '#455A64'];
@@ -128,6 +132,7 @@ function load() {
     } catch {}
     state = { ...state, ready: true, reminders: state.reminders.filter((r) => r.at > Date.now()) };
     applyTheme(state.settings.theme);
+    setLang(state.settings.language);
     listeners.forEach((l) => l());
   })();
   return loading;
@@ -219,6 +224,8 @@ export const actions = {
     set((s) => ({ recents: s.recents.filter((x) => cityOf(x) !== current()) }));
   },
   updateSettings(patch: Partial<Settings>) {
+    // Dil, ekranlar yeniden çizilmeden önce değişmeli
+    if (patch.language) setLang(patch.language);
     set((s) => ({ settings: { ...s.settings, ...patch } }));
     if (patch.theme) applyTheme(patch.theme);
     if (patch.theme) setUserProp('theme', patch.theme);
@@ -240,6 +247,7 @@ export const actions = {
     AsyncStorage.multiRemove([OLD_KEY, PREV_KEY]).catch(() => {});
     set({ onboarded: false, city: null, profile: null, favorites: [], recents: [], settings: DEFAULT_SETTINGS, reminders: [] });
     applyTheme('system');
+    setLang('system');
   },
 };
 
@@ -305,10 +313,10 @@ export function importBackup(text: string): { ok: true; favorites: number } | { 
     const start = text.indexOf('{');
     data = JSON.parse(text.slice(start, text.lastIndexOf('}') + 1));
   } catch {
-    return { ok: false, error: 'Yedek metni okunamadı. Metnin tamamını kopyaladığından emin ol.' };
+    return { ok: false, error: t('Yedek metni okunamadı. Metnin tamamını kopyaladığından emin ol.') };
   }
   if (!BACKUP_APPS.includes(data?.app) || !Array.isArray(data.favorites)) {
-    return { ok: false, error: 'Bu metin Açık Durak yedeği değil.' };
+    return { ok: false, error: t('Bu metin Açık Durak yedeği değil.') };
   }
   const favs = (data.favorites as Favorite[]).filter((f) => f && typeof f.code === 'string' && typeof f.name === 'string');
   set((s) => ({
@@ -319,5 +327,6 @@ export function importBackup(text: string): { ok: true; favorites: number } | { 
     favorites: [...s.favorites, ...favs.filter((f) => !s.favorites.some((x) => same(x, f)))],
   }));
   applyTheme(state.settings.theme);
+  setLang(state.settings.language);
   return { ok: true, favorites: favs.length };
 }

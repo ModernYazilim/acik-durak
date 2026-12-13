@@ -5,6 +5,7 @@ import { Icon } from '@/components/icon';
 import { Brand, Card, T } from '@/components/ui';
 import { CITY_LIST, CityId, Feature } from '@/constants/cities';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 import { getCity, useCity } from '@/lib/store';
 
 /** Hat plakasının rengi; şehrin kendi kuralına göre (İstanbul'da metrobüs kırmızı). */
@@ -25,7 +26,7 @@ export function CityList({ value, onPick }: { value: CityId | null; onPick: (id:
     <View style={{ gap: 10 }}>
       {CITY_LIST.map((city) => {
         const active = city.id === value;
-        const has = SUMMARY.filter(([f]) => city.has[f]).map(([, label]) => label);
+        const has = SUMMARY.filter(([f]) => city.has[f]).map(([, label]) => t(label));
         return (
           <Pressable key={city.id} onPress={() => onPick(city.id)} accessibilityRole="radio" accessibilityState={{ selected: active }}>
             <Card style={[styles.city, { borderColor: active ? Brand.blue : 'transparent' }]}>
@@ -34,7 +35,7 @@ export function CityList({ value, onPick }: { value: CityId | null; onPick: (id:
                   {city.name}
                 </T>
                 <T dim size={13}>
-                  {['Otobüs varış süreleri', ...has].join(', ')}
+                  {[t('Otobüs varış süreleri'), ...has].join(', ')}
                 </T>
               </View>
               <Icon name="check" size={24} color={active ? Brand.blue : c.backgroundSelected} filled />
@@ -54,10 +55,10 @@ export function Unavailable({ what }: { what: string }) {
     <View style={styles.missing}>
       <Icon name="info" size={34} color={c.neutral} />
       <T size={16} style={{ fontWeight: '700', textAlign: 'center' }}>
-        {city.name} için {what} verisi yok
+        {t('{city} için {what} verisi yok', { city: city.name, what: t(what) })}
       </T>
       <T dim size={14} style={{ textAlign: 'center' }}>
-        Bu şehrin açık veri servislerinde bu bilgi yayınlanmıyor. Yayınlanırsa buraya eklenecek. Şehrini profilinden değiştirebilirsin.
+        {t('Bu şehrin açık veri servislerinde bu bilgi yayınlanmıyor. Yayınlanırsa buraya eklenecek. Şehrini profilinden değiştirebilirsin.')}
       </T>
     </View>
   );

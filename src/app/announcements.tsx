@@ -5,6 +5,7 @@ import { getBusAnnouncements, getRailAnnouncements } from '@/api/transit';
 import { Brand, Card, Chip, Empty, ErrorBox, LineBadge, Loading, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 import { openItem } from '@/lib/nav';
 import { trLower } from '@/lib/html';
 import { useCity } from '@/lib/store';
@@ -23,7 +24,7 @@ export default function Announcements() {
     if (src === 'bus')
       return (bus.data ?? []).map((a, i) => ({
         key: `b${i}`,
-        badge: a.line || 'Genel',
+        badge: a.line || t('Genel'),
         color: a.type === 'Sefer' ? Brand.red : Brand.orange,
         title: a.lineName,
         text: a.message,
@@ -41,13 +42,13 @@ export default function Announcements() {
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
       <View style={{ flexDirection: 'row', gap: 8, padding: 16, paddingBottom: 8 }}>
-        <Chip label={`Otobüs (${city.busOperator})`} active={src === 'bus'} onPress={() => setSrc('bus')} />
-        {city.has.railAnnouncements ? <Chip label="Raylı sistem" active={src === 'rail'} onPress={() => setSrc('rail')} /> : null}
+        <Chip label={t('Otobüs ({operator})', { operator: city.busOperator })} active={src === 'bus'} onPress={() => setSrc('bus')} />
+        {city.has.railAnnouncements ? <Chip label={t('Raylı sistem')} active={src === 'rail'} onPress={() => setSrc('rail')} /> : null}
       </View>
       <TextInput
         value={q}
         onChangeText={setQ}
-        placeholder="Hat kodu ya da kelime ile filtrele"
+        placeholder={t('Hat kodu ya da kelime ile filtrele')}
         placeholderTextColor={c.textSecondary}
         style={{ marginHorizontal: 16, marginBottom: 8, padding: 10, borderRadius: 10, backgroundColor: c.backgroundElement, color: c.text }}
       />
@@ -61,7 +62,7 @@ export default function Announcements() {
             <ErrorBox error={cur.error} onRetry={cur.reload} />
           </>
         }
-        ListEmptyComponent={!cur.loading ? <Empty text="Duyuru yok" /> : undefined}
+        ListEmptyComponent={!cur.loading ? <Empty text={t('Duyuru yok')} /> : undefined}
         renderItem={({ item }) => (
           <Card style={{ gap: 6 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>

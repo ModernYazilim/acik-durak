@@ -8,6 +8,7 @@ import { Icon } from '@/components/icon';
 import { Brand, Button, Card, Chip, Empty, ErrorBox, LineBadge, Loading, SectionTitle, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 import { askReminder, timeToday } from '@/lib/reminders';
 import { useCity, useStore } from '@/lib/store';
 
@@ -69,7 +70,7 @@ export default function RailLineScreen() {
   const inBand = (b: { from: string; to: string }) => (b.from <= b.to ? nowHm >= b.from && nowHm < b.to : nowHm >= b.from || nowHm < b.to);
 
   const station = stations.data?.find((s) => s.id === stationId);
-  const travelById = useMemo(() => Object.fromEntries((travel.data ?? []).map((t) => [t.id, t.minutes])), [travel.data]);
+  const travelById = useMemo(() => Object.fromEntries((travel.data ?? []).map((x) => [x.id, x.minutes])), [travel.data]);
 
   const dir = directions.data?.find((d) => d.id === dirId);
   const stationKey = `${lineId}:${stationId}:${dirId}`;
@@ -82,7 +83,7 @@ export default function RailLineScreen() {
     <>
       <Stack.Screen
         options={{
-          title: code || 'Raylı sistem',
+          title: code || t('Raylı sistem'),
           headerRight: () => (
             <Pressable
               hitSlop={10}
@@ -118,7 +119,7 @@ export default function RailLineScreen() {
             </T>
             {line.data?.first ? (
               <T dim size={12}>
-                İşletme saatleri {line.data.first} - {line.data.last}
+                {t('İşletme saatleri {from} - {to}', { from: line.data.first, to: line.data.last })}
               </T>
             ) : null}
           </View>
@@ -134,16 +135,16 @@ export default function RailLineScreen() {
 
         {headway ? (
           <>
-            <SectionTitle>Sefer sıklığı</SectionTitle>
+            <SectionTitle>{t('Sefer sıklığı')}</SectionTitle>
             {headways.loading && !headways.data ? <Loading /> : null}
             <View style={{ paddingHorizontal: 16 }}>
               <ErrorBox error={headways.error} onRetry={headways.reload} />
             </View>
-            {headways.data?.length === 0 ? <Empty text="Sefer sıklığı bilgisi yok" /> : null}
+            {headways.data?.length === 0 ? <Empty text={t('Sefer sıklığı bilgisi yok')} /> : null}
             {headways.data && headways.data.length > 1 ? (
               <View style={[styles.chips, { paddingBottom: 10 }]}>
                 {headways.data.map((h) => (
-                  <Chip key={h.day} label={h.day === today ? `${h.day} (bugün)` : h.day} active={h.day === dayTable?.day} color={color} onPress={() => setDay(h.day)} />
+                  <Chip key={h.day} label={h.day === today ? t('{day} (bugün)', { day: t(h.day) }) : t(h.day)} active={h.day === dayTable?.day} color={color} onPress={() => setDay(h.day)} />
                 ))}
               </View>
             ) : null}
@@ -155,13 +156,13 @@ export default function RailLineScreen() {
                     <View key={i} style={[styles.band, { borderTopColor: c.border, borderTopWidth: i ? StyleSheet.hairlineWidth : 0, backgroundColor: now ? c.backgroundSelected : undefined }]}>
                       <T size={15} style={{ flex: 1, fontWeight: now ? '700' : '400' }}>
                         {b.from} - {b.to}
-                        {now ? '  · şimdi' : ''}
+                        {now ? `  · ${t('şimdi')}` : ''}
                       </T>
                       <T display bold size={20} color={now ? color : undefined}>
-                        {String(b.every).replace('.', ',')} dk
+                        {t('{n} dk', { n: String(b.every).replace('.', ',') })}
                       </T>
                       <T dim size={12}>
-                        arayla
+                        {t('arayla')}
                       </T>
                     </View>
                   );
@@ -169,26 +170,26 @@ export default function RailLineScreen() {
               </Card>
             ) : null}
             <T dim size={12} style={{ paddingHorizontal: 16, paddingTop: 8 }}>
-              Bu hat için kalkış saati yayınlanmıyor, gün içindeki sefer aralığı gösteriliyor.
+              {t('Bu hat için kalkış saati yayınlanmıyor, gün içindeki sefer aralığı gösteriliyor.')}
             </T>
           </>
         ) : null}
 
         {timed ? (
           <>
-            <SectionTitle>Yön</SectionTitle>
+            <SectionTitle>{t('Yön')}</SectionTitle>
             <View style={styles.chips}>
               {(directions.data ?? []).map((d) => (
                 <Chip key={d.id} label={d.name} active={dirId === d.id} color={color} onPress={() => setDirId(d.id)} />
               ))}
             </View>
-            <SectionTitle>{station ? `${station.name} kalkış saatleri` : 'Kalkış saatleri'}</SectionTitle>
+            <SectionTitle>{station ? t('{station} kalkış saatleri', { station: station.name }) : t('Kalkış saatleri')}</SectionTitle>
           </>
         ) : null}
         {timed && station && dir ? (
           <View style={{ paddingHorizontal: 16, paddingBottom: 10 }}>
             <Button
-              title={stationFav ? 'Bu istasyon ve yön favorilerinde' : 'Bu istasyon ve yönü favorilere ekle'}
+              title={stationFav ? t('Bu istasyon ve yön favorilerinde') : t('Bu istasyon ve yönü favorilere ekle')}
               color={stationFav ? c.neutral : color}
               onPress={() =>
                 toggleFavorite({
@@ -205,7 +206,7 @@ export default function RailLineScreen() {
               }
             />
             <T dim size={12} style={{ marginTop: 6 }}>
-              Saate dokunarak hatırlatıcı kurabilirsin.
+              {t('Saate dokunarak hatırlatıcı kurabilirsin.')}
             </T>
           </View>
         ) : null}
@@ -213,29 +214,29 @@ export default function RailLineScreen() {
           <ErrorBox error={times.error} onRetry={times.reload} />
         </View>
         {timed && times.loading && !times.data ? <Loading /> : null}
-        {times.data && times.data.length === 0 ? <Empty text="Bu saatten sonra sefer görünmüyor" /> : null}
+        {times.data && times.data.length === 0 ? <Empty text={t('Bu saatten sonra sefer görünmüyor')} /> : null}
         {times.data?.length ? (
           <View style={styles.grid}>
-            {times.data.slice(0, 16).map((t, i) => {
-              const m = minutesUntil(t);
+            {times.data.slice(0, 16).map((tm, i) => {
+              const m = minutesUntil(tm);
               return (
                 <Pressable
-                  key={`${t}-${i}`}
+                  key={`${tm}-${i}`}
                   onPress={() =>
                     station &&
                     askReminder({
-                      what: `${code} seferi`,
-                      place: `${station.name}${dir ? `, ${dir.name} yönü` : ''}`,
-                      departure: timeToday(t),
+                      what: t('{code} seferi', { code }),
+                      place: `${station.name}${dir ? `, ${t('{dir} yönü', { dir: dir.name })}` : ''}`,
+                      departure: timeToday(tm),
                       target: { kind: 'station', code: stationKey, name: station.name },
                     })
                   }
                   style={[styles.time, { backgroundColor: i === 0 ? color : c.backgroundElement }]}>
                   <T bold size={15} color={i === 0 ? '#fff' : undefined}>
-                    {t}
+                    {tm}
                   </T>
                   <T size={11} color={i === 0 ? '#fff' : c.textSecondary}>
-                    {m <= 0 ? 'şimdi' : `${m} dk`}
+                    {m <= 0 ? t('şimdi') : t('{n} dk', { n: m })}
                   </T>
                 </Pressable>
               );
@@ -243,7 +244,7 @@ export default function RailLineScreen() {
           </View>
         ) : null}
 
-        <SectionTitle>İstasyonlar</SectionTitle>
+        <SectionTitle>{t('İstasyonlar')}</SectionTitle>
         {stations.loading && !stations.data ? <Loading /> : null}
         <ErrorBox error={stations.error} onRetry={stations.reload} />
         {(stations.data ?? []).map((s, i, arr) => {
@@ -260,11 +261,11 @@ export default function RailLineScreen() {
                 <T bold={active}>{s.name}</T>
                 <T dim size={12}>
                   {[
-                    s.lifts ? `${s.lifts} asansör` : '',
-                    s.escalators ? `${s.escalators} yürüyen merdiven` : '',
+                    s.lifts ? t('{n} asansör', { n: s.lifts }) : '',
+                    s.escalators ? t('{n} yürüyen merdiven', { n: s.escalators }) : '',
                     s.wc ? 'WC' : '',
-                    s.babyRoom ? 'Bebek odası' : '',
-                    s.masjid ? 'Mescit' : '',
+                    s.babyRoom ? t('Bebek odası') : '',
+                    s.masjid ? t('Mescit') : '',
                   ]
                     .filter(Boolean)
                     .join(' · ')}
@@ -272,7 +273,7 @@ export default function RailLineScreen() {
               </View>
               {tt !== undefined && tt > 0 ? (
                 <T dim size={12} style={{ paddingRight: 16 }}>
-                  +{tt} dk
+                  {t('+{n} dk', { n: tt })}
                 </T>
               ) : null}
             </Pressable>
@@ -280,7 +281,7 @@ export default function RailLineScreen() {
         })}
         {travel.data?.length ? (
           <T dim size={12} style={{ paddingHorizontal: 16, paddingTop: 6 }}>
-            +dk değerleri seçili istasyondan seçili yönde tahmini yolculuk süresidir.
+            {t('+dk değerleri seçili istasyondan seçili yönde tahmini yolculuk süresidir.')}
           </T>
         ) : null}
 
@@ -290,11 +291,11 @@ export default function RailLineScreen() {
               right={
                 <Pressable onPress={() => setShowInfo(!showInfo)}>
                   <T size={13} color={c.link}>
-                    {showInfo ? 'Gizle' : 'Göster'}
+                    {showInfo ? t('Gizle') : t('Göster')}
                   </T>
                 </Pressable>
               }>
-              Hat hakkında
+              {t('Hat hakkında')}
             </SectionTitle>
             {showInfo ? (
               <Card style={{ marginHorizontal: 16 }}>

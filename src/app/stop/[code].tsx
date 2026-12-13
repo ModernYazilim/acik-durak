@@ -2,15 +2,13 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
 
-import { CaptchaRequired, DurakDetail, findStopKey, getPassingDetail } from '@/api/durak';
 import { distanceM } from '@/api/ibb';
 import { getLinesAtStop, getLiveBuses, getRouteShapes, getStopArrivals, getStopInfo, LiveBus, RouteShape } from '@/api/transit';
 import { lineColor } from '@/components/city';
-import { CaptchaSheet } from '@/components/captcha-sheet';
 import { DIR_COLORS, MapMarker, MapView } from '@/components/map-view';
 import { BusPosition, busPosition, stopsAwayText } from '@/lib/approach';
 import { Icon } from '@/components/icon';
-import { Brand, Button, Card, Chevron, Chip, Empty, ErrorBox, Eta, Group, LineBadge, Loading, minutesColor, Row, SectionTitle, Separator, T, timeAgo } from '@/components/ui';
+import { Brand, Button, Card, Chevron, Chip, Empty, ErrorBox, Eta, Group, LineBadge, Loading, Row, SectionTitle, T, timeAgo } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { remindArrival } from '@/components/home-cards';
@@ -33,39 +31,6 @@ export default function StopScreen() {
   }, [code]);
   const arrivals = useAsync(() => getStopArrivals(code), [code], { refreshMs: settings.refreshSec * 1000 });
   const lines = useAsync(() => getLinesAtStop(code), [code]);
-
-  // durak.iett.gov.tr araç detayları
-  const [captchaOpen, setCaptchaOpen] = useState(false);
-  const [stopKey, setStopKey] = useState<string | null>(null);
-  const [detail, setDetail] = useState<DurakDetail | null>(null);
-  const [detailErr, setDetailErr] = useState<string | null>(null);
-
-  const startDetail = async () => {
-    setDetailErr(null);
-    try {
-      const key = stopKey ?? (await findStopKey(code));
-      if (!key) throw new Error('Durak İETT durak servisinde bulunamadı');
-      setStopKey(key);
-      try {
-        setDetail(await getPassingDetail(key));
-      } catch (e) {
-        if (e instanceof CaptchaRequired) setCaptchaOpen(true);
-        else throw e;
-      }
-    } catch (e) {
-      setDetailErr(e instanceof Error ? e.message : 'Hata');
-    }
-  };
-
-  const afterCaptcha = async () => {
-    setCaptchaOpen(false);
-    if (!stopKey) return;
-    try {
-      setDetail(await getPassingDetail(stopKey));
-    } catch (e) {
-      setDetailErr(e instanceof Error ? e.message : 'Hata');
-    }
-  };
 
   const name = info.data?.name ?? paramName ?? code;
   const lineCodes = useMemo(() => [...new Set((arrivals.data?.arrivals ?? []).map((a) => a.line))], [arrivals.data]);
@@ -251,44 +216,6 @@ export default function StopScreen() {
           })}
         </Group>
 
-        <View style={{ padding: 16, gap: 8 }}>
-          {detail || !city.has.vehicleDetail ? null : (
-            <Button title="Araç detaylarını göster (kapı no, klima, wifi)" onPress={startDetail} color={c.backgroundElement} textStyle={{ color: c.link }} />
-          )}
-          {detailErr ? <T size={13} color={Brand.red}>{detailErr}</T> : null}
-        </View>
-
-        {detail ? (
-          <>
-            <SectionTitle right={<Pressable onPress={startDetail}><T size={13} color={c.link}>Yenile</T></Pressable>}>Araç detayları</SectionTitle>
-            {detail.vehicles.length === 0 ? <Empty text="Araç bilgisi yok" /> : null}
-            {detail.vehicles.map((v, i) => (
-              <View key={`${v.door}-${i}`}>
-                <Row
-                  left={<LineBadge code={v.lineCode} />}
-                  title={v.route}
-                  subtitle={
-                    <View style={styles.features}>
-                      <T dim size={12}>Kapı {v.door}</T>
-                      {v.air ? <Feature label="Klima" /> : null}
-                      {v.wifi ? <Feature label="Wi-Fi" /> : null}
-                      {v.usb ? <Feature label="USB" /> : null}
-                      {v.bicycle ? <Feature label="Bisiklet" /> : null}
-                      {v.accessible ? <Feature label="Engelli erişimi" /> : null}
-                    </View>
-                  }
-                  right={
-                    <T bold size={18} color={minutesColor(v.minutes)}>
-                      {v.minutes} dk
-                    </T>
-                  }
-                />
-                <Separator />
-              </View>
-            ))}
-          </>
-        ) : null}
-
         {arrivals.data?.announcements.length ? (
           <>
             <SectionTitle>Duyurular</SectionTitle>
@@ -330,7 +257,6 @@ export default function StopScreen() {
         ) : null}
       </ScrollView>
 
-      <CaptchaSheet visible={captchaOpen} stopKey={stopKey} onClose={() => setCaptchaOpen(false)} onSuccess={afterCaptcha} />
     </>
   );
 }
@@ -342,18 +268,8 @@ const LIVE_LINE_LIMIT = 8;
 const FIT_BUSES = 3;
 const FIT_RADIUS_M = 2500;
 
-function Feature({ label }: { label: string }) {
-  const c = useTheme();
-  return (
-    <View style={{ backgroundColor: c.backgroundSelected, borderRadius: 4, paddingHorizontal: 5, paddingVertical: 1 }}>
-      <T size={11}>{label}</T>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16 },
   chips: { gap: 8, paddingHorizontal: 16, paddingBottom: 8 },
   note: { marginHorizontal: 16, marginBottom: 8, gap: 6 },
-  features: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center', marginTop: 2 },
 });

@@ -10,6 +10,10 @@ Bu dosyada her sürümdeki önemli değişiklikler yer alır.
 - Yaklaşan otobüs listesinde aracın kaç durak önce olduğu yazıyor
 - Canlı araçlar haritada beyaz kutulu otobüs işaretiyle gösteriliyor. Rengi aracın gittiği yönün güzergah rengiyle aynı
 
+### Kaldırılanlar
+
+- Durak sayfasındaki "Araç detaylarını göster" düğmesi. İETT'nin bu servisi her sorguda doğrulama kodu istiyor ve çoğu zaman sonuç dönmüyordu
+
 ### Düzeltilenler
 
 - Durak haritası bazen hiç yakınlaşmamış, çok uzaktan açılıyordu. Harita artık durağa ve en yakın birkaç araca odaklanıyor

@@ -7,6 +7,7 @@ import { Icon } from '@/components/icon';
 import { Brand, Card, Chevron, ErrorBox, Group, Hero, LineBadge, Loading, Row, Section, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 import { useCity } from '@/lib/store';
 
 const GROUP = (code: string) =>
@@ -29,7 +30,7 @@ export default function RailHome() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
-      <Hero title="Raylı sistemler" subtitle={on ? city.railSubtitle : city.name} />
+      <Hero title={t('Raylı sistemler')} subtitle={on ? city.railSubtitle : city.name} />
       {on ? null : <Unavailable what="raylı sistem" />}
       <ScrollView
         style={on ? undefined : { display: 'none' }}
@@ -63,12 +64,12 @@ export default function RailHome() {
                     {e.active}
                   </T>
                   <T dim size={13}>
-                    çalışıyor
+                    {t('çalışıyor')}
                   </T>
                 </View>
                 {e.inactive ? (
                   <T size={12} color={Brand.red} style={{ fontWeight: '600' }}>
-                    {e.inactive} arızalı
+                    {t('{n} arızalı', { n: e.inactive })}
                   </T>
                 ) : null}
               </Card>
@@ -86,7 +87,7 @@ export default function RailHome() {
         {groups
           .filter((g) => g.items.length)
           .map(({ g, items }) => (
-            <Section key={g} title={g}>
+            <Section key={g} title={t(g)}>
               <Group>
                 {items.map((l) => (
                   <Row
@@ -94,7 +95,7 @@ export default function RailHome() {
                     onPress={() => router.push({ pathname: '/rail/[id]', params: { id: String(l.id), name: l.code } })}
                     left={<LineBadge code={l.code} color={l.color} />}
                     title={l.name}
-                    subtitle={[l.first && l.last ? `${l.first} - ${l.last}` : '', disrupted.has(l.id) ? 'Aksaklık var' : ''].filter(Boolean).join(' · ')}
+                    subtitle={[l.first && l.last ? `${l.first} - ${l.last}` : '', disrupted.has(l.id) ? t('Aksaklık var') : ''].filter(Boolean).join(' · ')}
                     right={disrupted.has(l.id) ? <Icon name="warning" size={20} color={Brand.orange} filled /> : <Chevron />}
                   />
                 ))}
@@ -105,9 +106,9 @@ export default function RailHome() {
         {city.id === 'istanbul' ? (
           <Section title="Marmaray">
             <Card style={{ marginHorizontal: 16, gap: 4 }}>
-              <T style={{ fontWeight: '600' }}>Halkalı - Gebze banliyö hattı</T>
+              <T style={{ fontWeight: '600' }}>{t('Halkalı - Gebze banliyö hattı')}</T>
               <T dim size={13}>
-                TCDD Taşımacılık işletiyor, herkese açık bir canlı veri servisi yok. Sefer aralığı Halkalı - Gebze arasında yaklaşık 15 dk, Zeytinburnu - Maltepe arasında yaklaşık 8 dk. Bu değerler resmi kaynaktan değil, değişebilir.
+                {t('TCDD Taşımacılık işletiyor, herkese açık bir canlı veri servisi yok. Sefer aralığı Halkalı - Gebze arasında yaklaşık 15 dk, Zeytinburnu - Maltepe arasında yaklaşık 8 dk. Bu değerler resmi kaynaktan değil, değişebilir.')}
               </T>
             </Card>
           </Section>

@@ -1,6 +1,7 @@
 // Şehir Hatları: JSON servis yok, sefer tabloları sitenin HTML'inden okunuyor.
 import { decodeEntities, stripTags } from '@/lib/html';
 import { request } from '@/lib/http';
+import { t as tl } from '@/i18n';
 
 const BASE = 'https://sehirhatlari.istanbul';
 
@@ -33,7 +34,7 @@ export async function getFerryLines(): Promise<FerryLine[]> {
     const name = stripTags(m[3]);
     if (!name) continue;
     seen.add(path);
-    const group = GROUPS.find((g) => g.path.includes(m![2]))?.name ?? 'Diğer';
+    const group = tl(GROUPS.find((g) => g.path.includes(m![2]))?.name ?? 'Diğer');
     out.push({ group, name, path });
   }
   return out;

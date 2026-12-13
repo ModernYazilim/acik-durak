@@ -1,4 +1,5 @@
 import { trackSourceError } from '@/lib/firebase';
+import { t as tl } from '@/i18n';
 
 const UA =
   'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36';
@@ -46,7 +47,7 @@ export async function request(url: string, opts: Opts = {}): Promise<string> {
     const res = await fetch(full, { method: opts.method ?? (body ? 'POST' : 'GET'), headers, body, signal: controller.signal });
     const text = await res.text();
     if (!res.ok) throw new HttpError(res.status, `HTTP ${res.status}`);
-    if (text.includes('Request Rejected')) throw new HttpError(403, 'İstek sunucu tarafından reddedildi');
+    if (text.includes('Request Rejected')) throw new HttpError(403, tl('İstek sunucu tarafından reddedildi'));
     return text;
   } catch (e) {
     // 0: bağlantı kurulamadı ya da zaman aşımı

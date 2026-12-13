@@ -44,7 +44,10 @@
     },
     "plugins": [
       "expo-router",
-      ["./plugins/display-name", "Açık Durak"],
+      [
+        "./plugins/display-name",
+        "Açık Durak"
+      ],
       [
         "expo-splash-screen",
         {
@@ -68,7 +71,8 @@
         {
           "color": "#E3141E"
         }
-      ]
+      ],
+      "expo-localization"
     ],
     "experiments": {
       "typedRoutes": true,
@@ -84,6 +88,10 @@
       "eas": {
         "projectId": "3fe00112-2814-4fb6-b9c0-dc1d981e6b59"
       }
+    },
+    "locales": {
+      "tr": "./locales/tr.json",
+      "en": "./locales/en.json"
     }
   }
 }

@@ -2,6 +2,7 @@
 import { BLUE, clockAfter, isTime, keyed, localSearch, NONE, once, RED, shapeFromStops, Source, stopCache, title } from '@/api/common';
 import type { Arrival } from '@/api/iett';
 import { requestJson } from '@/lib/http';
+import { t as tl } from '@/i18n';
 
 const BASE = 'https://ausapi.kayseri.bel.tr:18880/api';
 
@@ -66,7 +67,7 @@ const kayseri: Source = {
           minutes: Number.isFinite(minutes) ? minutes : undefined,
           time: Number.isFinite(minutes) ? clockAfter(minutes * 60) : undefined,
           notStarted: false,
-          extra: [live ? '' : 'Planlanan sefer', live && v.remainStopNumber ? `${v.remainStopNumber} durak kaldı` : '', v.plate].filter(Boolean).join(' · ') || undefined,
+          extra: [live ? '' : tl('Planlanan sefer'), live && v.remainStopNumber ? tl('{n} durak kaldı', { n: v.remainStopNumber }) : '', v.plate].filter(Boolean).join(' · ') || undefined,
           raw: '',
         };
       })
@@ -104,7 +105,7 @@ const kayseri: Source = {
           label,
           times: (Array.isArray(v) ? v : []).map(String).filter(isTime).map((time) => ({ time, highlighted: false })),
         });
-        return { title: list[0] ? `${list[0].name} kalkışlı` : d === '1' ? 'Gidiş' : 'Dönüş', days: [day('Hafta içi', t.WORKDAY), day('Cumartesi', t.SATURDAY), day('Pazar', t.SUNDAY)] };
+        return { title: list[0] ? tl('{name} kalkışlı', { name: list[0].name }) : d === '1' ? tl('Gidiş') : tl('Dönüş'), days: [day(tl('Hafta içi'), t.WORKDAY), day(tl('Cumartesi'), t.SATURDAY), day(tl('Pazar'), t.SUNDAY)] };
       }),
     );
     return tables.filter((t) => t.days.some((d) => d.times.length));
@@ -139,7 +140,7 @@ const kayseri: Source = {
   async getBusAnnouncements() {
     return (await get<Any[]>('Duyurular')).map((a) => ({
       line: '',
-      lineName: 'Kayseri ulaşım duyurusu',
+      lineName: tl('Kayseri ulaşım duyurusu'),
       type: 'Duyuru',
       time: String(a.yayinTarihi ?? '').slice(0, 10).split('-').reverse().join('.'),
       message: String(a.metin ?? '').trim(),

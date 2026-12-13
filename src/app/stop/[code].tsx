@@ -11,6 +11,7 @@ import { Icon } from '@/components/icon';
 import { Brand, Button, Card, Chevron, Chip, Empty, ErrorBox, Eta, Group, LineBadge, Loading, Row, SectionTitle, T, timeAgo } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 import { remindArrival } from '@/components/home-cards';
 import { openDirections, openItem } from '@/lib/nav';
 import { Favorite, useCity, useStore } from '@/lib/store';
@@ -83,7 +84,7 @@ export default function StopScreen() {
       lng: b.lng,
       label: b.line,
       color: DIR_COLORS[pos?.dir ?? b.direction],
-      title: [`${b.line} · ${b.door}`, pos ? stopsAwayText(pos.stopsAway) : null, b.heading ? `${b.heading} yönü` : null, b.lastSeen ? b.lastSeen.slice(11, 16) : null]
+      title: [`${b.line} · ${b.door}`, pos ? stopsAwayText(pos.stopsAway) : null, b.heading ? t('{h} yönü', { h: b.heading }) : null, b.lastSeen ? b.lastSeen.slice(11, 16) : null]
         .filter(Boolean)
         .join(' · '),
       kind: 'bus',
@@ -100,7 +101,7 @@ export default function StopScreen() {
   const fav = getFavorite({ kind: 'stop', code }) as Extract<Favorite, { kind: 'stop' }> | undefined;
 
   const share = () =>
-    Share.share({ message: [`${name} durağı (${code}), ${city.name}`, city.stopUrl?.(code)].filter(Boolean).join('\n') });
+    Share.share({ message: [t('{name} durağı ({code}), {city}', { name, code, city: city.name }), city.stopUrl?.(code)].filter(Boolean).join('\n') });
 
   return (
     <>
@@ -135,8 +136,8 @@ export default function StopScreen() {
         {city.has.liveBuses && live.data ? (
           <T dim size={12} style={{ paddingHorizontal: 16, paddingTop: 8 }}>
             {buses.length
-              ? `Durağa gelen ${buses.length} otobüs haritada · ${timeAgo(live.updatedAt)}`
-              : 'Durağa doğru gelen, canlı konumu görünen otobüs yok'}
+              ? `${t('Durağa gelen {n} otobüs haritada', { n: buses.length })} · ${timeAgo(live.updatedAt)}`
+              : t('Durağa doğru gelen, canlı konumu görünen otobüs yok')}
           </T>
         ) : null}
 
@@ -146,30 +147,31 @@ export default function StopScreen() {
               {name}
             </T>
             <T dim size={13}>
-              {[info.data?.district, `Durak kodu ${code}`].filter(Boolean).join(' · ')}
+              {[info.data?.district, t('Durak kodu {code}', { code })].filter(Boolean).join(' · ')}
             </T>
           </View>
           {info.data?.lat && info.data.lng ? (
-            <Button title="Yol tarifi" onPress={() => openDirections({ lat: info.data!.lat!, lng: info.data!.lng!, label: name })} color={Brand.blue} />
+            <Button title={t('Yol tarifi')} onPress={() => openDirections({ lat: info.data!.lat!, lng: info.data!.lng!, label: name })} color={Brand.blue} />
           ) : null}
         </View>
 
         {fav ? (
           <Pressable onPress={() => router.push({ pathname: '/favorite-edit', params: { kind: 'stop', code } })}>
             <T size={13} color={c.link} style={{ paddingHorizontal: 16 }}>
-              {fav.alias ? `Favorilerinde "${fav.alias}" olarak kayıtlı · ` : 'Favorilerinde · '}
-              {fav.lines?.length ? `${fav.lines.join(', ')} hatları seçili · ` : ''}düzenle
+              {fav.alias ? `${t('Favorilerinde "{alias}" olarak kayıtlı', { alias: fav.alias })} · ` : `${t('Favorilerinde')} · `}
+              {fav.lines?.length ? `${t('{lines} hatları seçili', { lines: fav.lines.join(', ') })} · ` : ''}
+              {t('düzenle')}
             </T>
           </Pressable>
         ) : null}
 
-        <SectionTitle right={<T dim size={12}>{arrivals.loading ? 'Yenileniyor' : `Güncelleme ${timeAgo(arrivals.updatedAt)}`}</T>}>
-          Yaklaşan otobüsler
+        <SectionTitle right={<T dim size={12}>{arrivals.loading ? t('Yenileniyor') : t('Güncelleme {ago}', { ago: timeAgo(arrivals.updatedAt) })}</T>}>
+          {t('Yaklaşan otobüsler')}
         </SectionTitle>
 
         {lineCodes.length > 1 ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-            <Chip label="Tümü" active={!filter} onPress={() => setFilter(null)} />
+            <Chip label={t('Tümü')} active={!filter} onPress={() => setFilter(null)} />
             {lineCodes.map((l) => (
               <Chip key={l} label={l} active={filter === l} onPress={() => setFilter(filter === l ? null : l)} />
             ))}
@@ -180,7 +182,7 @@ export default function StopScreen() {
           <ErrorBox error={arrivals.error} onRetry={arrivals.reload} />
         </View>
         {!arrivals.data && arrivals.loading ? <Loading /> : null}
-        {arrivals.data && list.length === 0 ? <Empty text="Şu an yaklaşan otobüs görünmüyor" /> : null}
+        {arrivals.data && list.length === 0 ? <Empty text={t('Şu an yaklaşan otobüs görünmüyor')} /> : null}
 
         <Group>
           {list.map((a, i) => {
@@ -195,8 +197,8 @@ export default function StopScreen() {
               title={a.route || routeNames[a.line] || a.line}
               subtitle={[
                 away !== undefined ? stopsAwayText(away) : null,
-                a.time ? `Tahmini varış ${a.time}` : null,
-                a.notStarted ? 'Henüz sefere başlamadı / sinyal yok' : null,
+                a.time ? t('Tahmini varış {time}', { time: a.time }) : null,
+                a.notStarted ? t('Henüz sefere başlamadı / sinyal yok') : null,
                 a.extra,
               ]
                 .filter(Boolean)
@@ -218,7 +220,7 @@ export default function StopScreen() {
 
         {arrivals.data?.announcements.length ? (
           <>
-            <SectionTitle>Duyurular</SectionTitle>
+            <SectionTitle>{t('Duyurular')}</SectionTitle>
             {arrivals.data.announcements.map((a, i) => (
               <Card key={i} style={styles.note}>
                 <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
@@ -232,7 +234,7 @@ export default function StopScreen() {
           </>
         ) : null}
 
-        <SectionTitle>Bu duraktan geçen hatlar</SectionTitle>
+        <SectionTitle>{t('Bu duraktan geçen hatlar')}</SectionTitle>
         {lines.loading && !lines.data ? <Loading /> : null}
         <Group>
           {(lines.data ?? []).map((l) => (

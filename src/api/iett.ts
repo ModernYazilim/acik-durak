@@ -1,6 +1,7 @@
 // iett.istanbul web sitesinin kullandığı uçlar (captcha yok).
 import { decodeEntities, divBlocks, hiddenInput, stripTags, toAscii } from '@/lib/html';
 import { request, requestJson } from '@/lib/http';
+import { t as tl } from '@/i18n';
 
 const BASE = 'https://www.iett.istanbul';
 
@@ -157,7 +158,7 @@ function parseStopColumns(html: string): RouteDirection[] {
     while ((m = re.exec(col))) {
       stops.push({ code: m[1], order: parseInt(m[2], 10), name: stripTags(m[3]), district: stripTags(m[4]) });
     }
-    return { title: title || 'Güzergah', stops };
+    return { title: title || tl('Güzergah'), stops };
   });
 }
 

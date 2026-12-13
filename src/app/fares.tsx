@@ -5,6 +5,7 @@ import { getTicketPrices } from '@/api/transit';
 import { Brand, Button, Card, ErrorBox, Loading, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
+import { t } from '@/i18n';
 import { useCity } from '@/lib/store';
 
 export default function Fares() {
@@ -33,7 +34,7 @@ export default function Fares() {
       ))}
       {city.id === 'istanbul' ? (
         <T dim size={12}>
-          Ücretler Metro İstanbul servisinden geliyor. Otobüs ve metrobüs mesafe bazlı ücretleri, aktarma indirimleri için İETT ücret tarifesine bakabilirsin.
+          {t('Ücretler Metro İstanbul servisinden geliyor. Otobüs ve metrobüs mesafe bazlı ücretleri, aktarma indirimleri için İETT ücret tarifesine bakabilirsin.')}
         </T>
       ) : null}
       {city.faresUrl ? <Button title={city.faresUrl.title} color={Brand.blue} onPress={() => WebBrowser.openBrowserAsync(city.faresUrl!.url)} /> : null}

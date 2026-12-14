@@ -49,6 +49,7 @@ export default function Parking() {
     <View style={{ flex: 1, backgroundColor: c.background }}>
       <MapView
         style={{ height: 260 }}
+        controls
         center={sel ? [sel.lat, sel.lng] : [city.center.lat, city.center.lng]}
         zoom={sel ? 16 : 11}
         markers={list.slice(0, 400).map((p) => ({

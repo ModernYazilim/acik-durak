@@ -35,8 +35,14 @@ const transit: Record<string, string> = {
   Saatler: 'Times',
   Bilgi: 'Info',
   'Güzergah yükleniyor': 'Loading route',
-  'Beyaz kutulu işaretler canlı araçlar. Rengi gittiği yönün güzergah rengiyle aynı.':
-    'White boxed markers are live vehicles. Their colour matches the route colour of the direction they are heading.',
+  'Beyaz kutulu işaretler canlı araçlar. Rengi gittiği yönün güzergah rengiyle aynı. Araca dokununca harita onu takip eder.':
+    'White boxed markers are live vehicles. Their colour matches the route colour of the direction they are heading. Tap a vehicle to follow it on the map.',
+  Konumum: 'My location',
+  'Durağı göster': 'Show stop',
+  'Tüm güzergah': 'Whole route',
+  'Haritada gör': 'See on map',
+  Kapat: 'Close',
+  'son konum {time}': 'last seen {time}',
   Gidiş: 'Outbound',
   Dönüş: 'Return',
   'Yakında: {list}': 'Nearby: {list}',

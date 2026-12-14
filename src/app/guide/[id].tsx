@@ -33,7 +33,7 @@ function Area({ area }: { area: GuideArea }) {
 
   return (
     <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={{ paddingBottom: 40 }}>
-      <MapView markers={markers} fit={area.id} style={styles.map} />
+      <MapView markers={markers} fit={area.id} style={styles.map} controls />
 
       <Section title={t('Gezilecek yerler')} first>
         <View style={{ gap: 10, paddingHorizontal: 16 }}>

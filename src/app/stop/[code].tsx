@@ -1,11 +1,11 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { useMemo, useRef, useState } from 'react';
+import { Pressable, RefreshControl, ScrollView, ScrollViewInstance, Share, StyleSheet, View } from 'react-native';
 
 import { distanceM } from '@/api/ibb';
 import { getLinesAtStop, getLiveBuses, getRouteShapes, getStopArrivals, getStopInfo, LiveBus, RouteShape } from '@/api/transit';
 import { lineColor } from '@/components/city';
-import { DIR_COLORS, MapMarker, MapView } from '@/components/map-view';
+import { DIR_COLORS, MapFocus, MapMarker, MapView } from '@/components/map-view';
 import { BusPosition, busPosition, stopsAwayText } from '@/lib/approach';
 import { Icon } from '@/components/icon';
 import { Brand, Button, Card, Chevron, Chip, Empty, ErrorBox, Eta, Group, LineBadge, Loading, Row, SectionTitle, T, timeAgo } from '@/components/ui';
@@ -24,6 +24,10 @@ export default function StopScreen() {
   const city = useCity();
   const { toggleFavorite, addRecent, getFavorite, settings } = useStore();
   const [filter, setFilter] = useState<string | null>(null);
+  // Listeden ya da haritadan seçilen araç: harita ona ve durağa yakınlaşır
+  const [sel, setSel] = useState<string | null>(null);
+  const [view, setView] = useState(0); // "Durak" düğmesiyle odak yenilensin diye
+  const scroll = useRef<ScrollViewInstance>(null);
 
   const info = useAsync(async () => {
     const i = await getStopInfo(code);
@@ -70,16 +74,16 @@ export default function StopScreen() {
     return out.sort((a, b) => (a.pos?.stopsAway ?? 99) - (b.pos?.stopsAway ?? 99));
   }, [live.data, routeShapes.data, filter, stopPos]);
   // Her hattın durağa en yakın araçları, listedeki varış sırasıyla eşleştirilir
-  const awayByLine = useMemo(() => {
-    const m: Record<string, number[]> = {};
+  const byLine = useMemo(() => {
+    const m: Record<string, { bus: LiveBus; pos: BusPosition }[]> = {};
     buses.forEach(({ bus, pos }) => {
-      if (pos) (m[bus.line] ??= []).push(pos.stopsAway);
+      if (pos) (m[bus.line] ??= []).push({ bus, pos });
     });
     return m;
   }, [buses]);
   const mapMarkers = useMemo(() => {
     const out: MapMarker[] = buses.map(({ bus: b, pos }, i) => ({
-      id: `b-${b.line}-${b.door}`,
+      id: busId(b),
       lat: b.lat,
       lng: b.lng,
       label: b.line,
@@ -95,6 +99,21 @@ export default function StopScreen() {
     return out;
   }, [buses, stopPos, code, name]);
   const fitBuses = mapMarkers.filter((m) => m.kind === 'bus' && m.fit).length;
+  const selected = sel ? buses.find((x) => busId(x.bus) === sel) : undefined;
+  // Seçili araç hareket ettikçe harita onu takip eder
+  const focus: MapFocus | null = selected && stopPos
+    ? { key: `${sel}-${selected.bus.lat.toFixed(4)}-${selected.bus.lng.toFixed(4)}`, points: [selected.bus, stopPos], zoom: 17 }
+    : view && stopPos
+      ? { key: `stop-${view}`, points: [stopPos, ...mapMarkers.filter((m) => m.kind === 'bus' && m.fit)], zoom: 16 }
+      : null;
+  const select = (id: string) => {
+    setSel(id);
+    scroll.current?.scrollTo({ y: 0, animated: true });
+  };
+  const showStop = () => {
+    setSel(null);
+    setView((v) => v + 1);
+  };
 
   const routeNames = useMemo(() => Object.fromEntries((lines.data ?? []).map((l) => [l.code, l.name])), [lines.data]);
 
@@ -121,17 +140,54 @@ export default function StopScreen() {
         }}
       />
       <ScrollView
+        ref={scroll}
         style={{ backgroundColor: c.background }}
         contentContainerStyle={{ paddingBottom: 40 }}
         refreshControl={<RefreshControl refreshing={false} onRefresh={() => (arrivals.reload(), info.reload())} />}>
         {mapMarkers.length ? (
           <MapView
-            style={{ height: buses.length ? 240 : 180 }}
+            style={{ height: buses.length ? 300 : 200 }}
             center={stopPos ? [stopPos.lat, stopPos.lng] : undefined}
             zoom={16}
             fit={fitBuses ? `${code}-${filter ?? ''}-${fitBuses}` : undefined}
             markers={mapMarkers}
+            selected={sel}
+            focus={focus}
+            controls
+            locateWith={stopPos ? [stopPos] : undefined}
+            buttons={stopPos ? [{ icon: 'stop', label: t('Durağı göster'), onPress: showStop }] : undefined}
+            onMarkerPress={(id) => (id.startsWith('b-') ? select(id) : showStop())}
           />
+        ) : null}
+        {selected ? (
+          <View style={[styles.selBar, { backgroundColor: c.surface, borderColor: c.border }]}>
+            <LineBadge code={selected.bus.line} color={DIR_COLORS[selected.pos?.dir ?? selected.bus.direction]} />
+            <View style={{ flex: 1 }}>
+              <T bold size={14} numberOfLines={1}>
+                {selected.pos ? stopsAwayText(selected.pos.stopsAway) : selected.bus.heading}
+              </T>
+              <T dim size={12} numberOfLines={1}>
+                {[selected.bus.door, selected.bus.heading ? t('{h} yönü', { h: selected.bus.heading }) : null, selected.bus.lastSeen ? selected.bus.lastSeen.slice(11, 16) : null]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </T>
+            </View>
+            <Pressable
+              hitSlop={8}
+              onPress={() =>
+                router.push({
+                  pathname: '/line/[code]',
+                  params: { code: selected.bus.line, name: routeNames[selected.bus.line] ?? '', door: selected.bus.door, slat: String(stopPos?.lat ?? ''), slng: String(stopPos?.lng ?? '') },
+                })
+              }>
+              <T size={13} color={c.link} style={{ fontWeight: '600' }}>
+                {t('Hattı gör')}
+              </T>
+            </Pressable>
+            <Pressable hitSlop={10} onPress={showStop} accessibilityLabel={t('Kapat')}>
+              <Icon name="close" size={18} color={c.neutral} />
+            </Pressable>
+          </View>
         ) : null}
         {city.has.liveBuses && live.data ? (
           <T dim size={12} style={{ paddingHorizontal: 16, paddingTop: 8 }}>
@@ -188,11 +244,15 @@ export default function StopScreen() {
           {list.map((a, i) => {
             // Aynı hattın kaçıncı varışı olduğu, o sıradaki en yakın araçla eşleşir
             const nth = list.slice(0, i).filter((x) => x.line === a.line && !x.notStarted).length;
-            const away = a.notStarted ? undefined : awayByLine[a.line]?.[nth];
+            const match = a.notStarted ? undefined : byLine[a.line]?.[nth];
+            const away = match?.pos.stopsAway;
+            const id = match ? busId(match.bus) : null;
             return (
             <Row
               key={`${a.line}-${i}`}
-              onPress={() => openItem({ kind: 'line', code: a.line, name: routeNames[a.line] ?? a.route })}
+              // Canlı konumu bilinen otobüse dokununca harita o araca odaklanır, yoksa hat sayfası açılır
+              onPress={() => (id ? select(id) : openItem({ kind: 'line', code: a.line, name: routeNames[a.line] ?? a.route }))}
+              style={id && id === sel ? { backgroundColor: c.backgroundSelected } : undefined}
               left={<LineBadge code={a.line} color={lineColor(a.line)} />}
               title={a.route || routeNames[a.line] || a.line}
               subtitle={[
@@ -200,6 +260,7 @@ export default function StopScreen() {
                 a.time ? t('Tahmini varış {time}', { time: a.time }) : null,
                 a.notStarted ? t('Henüz sefere başlamadı / sinyal yok') : null,
                 a.extra,
+                id ? t('Haritada gör') : null,
               ]
                 .filter(Boolean)
                 .join(' · ')}
@@ -263,6 +324,8 @@ export default function StopScreen() {
   );
 }
 
+const busId = (b: LiveBus) => `b-${b.line}-${b.door}`;
+
 // Haritada sadece durağa yakın araçlar gösterilir, hattın öbür ucundakiler kalabalık yapmasın
 const LIVE_RADIUS_M = 6000;
 const LIVE_LINE_LIMIT = 8;
@@ -274,4 +337,5 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16 },
   chips: { gap: 8, paddingHorizontal: 16, paddingBottom: 8 },
   note: { marginHorizontal: 16, marginBottom: 8, gap: 6 },
+  selBar: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 16, marginTop: 10, padding: 10, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth },
 });

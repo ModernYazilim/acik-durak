@@ -2,6 +2,15 @@
 
 Bu dosyada her sürümdeki önemli değişiklikler yer alır.
 
+## 1.0.4 (yayınlanmadı)
+
+### Değişenler
+
+- Durak sayfasında yaklaşan otobüse dokununca harita o otobüse ve durağa yakınlaşıyor, araç hareket ettikçe takip ediyor. Hat sayfasına alttaki "Hattı gör" ile geçiliyor
+- Hat sayfası bir duraktan açıldığında bütün güzergah yerine seçilen otobüs gösteriliyor, "Tüm güzergah" düğmesiyle güzergahın tamamına dönülüyor
+- Haritaya dokunulan araç öne çıkıyor ve harita onu takip ediyor
+- Durak, hat, gezi rehberi ve otopark haritalarında "Konumum" düğmesi. Durakta konumla durak birlikte gösteriliyor
+
 ## 1.0.3 (13 Aralık 2026)
 
 ### Eklenenler

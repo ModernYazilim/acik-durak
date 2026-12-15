@@ -4,7 +4,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-n
 
 import { getLineAlerts, getLineMeta, getLineNotes, getLiveBuses, getRouteShapes, getRouteStops, getRouteVariants, getTimetable } from '@/api/transit';
 import { lineColor } from '@/components/city';
-import { DIR_COLORS, MapLine, MapMarker, MapView } from '@/components/map-view';
+import { DIR_COLORS, MapButton, MapFocus, MapLine, MapMarker, MapView } from '@/components/map-view';
 import { Icon } from '@/components/icon';
 import { Brand, Card, Chip, Empty, ErrorBox, LineBadge, Loading, Row, SectionTitle, Separator, T, timeAgo } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
@@ -16,11 +16,14 @@ import { useCity, useStore } from '@/lib/store';
 type Tab = 'map' | 'stops' | 'times' | 'info';
 
 export default function LineScreen() {
-  const { code, name: paramName } = useLocalSearchParams<{ code: string; name?: string }>();
+  // door: duraktan seçilen araç, slat/slng: o durağın konumu. Verilirse harita bütün güzergah yerine o araca açılır.
+  const { code, name: paramName, door, slat, slng } = useLocalSearchParams<{ code: string; name?: string; door?: string; slat?: string; slng?: string }>();
   const c = useTheme();
   const city = useCity();
   const { isFavorite, toggleFavorite, addRecent } = useStore();
   const [tab, setTab] = useState<Tab>('map');
+  const [sel, setSel] = useState<string | null>(door ? `b-${door}` : null);
+  const [view, setView] = useState(0);
   const [dir, setDir] = useState(0);
   const [day, setDay] = useState(() => {
     const d = new Date().getDay();
@@ -72,6 +75,20 @@ export default function LineScreen() {
     );
     return out;
   }, [shapes.data, live.data]);
+
+  const fromStop = slat && slng && Number.isFinite(+slat) && Number.isFinite(+slng) ? { lat: +slat, lng: +slng } : null;
+  const selBus = sel ? live.data?.find((b) => `b-${b.door}` === sel) : undefined;
+  const allStops = useMemo(() => (['G', 'D'] as const).flatMap((k) => shapes.data?.[k]?.stops ?? []), [shapes.data]);
+  // Seçili araç varsa harita ona (duraktan gelindiyse durakla birlikte) yakınlaşır ve hareket ettikçe takip eder.
+  // "Tüm güzergah" düğmesi bütün durakları sığdırır.
+  const focus: MapFocus | null = selBus
+    ? { key: `${sel}-${selBus.lat.toFixed(4)}-${selBus.lng.toFixed(4)}`, points: fromStop && !view ? [selBus, fromStop] : [selBus], zoom: fromStop && !view ? 17 : 16 }
+    : view && allStops.length
+      ? { key: `all-${view}`, points: allStops, zoom: 15 }
+      : null;
+  const mapButtons: MapButton[] = [
+    { icon: 'overview', label: t('Tüm güzergah'), onPress: () => (setSel(null), setView((v) => v + 1)) },
+  ];
 
   // Durak listesinde hangi durağa yakın araç olduğunu göster
   const busesNearStop = useMemo(() => {
@@ -149,9 +166,24 @@ export default function LineScreen() {
                 <ErrorBox error={shapes.error ?? live.error} onRetry={() => (shapes.reload(), live.reload())} />
               </View>
             ) : null}
-            <MapView style={{ flex: 1 }} lines={mapLines} markers={mapMarkers} fit={shapes.data ? code : false} />
+            <MapView
+              style={{ flex: 1 }}
+              lines={mapLines}
+              markers={fromStop ? [...mapMarkers, { id: 'from-stop', ...fromStop, label: 'D', color: Brand.green, top: true, fit: false }] : mapMarkers}
+              // Araç bulunamazsa (sefer bitmiş olabilir) yine bütün güzergah gösterilir
+              fit={shapes.data && (!sel || (live.data && !selBus)) ? code : false}
+              focus={focus}
+              selected={sel}
+              controls
+              buttons={mapButtons}
+              onMarkerPress={(id) => (id.startsWith('b-') ? (setSel(id), setView(0)) : null)}
+            />
             <T dim size={11} style={{ paddingHorizontal: 16, paddingTop: 8 }}>
-              {t('Beyaz kutulu işaretler canlı araçlar. Rengi gittiği yönün güzergah rengiyle aynı.')}
+              {selBus
+                ? [selBus.door, selBus.heading ? t('{h} yönü', { h: selBus.heading }) : null, selBus.lastSeen ? t('son konum {time}', { time: selBus.lastSeen.slice(11, 16) }) : null]
+                    .filter(Boolean)
+                    .join(' · ')
+                : t('Beyaz kutulu işaretler canlı araçlar. Rengi gittiği yönün güzergah rengiyle aynı. Araca dokununca harita onu takip eder.')}
             </T>
             <View style={[styles.legend, { backgroundColor: c.background }]}>
               <Legend color={DIR_COLORS.G} label={shapes.data?.G ? t('{name} kalkışlı', { name: shapes.data.G.stops[0]?.name ?? '' }) : t('Gidiş')} />

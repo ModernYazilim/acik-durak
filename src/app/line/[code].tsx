@@ -82,7 +82,7 @@ export default function LineScreen() {
   // Seçili araç varsa harita ona (duraktan gelindiyse durakla birlikte) yakınlaşır ve hareket ettikçe takip eder.
   // "Tüm güzergah" düğmesi bütün durakları sığdırır.
   const focus: MapFocus | null = selBus
-    ? { key: `${sel}-${selBus.lat.toFixed(4)}-${selBus.lng.toFixed(4)}`, points: fromStop && !view ? [selBus, fromStop] : [selBus], zoom: fromStop && !view ? 17 : 16 }
+    ? { key: `${sel}-${view}`, points: fromStop && !view ? [selBus, fromStop] : [selBus], zoom: fromStop && !view ? 17 : 16, follow: true }
     : view && allStops.length
       ? { key: `all-${view}`, points: allStops, zoom: 15 }
       : null;

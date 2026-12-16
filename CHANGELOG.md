@@ -2,7 +2,15 @@
 
 Bu dosyada her sürümdeki önemli değişiklikler yer alır.
 
-## 1.0.4 (yayınlanmadı)
+## 1.0.5 (yayınlanmadı)
+
+### Düzeltilenler
+
+- Sayfanın içindeki haritalarda (durak, gezi rehberi, vapur ve raylı sistem hatları) parmak haritadayken sayfa kaymıyor, iki parmakla yakınlaştırma ve uzaklaştırma haritaya gidiyor
+- Takip edilen araç varken haritayı elle yakınlaştırıp uzaklaştırınca harita her yenilemede araca geri dönmüyor. Araca tekrar dokununca takip yeniden başlıyor
+- Durak haritası yeni araç geldikçe yeniden sığdırılmıyor, kullanıcının baktığı yer korunuyor
+
+## 1.0.4 (15 Aralık 2026, Android)
 
 ### Değişenler
 

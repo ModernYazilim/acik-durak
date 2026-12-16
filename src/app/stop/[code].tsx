@@ -5,7 +5,7 @@ import { Pressable, RefreshControl, ScrollView, ScrollViewInstance, Share, Style
 import { distanceM } from '@/api/ibb';
 import { getLinesAtStop, getLiveBuses, getRouteShapes, getStopArrivals, getStopInfo, LiveBus, RouteShape } from '@/api/transit';
 import { lineColor } from '@/components/city';
-import { DIR_COLORS, MapFocus, MapMarker, MapView } from '@/components/map-view';
+import { DIR_COLORS, MapFocus, MapMarker, MapView, useMapScrollLock } from '@/components/map-view';
 import { BusPosition, busPosition, stopsAwayText } from '@/lib/approach';
 import { Icon } from '@/components/icon';
 import { Brand, Button, Card, Chevron, Chip, Empty, ErrorBox, Eta, Group, LineBadge, Loading, Row, SectionTitle, T, timeAgo } from '@/components/ui';
@@ -27,6 +27,8 @@ export default function StopScreen() {
   // Listeden ya da haritadan seçilen araç: harita ona ve durağa yakınlaşır
   const [sel, setSel] = useState<string | null>(null);
   const [view, setView] = useState(0); // "Durak" düğmesiyle odak yenilensin diye
+  const [tap, setTap] = useState(0); // aynı araca tekrar dokununca da odak yenilensin diye
+  const lock = useMapScrollLock();
   const scroll = useRef<ScrollViewInstance>(null);
 
   const info = useAsync(async () => {
@@ -100,14 +102,15 @@ export default function StopScreen() {
   }, [buses, stopPos, code, name]);
   const fitBuses = mapMarkers.filter((m) => m.kind === 'bus' && m.fit).length;
   const selected = sel ? buses.find((x) => busId(x.bus) === sel) : undefined;
-  // Seçili araç hareket ettikçe harita onu takip eder
+  // Seçili araç hareket ettikçe harita onu takip eder, kullanıcı haritayı elle oynatınca bırakır
   const focus: MapFocus | null = selected && stopPos
-    ? { key: `${sel}-${selected.bus.lat.toFixed(4)}-${selected.bus.lng.toFixed(4)}`, points: [selected.bus, stopPos], zoom: 17 }
+    ? { key: `${sel}-${tap}`, points: [selected.bus, stopPos], zoom: 17, follow: true }
     : view && stopPos
       ? { key: `stop-${view}`, points: [stopPos, ...mapMarkers.filter((m) => m.kind === 'bus' && m.fit)], zoom: 16 }
       : null;
   const select = (id: string) => {
     setSel(id);
+    setTap((n) => n + 1);
     scroll.current?.scrollTo({ y: 0, animated: true });
   };
   const showStop = () => {
@@ -141,6 +144,7 @@ export default function StopScreen() {
       />
       <ScrollView
         ref={scroll}
+        scrollEnabled={lock.scrollEnabled}
         style={{ backgroundColor: c.background }}
         contentContainerStyle={{ paddingBottom: 40 }}
         refreshControl={<RefreshControl refreshing={false} onRefresh={() => (arrivals.reload(), info.reload())} />}>
@@ -149,11 +153,13 @@ export default function StopScreen() {
             style={{ height: buses.length ? 300 : 200 }}
             center={stopPos ? [stopPos.lat, stopPos.lng] : undefined}
             zoom={16}
-            fit={fitBuses ? `${code}-${filter ?? ''}-${fitBuses}` : undefined}
+            // Araç sayısı değişince yeniden sığdırılmaz, kullanıcının yakınlaştırdığı yer korunur
+            fit={fitBuses ? `${code}-${filter ?? ''}` : undefined}
             markers={mapMarkers}
             selected={sel}
             focus={focus}
             controls
+            onGesture={lock.onGesture}
             locateWith={stopPos ? [stopPos] : undefined}
             buttons={stopPos ? [{ icon: 'stop', label: t('Durağı göster'), onPress: showStop }] : undefined}
             onMarkerPress={(id) => (id.startsWith('b-') ? select(id) : showStop())}

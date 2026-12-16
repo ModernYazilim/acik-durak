@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Steps } from '@/components/guide-step';
 import { Icon } from '@/components/icon';
-import { MapView } from '@/components/map-view';
+import { MapView, useMapScrollLock } from '@/components/map-view';
 import { Brand, Card, Empty, Section, T } from '@/components/ui';
 import { GuideArea, GuideInfo, GUIDES } from '@/constants/guide';
 import { useTheme } from '@/hooks/use-theme';
@@ -28,12 +28,13 @@ export default function GuideDetail() {
 
 function Area({ area }: { area: GuideArea }) {
   const c = useTheme();
+  const lock = useMapScrollLock();
   const num = (pid: string) => area.places.findIndex((p) => p.id === pid) + 1;
   const markers = area.places.map((p, i) => ({ id: p.id, lat: p.lat, lng: p.lng, kind: 'badge' as const, label: String(i + 1), color: area.color, title: pick(p.name) }));
 
   return (
-    <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={{ paddingBottom: 40 }}>
-      <MapView markers={markers} fit={area.id} style={styles.map} controls />
+    <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={{ paddingBottom: 40 }} scrollEnabled={lock.scrollEnabled}>
+      <MapView markers={markers} fit={area.id} style={styles.map} controls onGesture={lock.onGesture} />
 
       <Section title={t('Gezilecek yerler')} first>
         <View style={{ gap: 10, paddingHorizontal: 16 }}>

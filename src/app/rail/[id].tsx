@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { getRailDirections, getRailHeadways, getRailLines, getRailStations, getRailStatuses, getRailTimes, getTravelTimes, RailStation } from '@/api/transit';
-import { MapView } from '@/components/map-view';
+import { MapView, useMapScrollLock } from '@/components/map-view';
 import { Icon } from '@/components/icon';
 import { Brand, Button, Card, Chip, Empty, ErrorBox, LineBadge, Loading, SectionTitle, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
@@ -35,6 +35,7 @@ export default function RailLineScreen() {
   const [pickedDir, setDirId] = useState<number | null>(paramDir ? Number(paramDir) : null);
   const [pickedStation, setStationId] = useState<number | null>(paramStation ? Number(paramStation) : null);
   const [showInfo, setShowInfo] = useState(false);
+  const lock = useMapScrollLock();
   const stationId = pickedStation ?? stations.data?.[0]?.id ?? null;
   // Varsayılan yön: seçili istasyonun varış noktası olmadığı yön
   const stName = stations.data?.find((s) => s.id === stationId)?.name.toLocaleLowerCase('tr-TR') ?? '';
@@ -93,10 +94,11 @@ export default function RailLineScreen() {
           ),
         }}
       />
-      <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={{ paddingBottom: 40 }}>
+      <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={{ paddingBottom: 40 }} scrollEnabled={lock.scrollEnabled}>
         {coords.length ? (
           <MapView
             style={{ height: 220 }}
+            onGesture={lock.onGesture}
             fit
             lines={[{ coords: coords.map((s) => [s.lat, s.lng]), color, width: 5 }]}
             markers={coords.map((s) => ({

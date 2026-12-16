@@ -36,6 +36,7 @@ type Props = {
   fit?: boolean | string; // içerik geldiğinde bir kez sığdır; string verilirse değeri değişince tekrar sığdırır
   user?: { lat: number; lng: number } | null;
   // key değişince harita bu noktalara yakınlaşır (tek nokta ise zoom seviyesine). Varken fit uygulanmaz.
+  // follow açıksa noktalar değiştikçe takip eder, kullanıcı haritaya dokununca takip durur.
   focus?: MapFocus | null;
   selected?: string | null; // öne çıkarılan işaret
   // Sağ alttaki düğmeler. controls açıksa en üstte "Konumum" da olur.
@@ -44,10 +45,12 @@ type Props = {
   locateWith?: LatLng[]; // "Konumum" basılınca kullanıcıyla birlikte ekrana sığdırılacak noktalar (durak gibi)
   onMarkerPress?: (id: string) => void;
   onMoveEnd?: (c: { lat: number; lng: number; zoom: number }) => void;
+  // Harita kaydırılan bir sayfanın içindeyse: parmak haritadayken sayfa kaymasın diye true, kalkınca false
+  onGesture?: (active: boolean) => void;
   style?: StyleProp<ViewStyle>;
 };
 
-export type MapFocus = { key: string; points: LatLng[]; zoom?: number };
+export type MapFocus = { key: string; points: LatLng[]; zoom?: number; follow?: boolean };
 export type MapButton = { icon: IconName; label: string; onPress: () => void };
 
 // Harita yüklenirken beyaz parlama olmasın diye zemin temaya uygun
@@ -69,13 +72,16 @@ html,body,#m{margin:0;height:100%;background:${dark ? MAP_BG.dark : MAP_BG.light
 .tiles{${dark ? 'filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9);' : ''}}
 .leaflet-popup-content{font:13px -apple-system,Roboto,sans-serif}
 </style></head><body><div id="m"></div><script>
-var map=L.map('m',{zoomControl:false,attributionControl:true,preferCanvas:true}).setView([41.015,28.98],11);
+var map=L.map('m',{zoomControl:false,attributionControl:true,preferCanvas:true,bounceAtZoomLimits:false}).setView([41.015,28.98],11);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap',className:'tiles'}).addTo(map);
 var layer=L.layerGroup().addTo(map),userLayer=L.layerGroup().addTo(map);
 // WebView henüz boyut almadan gelen veri bekletilir: sıfır boyutlu haritada sığdırma en uzak zoom'a düşüyor
 var pending=null;
 function sized(){var s=map.getSize();return s.x>0&&s.y>0}
 new ResizeObserver(function(){map.invalidateSize(false);if(pending&&sized()){var p=pending;pending=null;window.setData(p)}}).observe(document.getElementById('m'));
+// Kullanıcı haritayı eliyle oynatınca odak takibi durur, yeni bir seçim ya da düğme gelene kadar harita yerinde kalır
+window._free=false;
+document.getElementById('m').addEventListener('touchstart',function(){window._free=true},{passive:true});
 function post(o){window.ReactNativeWebView.postMessage(JSON.stringify(o))}
 window.onerror=function(m,u,l){post({t:'err',m:String(m)+' @'+l})};
 map.on('moveend',function(){var c=map.getCenter();post({t:'move',lat:c.lat,lng:c.lng,zoom:map.getZoom()})});
@@ -92,13 +98,16 @@ window.setData=function(d){try{
     else{h='<div class="d'+f+'" style="width:'+s+'px;height:'+s+'px;background:'+c+'"></div>'}
     var mk=L.marker([m.lat,m.lng],{icon:L.divIcon({html:h,className:'',iconSize:[0,0]}),zIndexOffset:sel?2000:m.top?1000:m.kind==='bus'?500:0}).addTo(layer);
     if(m.title)mk.bindPopup(esc(m.title));
-    mk.on('click',function(){post({t:'marker',id:m.id})});
+    // Seçili işarete tekrar dokunulursa yeniden ona odaklanılır
+    mk.on('click',function(){if(sel&&window._focus){window._free=false;focusOn(window._focus.points,window._focus.zoom)}post({t:'marker',id:m.id})});
     if(m.fit!==false)b.push(L.latLngBounds([m.lat,m.lng],[m.lat,m.lng]));
   });
   var ck=d.center?JSON.stringify([d.center,d.zoom,d.centerKey]):null;
   // Odak varken sığdırma yapılmaz, kullanıcının seçtiği yer korunur
-  if(d.focus){window._fit=d.fit;if(d.focus.key!==window._fk){window._fk=d.focus.key;focusOn(d.focus.points,d.focus.zoom,!window._shown)}}
-  else if((window._fk=null),d.fit&&b.length&&d.fit!==window._fit){window._fit=d.fit;var all=b[0];b.forEach(function(x){all.extend(x)});map.fitBounds(all,{padding:[30,30],maxZoom:16})}
+  if(d.focus){window._fit=d.fit;window._focus=d.focus;
+    if(d.focus.key!==window._fk){window._fk=d.focus.key;window._free=false;focusOn(d.focus.points,d.focus.zoom,!window._shown)}
+    else if(d.focus.follow&&!window._free)focusOn(d.focus.points,d.focus.zoom)}
+  else if((window._fk=null,window._focus=null),d.fit&&b.length&&d.fit!==window._fit){window._fit=d.fit;var all=b[0];b.forEach(function(x){all.extend(x)});map.fitBounds(all,{padding:[30,30],maxZoom:16})}
   else if(ck&&ck!==window._ck){map.setView(d.center,d.zoom||map.getZoom())}
   if(ck)window._ck=ck;
   window._shown=true;
@@ -117,7 +126,7 @@ window.flyTo=function(lat,lng,z){map.flyTo([lat,lng],z||16)};
 post({t:'ready'});
 </script></body></html>`;
 
-export function MapView({ markers, lines, center, centerKey, zoom, fit, user, focus, selected, buttons, controls, locateWith, onMarkerPress, onMoveEnd, style }: Props) {
+export function MapView({ markers, lines, center, centerKey, zoom, fit, user, focus, selected, buttons, controls, locateWith, onMarkerPress, onMoveEnd, onGesture, style }: Props) {
   const dark = useColorScheme() === 'dark';
   const c = useTheme();
   const ref = useRef<WebView<object>>(null);
@@ -141,7 +150,7 @@ export function MapView({ markers, lines, center, centerKey, zoom, fit, user, fo
     setLocating(false);
     if (!p) return;
     if (!user) setMe(p);
-    run(`window.setUser(${JSON.stringify(p)});window.focusOn(${JSON.stringify([p, ...(locateWith ?? [])])},16)`);
+    run(`window._free=true;window.setUser(${JSON.stringify(p)});window.focusOn(${JSON.stringify([p, ...(locateWith ?? [])])},16)`);
   };
 
 
@@ -161,7 +170,11 @@ export function MapView({ markers, lines, center, centerKey, zoom, fit, user, fo
   };
 
   return (
-    <View style={[styles.wrap, { backgroundColor: dark ? MAP_BG.dark : MAP_BG.light }, style]}>
+    <View
+      style={[styles.wrap, { backgroundColor: dark ? MAP_BG.dark : MAP_BG.light }, style]}
+      onTouchStart={onGesture ? () => onGesture(true) : undefined}
+      onTouchEnd={onGesture ? (e) => e.nativeEvent.touches.length || onGesture(false) : undefined}
+      onTouchCancel={onGesture ? () => onGesture(false) : undefined}>
       <WebView<object>
         ref={ref}
         source={source}
@@ -172,6 +185,8 @@ export function MapView({ markers, lines, center, centerKey, zoom, fit, user, fo
         setSupportMultipleWindows={false}
         // Bazı Android cihazlarda WebView ekran geçişinde GPU tarafında çöküyor, ayrı katmanda çizilince düzeliyor
         androidLayerType="hardware"
+        // Android'de sayfa kaydırması haritadaki sürükleme ve iki parmakla yakınlaştırmayı çalmasın
+        nestedScrollEnabled
         style={[styles.web, { backgroundColor: 'transparent' }]}
       />
       {controls || buttons?.length ? (
@@ -190,6 +205,12 @@ export function MapView({ markers, lines, center, centerKey, zoom, fit, user, fo
       ) : null}
     </View>
   );
+}
+
+/** Haritayı içeren ScrollView'a verilir: parmak haritadayken sayfa kaymaz, iki parmak hareketi haritaya gider. */
+export function useMapScrollLock() {
+  const [scrollEnabled, setScrollEnabled] = useState(true);
+  return { scrollEnabled, onGesture: (active: boolean) => setScrollEnabled(!active) };
 }
 
 function MapFab({ label, onPress, bg, children }: { label: string; onPress: () => void; bg: string; children: React.ReactNode }) {

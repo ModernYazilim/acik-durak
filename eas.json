@@ -33,6 +33,13 @@
       "ios": {
         "ascAppId": "6843184331"
       }
+    },
+    "draft": {
+      "extends": "production",
+      "android": {
+        "track": "production",
+        "releaseStatus": "draft"
+      }
     }
   }
 }

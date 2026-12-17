@@ -33,6 +33,10 @@ on:
         description: Android build'ini EAS sunucusu yerine GitHub makinesinde al (EAS kotası harcamaz)
         type: boolean
         default: false
+      play_draft:
+        description: Android paketini Play'e taslak olarak gönder (yeni izin beyanlarını açmak için, yayına çıkmaz)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -132,6 +136,17 @@ jobs:
           unzip -p "$RUNNER_TEMP/app.aab" base/resources.pb | grep -q google_app_id || { echo "Pakette Firebase ayarı yok"; exit 1; }
           ls -lh "$RUNNER_TEMP/app.aab"
 
+      # Gönderim başarısız olursa paket yeniden build almadan kullanılabilsin
+      - name: Paketi sakla
+        if: steps.plan.outputs.runner_android == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-aab
+          path: ${{ runner.temp }}/app.aab
+          retention-days: 14
+
       - name: Play'e gönderim
         if: steps.plan.outputs.runner_android == 'true' && (github.event_name == 'push' || inputs.submit)
-        run: eas submit --platform android --profile production --path "$RUNNER_TEMP/app.aab" --non-interactive --wait
+        env:
+          PROFILE: ${{ inputs.play_draft && 'draft' || 'production' }}
+        run: eas submit --platform android --profile "$PROFILE" --path "$RUNNER_TEMP/app.aab" --non-interactive --wait

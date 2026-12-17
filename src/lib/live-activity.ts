@@ -3,15 +3,25 @@
 import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 
-import ArrivalActivity from '@/widgets/arrival-activity';
+import type ArrivalActivityType from '@/widgets/arrival-activity';
 import type { ArrivalActivityProps } from '@/widgets/types';
 
-type Inst = NonNullable<ReturnType<typeof ArrivalActivity.start>>;
+// Native modül geç yüklenir: destek olmayan bir build'de uygulama çökmesin
+const ArrivalActivity: typeof ArrivalActivityType | null = (() => {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return require('@/widgets/arrival-activity').default;
+  } catch {
+    return null;
+  }
+})();
+
+type Inst = NonNullable<ReturnType<typeof ArrivalActivityType.start>>;
 let active: { id: string; inst: Inst; props: ArrivalActivityProps } | null = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
-export const canTrackOnLockScreen = Platform.OS === 'ios';
+export const canTrackOnLockScreen = Platform.OS === 'ios' && !!ArrivalActivity;
 
 export function useTrackedId() {
   return useSyncExternalStore(
@@ -26,7 +36,7 @@ export function startTracking(id: string, minutes: number, base: Omit<ArrivalAct
   const now = Date.now();
   const props = { ...base, start: now, at: now + minutes * 60000 };
   try {
-    const inst = ArrivalActivity.start(props, url);
+    const inst = ArrivalActivity?.start(props, url);
     if (inst) active = { id, inst, props };
   } catch {}
   emit();

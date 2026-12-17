@@ -1,15 +1,27 @@
 // Ana ekran widget'ını güncel tutar: uygulama açıkken dakikada bir, kapalıyken arka plan göreviyle (~15 dk).
 // Widget ilk favori durağı gösterir. Favori durak yoksa ev ya da iş adresine bağlı durak kullanılır.
-import * as BackgroundTask from 'expo-background-task';
-import * as TaskManager from 'expo-task-manager';
 import { Platform } from 'react-native';
 
 import { getStopArrivals } from '@/api/transit';
 import { lineColor } from '@/components/city';
 import { t } from '@/i18n';
 import { favTitle, getState, storeReady } from '@/lib/store';
-import StopWidget from '@/widgets/stop-widget';
+import type StopWidgetType from '@/widgets/stop-widget';
 import type { StopWidgetProps } from '@/widgets/types';
+
+// Native modüller geç yüklenir: widget desteği olmayan bir build'de uygulama açılışta çökmesin
+function load<T>(f: () => T): T | null {
+  try {
+    return f();
+  } catch {
+    return null;
+  }
+}
+/* eslint-disable @typescript-eslint/no-require-imports */
+const StopWidget = Platform.OS === 'web' ? null : load(() => require('@/widgets/stop-widget').default as typeof StopWidgetType);
+const BackgroundTask = Platform.OS === 'web' ? null : load(() => require('expo-background-task') as typeof import('expo-background-task'));
+const TaskManager = Platform.OS === 'web' ? null : load(() => require('expo-task-manager') as typeof import('expo-task-manager'));
+/* eslint-enable @typescript-eslint/no-require-imports */
 
 const TASK = 'widget-refresh';
 
@@ -26,7 +38,7 @@ function target(): { code: string; title: string; lines?: string[] } | null {
 const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
 export async function syncWidget() {
-  if (Platform.OS === 'web') return;
+  if (!StopWidget) return;
   try {
     await storeReady();
     const tg = target();
@@ -60,14 +72,17 @@ export async function syncWidget() {
   } catch {}
 }
 
-TaskManager.defineTask(TASK, async () => {
-  await syncWidget();
-  return BackgroundTask.BackgroundTaskResult.Success;
-});
+if (TaskManager && BackgroundTask)
+  load(() =>
+    TaskManager.defineTask(TASK, async () => {
+      await syncWidget();
+      return BackgroundTask.BackgroundTaskResult.Success;
+    }),
+  );
 
 /** Arka planda periyodik güncellemeyi bir kez kaydeder. */
 export async function registerWidgetTask() {
-  if (Platform.OS === 'web') return;
+  if (!TaskManager || !BackgroundTask || !StopWidget) return;
   try {
     if (!(await TaskManager.isTaskRegisteredAsync(TASK))) await BackgroundTask.registerTaskAsync(TASK, { minimumInterval: 15 });
   } catch {}

@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 
 import { distanceM } from '@/api/ibb';
@@ -14,6 +14,7 @@ import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
 import { remindArrival } from '@/components/home-cards';
+import { canTrackOnLockScreen, startTracking, stopTracking, updateTracking, useTrackedId } from '@/lib/live-activity';
 import { openDirections, openItem } from '@/lib/nav';
 import { Favorite, useCity, useStore } from '@/lib/store';
 
@@ -144,6 +145,33 @@ export default function StopScreen() {
 
   const routeNames = useMemo(() => Object.fromEntries((lines.data ?? []).map((l) => [l.code, l.name])), [lines.data]);
 
+  // Kilit ekranında takip edilen otobüs (iOS): yeni tahmin geldikçe sayaç güncellenir
+  const tracked = useTrackedId();
+  const trackedRow = tracked ? rows.find((r) => r.id === tracked) : undefined;
+  const trackedMin = trackedRow?.a.minutes;
+  const trackedAway = trackedRow?.match?.pos.stopsAway;
+  useEffect(() => {
+    if (tracked && trackedMin !== undefined)
+      updateTracking(tracked, trackedMin, trackedAway !== undefined ? stopsAwayText(trackedAway) : '');
+  }, [tracked, trackedMin, trackedAway]);
+  const toggleTrack = () => {
+    if (!selected || !selRow || selRow.a.minutes === undefined) return;
+    if (tracked === sel) return stopTracking();
+    startTracking(
+      sel!,
+      selRow.a.minutes,
+      {
+        line: selected.bus.line,
+        color: DIR_COLORS[selected.pos?.dir ?? selected.bus.direction],
+        stop: name,
+        route: selRow.a.route || routeNames[selected.bus.line] || '',
+        status: selected.pos ? stopsAwayText(selected.pos.stopsAway) : '',
+        label: t('Durak:'),
+      },
+      `acikdurak://stop/${code}`,
+    );
+  };
+
   const fav = getFavorite({ kind: 'stop', code }) as Extract<Favorite, { kind: 'stop' }> | undefined;
 
   const share = () =>
@@ -218,6 +246,13 @@ export default function StopScreen() {
                   {t('Hattı gör')}
                 </T>
               </Pressable>
+              {canTrackOnLockScreen && selRow?.a.minutes !== undefined ? (
+                <Pressable hitSlop={8} style={{ alignSelf: 'flex-start', marginTop: 6 }} onPress={toggleTrack}>
+                  <T size={13} color={c.link} style={{ fontWeight: '600' }}>
+                    {tracked === sel ? t('Kilit ekranı takibini bırak') : t('Kilit ekranında takip et')}
+                  </T>
+                </Pressable>
+              ) : null}
             </View>
             {selRow?.a.minutes !== undefined ? <Eta minutes={selRow.a.minutes} size={30} live /> : null}
             <Pressable hitSlop={10} onPress={showStop} accessibilityLabel={t('Kapat')} style={{ alignSelf: 'flex-start' }}>

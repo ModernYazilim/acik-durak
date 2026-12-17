@@ -105,6 +105,12 @@ const transit: Record<string, string> = {
   '{n} rota': '{n} routes',
   İpuçları: 'Tips',
   'Şehrin bilinen noktalarından toplu taşımayla': 'By public transport from well-known spots',
+  'Durak:': 'Stop:',
+  'Kilit ekranı takibini bırak': 'Stop tracking on Lock Screen',
+  'Kilit ekranında takip et': 'Track on Lock Screen',
+  'Açık Durak': 'Açık Durak',
+  'Bir durağı favorilere ekle, burada yaklaşan otobüsler görünsün': 'Add a stop to favorites to see upcoming buses here',
+  '{time} güncellendi': 'Updated {time}',
 };
 
 export default transit;

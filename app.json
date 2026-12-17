@@ -73,7 +73,23 @@
         }
       ],
       "expo-localization",
-      "@maplibre/maplibre-react-native"
+      "@maplibre/maplibre-react-native",
+      "expo-background-task",
+      [
+        "expo-widgets",
+        {
+          "enableAndroid": true,
+          "widgets": [
+            {
+              "name": "StopWidget",
+              "displayName": "Açık Durak",
+              "description": "Favori durağına yaklaşan otobüsler",
+              "supportedFamilies": ["systemSmall", "systemMedium"],
+              "android": { "targetCellWidth": 3, "targetCellHeight": 2, "minWidth": 180, "minHeight": 110, "resizeMode": "both" }
+            }
+          ]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

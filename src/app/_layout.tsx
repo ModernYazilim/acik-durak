@@ -4,7 +4,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useSegments } from 'expo
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { useColorScheme } from 'react-native';
+import { AppState, useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { Brand } from '@/components/ui';
@@ -16,6 +16,7 @@ import '@/lib/reminders';
 import { openItem } from '@/lib/nav';
 import { trackOpenAndMaybeAsk } from '@/lib/rating';
 import { actions, FavKey, useStore } from '@/lib/store';
+import { registerWidgetTask, syncWidget } from '@/lib/widgets';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -70,6 +71,20 @@ export default function RootLayout() {
       .then((p) => (p.status === 'undetermined' ? Notifications.requestPermissionsAsync() : null))
       .catch(() => {});
   }, [ready, store.onboarded, news, store.cityId]);
+
+  // Ana ekran widget'ı: açılışta, uygulamaya her dönüşte, açıkken dakikada bir ve favoriler değişince güncellenir
+  const firstStop = store.favorites.find((f) => f.kind === 'stop')?.code;
+  useEffect(() => {
+    if (!ready) return;
+    registerWidgetTask();
+    syncWidget();
+    const timer = setInterval(syncWidget, 60000);
+    const sub = AppState.addEventListener('change', (st) => st === 'active' && syncWidget());
+    return () => {
+      clearInterval(timer);
+      sub.remove();
+    };
+  }, [ready, firstStop, store.cityId]);
 
   // Hatırlatıcı bildirimine dokununca ilgili sayfayı aç
   useEffect(() => {

@@ -112,6 +112,28 @@ const transit: Record<string, string> = {
   'Bir durağı favorilere ekle, burada yaklaşan otobüsler görünsün': 'Add a stop to favorites to see upcoming buses here',
   '{time} güncellendi': 'Updated {time}',
   Geliyor: 'Due',
+  // İneceğim durak alarmı
+  'Alarm için ayarlardan konum iznini "Her zaman izin ver" olarak değiştirmelisin.': 'For the alarm, set location access to "Allow all the time" in settings.',
+  'Alarm kurulamadı': 'Could not set the alarm',
+  'Alarmı kapat': 'Turn off alarm',
+  'Arka planda konum': 'Background location',
+  'Ayarları aç': 'Open settings',
+  'Açık Durak, ineceğin durağa yaklaştığını haber verebilmek için uygulama kapalıyken ya da ekran kilitliyken de konumunu kullanır. Konum yalnızca bu alarm açıkken kullanılır, durağa varınca takip kapanır ve konumun telefondan dışarı gönderilmez.':
+    'Açık Durak uses your location even when the app is closed or the screen is locked, so it can tell you when you are close to your stop. Location is only used while this alarm is on, tracking stops when you arrive, and your location never leaves your phone.',
+  'Bu durakta ineceğim, yaklaşınca uyar': 'I get off at this stop, alert me before it',
+  'Bu durağın konumu bulunamadı.': "This stop's location could not be found.",
+  'Burada ineceğim, haber ver': 'Alert me before this stop',
+  'Konum izni gerekli': 'Location permission needed',
+  'Konum servisi başlatılamadı. Konumun açık olduğundan emin olup tekrar dene.': 'Location service could not start. Make sure location is on and try again.',
+  'Yaklaşınca telefon çalacak': 'Your phone will ring when you get close',
+  '{dist} kaldı, yaklaşınca telefon çalacak': '{dist} to go, your phone will ring when you get close',
+  '{stop} durağına yaklaşınca haber vereceğiz': "We'll alert you when you get close to {stop}",
+  '{stop} durağına yaklaşıyorsun': 'You are getting close to {stop}',
+  'İneceğim durak alarmı': 'Get-off alarm',
+  'İneceğim durak alarmını kapat': 'Turn off get-off alarm',
+  'İneceğin durak takip ediliyor': 'Watching for your stop',
+  'İneceğin durak: {stop}': 'Your stop: {stop}',
+  'İnmeye hazırlan': 'Get ready to get off',
 };
 
 export default transit;

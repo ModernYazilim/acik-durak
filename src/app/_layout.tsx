@@ -14,6 +14,7 @@ import { Colors, Display } from '@/constants/theme';
 import { t } from '@/i18n';
 import { listenForeground, logScreen, setDiagnostics, setUserProp, syncTopics } from '@/lib/firebase';
 import '@/lib/reminders';
+import { restoreGetOff } from '@/lib/get-off';
 import { openItem } from '@/lib/nav';
 import { trackOpenAndMaybeAsk } from '@/lib/rating';
 import { actions, FavKey, useStore } from '@/lib/store';
@@ -81,6 +82,7 @@ export default function RootLayout() {
   useEffect(() => {
     if (!ready) return;
     registerWidgetTask();
+    restoreGetOff();
     syncWidget();
     const timer = setInterval(syncWidget, 60000);
     const sub = AppState.addEventListener('change', (st) => st === 'active' && syncWidget());

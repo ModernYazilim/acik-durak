@@ -8,6 +8,7 @@ import { getLinesAtStop, getLiveBuses, getRouteShapes, getStopArrivals, getStopI
 import { lineColor } from '@/components/city';
 import { DIR_COLORS, MapFocus, MapLine, MapMarker, MapView } from '@/components/map-view';
 import { BusPosition, busPosition, pathToStop, stopsAwayText } from '@/lib/approach';
+import { GetOffButton } from '@/components/get-off';
 import { Icon } from '@/components/icon';
 import { Brand, Button, Card, Chevron, Chip, Empty, ErrorBox, Eta, Group, LineBadge, Loading, Row, SectionTitle, T, timeAgo } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
@@ -273,6 +274,11 @@ export default function StopScreen() {
             <Button title={t('Yol tarifi')} onPress={() => openDirections({ lat: info.data!.lat!, lng: info.data!.lng!, label: name })} color={Brand.blue} />
           ) : null}
         </View>
+        {info.data?.lat && info.data.lng ? (
+          <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
+            <GetOffButton stop={{ code, name, lat: info.data.lat, lng: info.data.lng }} />
+          </View>
+        ) : null}
 
         {city.has.liveBuses && live.data ? (
           <T dim size={12} style={{ paddingHorizontal: 16, paddingBottom: 4 }}>

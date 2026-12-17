@@ -46,6 +46,7 @@
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
+      "./plugins/notification-color",
       "expo-router",
       [
         "./plugins/display-name",

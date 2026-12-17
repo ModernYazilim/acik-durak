@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { AppState, useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Brand } from '@/components/ui';
 import { UpdateGate } from '@/components/update-gate';
@@ -40,6 +41,9 @@ export default function RootLayout() {
   // Yazı tipi yüklenemezse sistem yazı tipiyle devam edilir
   const ready = store.ready && (fontsLoaded || !!fontError);
   const hero = Colors[scheme === 'dark' ? 'dark' : 'light'].hero;
+  // Android'de içerik telefonun gezinme tuşlarının altına taşmasın: sekmeler dışındaki bütün sayfalar alttaki sistem çubuğunun üstünde biter
+  const bottom = useSafeAreaInsets().bottom;
+  const bg = Colors[scheme === 'dark' ? 'dark' : 'light'].background;
 
   useEffect(() => {
     if (!ready) return;
@@ -120,8 +124,9 @@ export default function RootLayout() {
             headerTintColor: '#fff',
             headerTitleStyle: { fontFamily: Display.bold, fontSize: 21 },
             headerShadowVisible: false,
+            contentStyle: { paddingBottom: bottom, backgroundColor: bg },
           })}>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false, contentStyle: { paddingBottom: 0, backgroundColor: bg } }} />
           <Stack.Screen name="stop/[code]" options={() => ({ title: t('Durak') })} />
           <Stack.Screen name="line/[code]" options={() => ({ title: t('Hat') })} />
           <Stack.Screen name="rail/[id]" options={() => ({ title: t('Raylı sistem') })} />
@@ -135,7 +140,7 @@ export default function RootLayout() {
           <Stack.Screen name="favorites" options={() => ({ title: t('Favorilerim') })} />
           <Stack.Screen name="favorite-edit" options={() => ({ title: t('Favoriyi düzenle'), presentation: 'modal' })} />
           <Stack.Screen name="reminders" options={() => ({ title: t('Hatırlatıcılar') })} />
-          <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
+          <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false, contentStyle: { paddingBottom: 0, backgroundColor: bg } }} />
           <Stack.Screen name="place-picker" options={() => ({ title: t('Konum seç') })} />
           <Stack.Screen name="guide/index" options={() => ({ title: t('Gezi rehberi') })} />
           <Stack.Screen name="guide/[id]" options={() => ({ title: t('Gezi rehberi') })} />

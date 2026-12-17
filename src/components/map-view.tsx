@@ -15,6 +15,8 @@ export * from '@/components/map-common';
 const STYLE = { light: 'https://tiles.openfreemap.org/styles/positron', dark: 'https://tiles.openfreemap.org/styles/dark' };
 const ISTANBUL: LatLng = { lat: 41.015, lng: 28.98 };
 const TILE = 512;
+// Ekranlar zoom değerlerini Leaflet ölçeğinde (256 piksellik karo) verir. MapLibre'de aynı görüntü bir seviye aşağıdadır.
+const Z = 1;
 const now = () => Date.now();
 
 const finite = (p: LatLng | null | undefined): p is LatLng => !!p && Number.isFinite(p.lat) && Number.isFinite(p.lng);
@@ -129,7 +131,7 @@ export function MapView({
     const p = pts.filter(finite);
     if (!p.length || !cam.current) return;
     const { w, h } = size.current;
-    const f = p.length === 1 ? { center: p[0], zoom: maxZoom } : frame(p, w, h - insetBottom, pad, maxZoom);
+    const f = p.length === 1 ? { center: p[0], zoom: maxZoom - Z } : frame(p, w, h - insetBottom, pad, maxZoom - Z);
     const opts = { center: [f.center.lng, f.center.lat] as [number, number], zoom: f.zoom, padding: { top: 0, left: 0, right: 0, bottom: insetBottom } };
     if (animate) cam.current.easeTo({ ...opts, duration: 600 });
     else cam.current.jumpTo(opts);
@@ -163,7 +165,7 @@ export function MapView({
       if (fitKey && fitPoints.length && fitKey !== s.fit) {
         s.fit = fitKey;
         move(fitPoints, 16, 30, s.shown);
-      } else if (center && ck !== s.ck) move([{ lat: center[0], lng: center[1] }], zoom ?? s.zoom, 0, s.shown);
+      } else if (center && ck !== s.ck) move([{ lat: center[0], lng: center[1] }], zoom ?? s.zoom + Z, 0, s.shown);
     }
     if (ck) s.ck = ck;
     s.shown = true;
@@ -196,7 +198,7 @@ export function MapView({
   const onRegionDidChange = (e: NativeSyntheticEvent<ViewStateChangeEvent>) => {
     const [lng, lat] = e.nativeEvent.center;
     st.current.zoom = e.nativeEvent.zoom;
-    onMoveEnd?.({ lat, lng, zoom: e.nativeEvent.zoom });
+    onMoveEnd?.({ lat, lng, zoom: e.nativeEvent.zoom + Z });
   };
   const onLayout = (e: LayoutChangeEvent) => {
     size.current = { w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height };
@@ -229,7 +231,7 @@ export function MapView({
         onRegionWillChange={onRegionWillChange}
         onRegionDidChange={onRegionDidChange}
         onPress={() => now() - st.current.pressAt > 400 && setPopup(null)}>
-        <Camera ref={cam} initialViewState={{ center: [start.lng, start.lat], zoom: center ? (zoom ?? 15) : 11 }} />
+        <Camera ref={cam} initialViewState={{ center: [start.lng, start.lat], zoom: (center ? (zoom ?? 15) : 11) - Z }} />
         {(lines ?? []).map((l, i) => (
           <GeoJSONSource
             key={`l${i}`}

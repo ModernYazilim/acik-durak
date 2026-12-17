@@ -72,7 +72,8 @@
           "color": "#E3141E"
         }
       ],
-      "expo-localization"
+      "expo-localization",
+      "@maplibre/maplibre-react-native"
     ],
     "experiments": {
       "typedRoutes": true,

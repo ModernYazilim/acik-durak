@@ -26,7 +26,6 @@ async function ensurePermission() {
         vibrationPattern: [0, 250, 150, 250],
         enableVibrate: true,
         showBadge: false,
-        sound: 'default',
         lightColor: '#E3141E',
       });
       channelReady = true;

@@ -63,7 +63,6 @@ async function channel() {
       importance: 6, // AndroidImportance.HIGH
       vibrationPattern: [0, 600, 250, 600, 250, 600],
       enableVibrate: true,
-      sound: 'default',
       lightColor: '#E3141E',
     });
   } catch {}

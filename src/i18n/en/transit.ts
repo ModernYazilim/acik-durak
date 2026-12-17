@@ -111,6 +111,7 @@ const transit: Record<string, string> = {
   'Açık Durak': 'Açık Durak',
   'Bir durağı favorilere ekle, burada yaklaşan otobüsler görünsün': 'Add a stop to favorites to see upcoming buses here',
   '{time} güncellendi': 'Updated {time}',
+  Geliyor: 'Due',
 };
 
 export default transit;

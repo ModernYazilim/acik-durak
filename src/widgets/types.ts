@@ -10,6 +10,8 @@ export type StopWidgetProps = {
   updated: number; // verinin alındığı an (ms)
   empty: string; // satır yoksa gösterilecek metin
   unit?: string; // dakika kısaltması (dk, min)
+  due?: string; // süresi dolan araç için yazı ("Geliyor")
+  icon?: string; // otobüs ikonunun dosya adresi (Android widget'ı paket içi resme erişemez)
   updatedLabel: string; // "14:05 güncellendi" gibi
 };
 

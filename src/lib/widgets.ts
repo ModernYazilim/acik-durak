@@ -1,5 +1,7 @@
 // Ana ekran widget'ını güncel tutar: uygulama açıkken dakikada bir, kapalıyken arka plan göreviyle (~15 dk).
 // Widget ilk favori durağı gösterir. Favori durak yoksa ev ya da iş adresine bağlı durak kullanılır.
+import { Asset } from 'expo-asset';
+import { File } from 'expo-file-system';
 import { Platform } from 'react-native';
 
 import { getStopArrivals } from '@/api/transit';
@@ -22,9 +24,27 @@ function load<T>(f: () => T): T | null {
 const StopWidget = Platform.OS === 'web' ? null : load(() => require('@/widgets/stop-widget').default as typeof StopWidgetType);
 const BackgroundTask = Platform.OS === 'web' ? null : load(() => require('expo-background-task') as typeof import('expo-background-task'));
 const TaskManager = Platform.OS === 'web' ? null : load(() => require('expo-task-manager') as typeof import('expo-task-manager'));
+const widgetsDir = Platform.OS === 'android' ? load(() => (require('expo-widgets') as typeof import('expo-widgets')).widgetsDirectory) : null;
+const BUS_ICON = require('../../assets/images/widget-bus.png');
 /* eslint-enable @typescript-eslint/no-require-imports */
 
 const TASK = 'widget-refresh';
+
+// Android widget'ı paket içindeki resimlere erişemez: otobüs ikonu bir kez widget klasörüne kopyalanır
+let iconUri: string | undefined;
+async function busIcon() {
+  if (iconUri || !widgetsDir) return iconUri;
+  try {
+    const dest = new File(`file://${widgetsDir.replace(/^file:\/*/, '/')}`, 'bus.png');
+    if (!dest.exists) {
+      const a = await Asset.fromModule(BUS_ICON).downloadAsync();
+      if (!a.localUri) return undefined;
+      new File(a.localUri).copy(dest);
+    }
+    iconUri = dest.uri;
+  } catch {}
+  return iconUri;
+}
 
 function target(): { code: string; title: string; lines?: string[] } | null {
   const s = getState();
@@ -45,7 +65,7 @@ export async function syncWidget() {
     const tg = target();
     const now = Date.now();
     if (!tg) {
-      StopWidget.updateSnapshot({ title: t('Açık Durak'), code: '', rows: [], updated: now, empty: t('Bir durağı favorilere ekle, burada yaklaşan otobüsler görünsün'), updatedLabel: '' });
+      StopWidget.updateSnapshot({ title: t('Açık Durak'), icon: await busIcon(), code: '', rows: [], updated: now, empty: t('Bir durağı favorilere ekle, burada yaklaşan otobüsler görünsün'), updatedLabel: '' });
       return;
     }
     const res = await getStopArrivals(tg.code);
@@ -60,6 +80,8 @@ export async function syncWidget() {
       updated: now,
       empty: t('Şu an yaklaşan otobüs yok'),
       unit: t('dk'),
+      due: t('Geliyor'),
+      icon: await busIcon(),
       updatedLabel: t('{time} güncellendi', { time: hhmm(new Date(now)) }),
     };
     if (Platform.OS === 'ios') {

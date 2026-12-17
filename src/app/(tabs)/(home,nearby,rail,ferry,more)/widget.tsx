@@ -80,7 +80,7 @@ export default function WidgetGuide() {
         </View>
       ) : null}
 
-      <Section title={canPin ? t('Ya da elle ekle') : t('Nasıl eklenir')}>
+      <Section title={canPin && count === 0 ? t('Ya da elle ekle') : t('Nasıl eklenir')}>
         <Group>
           {steps.map((s, i) => (
             <View key={i} style={styles.step}>

@@ -2,7 +2,23 @@
 
 Bu dosyada her sürümdeki önemli değişiklikler yer alır.
 
-## 1.0.5 (yayınlanmadı)
+## 1.1.0 (yayınlanmadı)
+
+### Eklenenler
+
+- Yeni harita: daha akıcı, telefonun kendi harita motoruyla çiziliyor. Açık ve koyu temaya uygun
+- Durak ve Yakınımda sayfaları tam ekran harita ve alttan açılan panelle yenilendi. Panel yukarı çekilip indirilebiliyor
+- Haritadaki otobüsler konum değiştirince kayarak ilerliyor, gittiği yönü gösteren okla çiziliyor
+- Seçilen otobüsün durağa kadar izleyeceği yol ve aradaki duraklar haritada işaretleniyor
+- Ana sayfadaki favori duraklarda hat başına büyük geri sayım kutuları
+- Ana ekran widget'ı: favori durağa yaklaşan otobüsler, hat rozetleri ve kalan dakikalar
+- İneceğim durak alarmı: hat ya da durak sayfasından durak seçiliyor, durağa yaklaşınca telefon çalıyor ve titriyor. Konum yalnızca alarm açıkken kullanılıyor
+- iPhone'da kilit ekranında otobüs takibi (Live Activity)
+
+### Değişenler
+
+- Durak, hat ve diğer sayfalar açıldığı sekmenin içinde açılıyor, alt menü her sayfada görünüyor
+- Sayfalar telefonun alttaki gezinme tuşlarının altında kalmıyor
 
 ### Düzeltilenler
 

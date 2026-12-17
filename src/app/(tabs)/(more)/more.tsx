@@ -1,6 +1,6 @@
 import { Href, router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 import { getTrafficIndex } from '@/api/transit';
 import { Icon, IconName } from '@/components/icon';
@@ -20,6 +20,9 @@ const links = (city: City): MenuLink[] => [
     ? [{ title: t('Gezi rehberi'), sub: t('Popüler yerler, gezi rotaları ve toplu taşımayla nasıl gidileceği'), href: '/guide' as Href, icon: 'guide' as IconName, color: '#B23A2E' }]
     : []),
   { title: t('Favorilerim'), sub: t('Sırala, yeniden adlandır, durakta görünecek hatları seç'), href: '/favorites', icon: 'star', color: Brand.orange },
+  ...(Platform.OS === 'web'
+    ? []
+    : [{ title: t("Ana ekran widget'ı"), sub: t('Favori durağını ana ekrana koy, otobüsleri uygulamayı açmadan gör'), href: '/widget' as Href, icon: 'widget' as IconName, color: Brand.navy }]),
   { title: t('Hatırlatıcılar'), sub: t('Kurulu sefer hatırlatıcıları'), href: '/reminders', icon: 'alarm', color: Brand.red },
   { title: t('Duyurular'), sub: t('{op} güzergah değişiklikleri ve sefer duyuruları', { op: city.busOperator }), href: '/announcements', icon: 'megaphone', color: Brand.blue, needs: 'busAnnouncements' },
   { title: city.id === 'istanbul' ? t('İSPARK otoparkları') : t('Otoparklar'), sub: t('Anlık boş yer sayısı, ücret ve çalışma saatleri'), href: '/parking', icon: 'parking', color: '#6A1B9A', needs: 'parking' },

@@ -12,6 +12,7 @@ Bu dosyada her sürümdeki önemli değişiklikler yer alır.
 - Seçilen otobüsün durağa kadar izleyeceği yol ve aradaki duraklar haritada işaretleniyor
 - Ana sayfadaki favori duraklarda hat başına büyük geri sayım kutuları
 - Ana ekran widget'ı: favori durağa yaklaşan otobüsler, hat rozetleri ve kalan dakikalar
+- Widget tanıtım sayfası: canlı önizleme, Android'de tek dokunuşla ana ekrana ekleme, iPhone ve Android için adım adım tarif. Ana sayfada ve Daha fazla menüsünde bağlantısı var
 - İneceğim durak alarmı: hat ya da durak sayfasından durak seçiliyor, durağa yaklaşınca telefon çalıyor ve titriyor. Konum yalnızca alarm açıkken kullanılıyor
 - iPhone'da kilit ekranında otobüs takibi (Live Activity)
 

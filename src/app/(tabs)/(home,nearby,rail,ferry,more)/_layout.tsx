@@ -45,6 +45,7 @@ export default function TabStack() {
       <Stack.Screen name="profile" options={() => ({ title: t('Profil ve ayarlar') })} />
       <Stack.Screen name="favorites" options={() => ({ title: t('Favorilerim') })} />
       <Stack.Screen name="reminders" options={() => ({ title: t('Hatırlatıcılar') })} />
+      <Stack.Screen name="widget" options={() => ({ title: t("Ana ekran widget'ı") })} />
       <Stack.Screen name="guide/index" options={() => ({ title: t('Gezi rehberi') })} />
       <Stack.Screen name="guide/[id]" options={() => ({ title: t('Gezi rehberi') })} />
     </Stack>

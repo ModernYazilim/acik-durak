@@ -46,7 +46,8 @@ async function busIcon() {
   return iconUri;
 }
 
-function target(): { code: string; title: string; lines?: string[] } | null {
+/** Widget'ta görünen durak: seçili şehirdeki ilk favori durak, yoksa ev ya da iş durağı. */
+export function widgetTarget(): { code: string; title: string; lines?: string[] } | null {
   const s = getState();
   const city = s.city ?? DEFAULT_CITY;
   const fav = s.favorites.find((f) => f.kind === 'stop' && (f.city ?? DEFAULT_CITY) === city);
@@ -62,7 +63,7 @@ export async function syncWidget() {
   if (!StopWidget) return;
   try {
     await storeReady();
-    const tg = target();
+    const tg = widgetTarget();
     const now = Date.now();
     if (!tg) {
       StopWidget.updateSnapshot({ title: t('Açık Durak'), icon: await busIcon(), code: '', rows: [], updated: now, empty: t('Bir durağı favorilere ekle, burada yaklaşan otobüsler görünsün'), updatedLabel: '' });

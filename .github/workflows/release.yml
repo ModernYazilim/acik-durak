@@ -5,6 +5,10 @@
 #
 # Hangi platformların yayınlanacağı STORE_PLATFORMS değişkeninden gelir (android, ios ya da all).
 # iOS build'i App Store Connect'e (TestFlight) yüklenir, incelemeye gönderme App Store Connect'ten yapılır.
+#
+# Android build'i istenirse EAS sunucusu yerine bu GitHub makinesinde alınır (eas build --local): EAS build
+# kotası bittiğinde kullanılır. İmza anahtarı yine EAS'tan gelir, paket eas submit ile Play'e gönderilir.
+# Elle başlatırken "android_on_runner" seçilir, prod push'unda ANDROID_BUILD_ON_RUNNER=true değişkeni bakılır.
 name: Store yayını
 
 on:
@@ -25,6 +29,10 @@ on:
         description: Yeni build almadan, bitmiş bir EAS build'ini mağazaya gönder (build ID). iOS build'i için platform ios seçilmeli
         type: string
         default: ''
+      android_on_runner:
+        description: Android build'ini EAS sunucusu yerine GitHub makinesinde al (EAS kotası harcamaz)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -37,7 +45,7 @@ jobs:
   release:
     if: vars.STORE_RELEASE == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 75
     # "production" ortamında onaylayıcı tanımlı, yayın onaydan sonra başlar.
     environment: production
     steps:
@@ -66,13 +74,55 @@ jobs:
           PLATFORM: ${{ inputs.platform == 'ios' && 'ios' || 'android' }}
         run: eas submit --platform "$PLATFORM" --profile production --id "$BUILD_ID" --non-interactive --wait
 
-      # Build EAS sunucularında alınır. Gönderim açıksa bitince mağazaya otomatik yüklenir.
-      - name: Build ve mağazaya gönderim
+      # Hangi platform nerede derlenecek: EAS sunucusu ya da bu makine (yalnızca Android)
+      - name: Yayın planı
+        id: plan
         if: inputs.build_id == ''
         env:
           PLATFORM: ${{ inputs.platform || vars.STORE_PLATFORMS || 'android' }}
+          ON_RUNNER: ${{ inputs.android_on_runner || vars.ANDROID_BUILD_ON_RUNNER == 'true' }}
+        run: |
+          eas_platform="$PLATFORM"
+          runner_android=false
+          if [ "$ON_RUNNER" = "true" ]; then
+            case "$PLATFORM" in
+              android) eas_platform=""; runner_android=true ;;
+              all) eas_platform=ios; runner_android=true ;;
+            esac
+          fi
+          echo "eas_platform=$eas_platform" >> "$GITHUB_OUTPUT"
+          echo "runner_android=$runner_android" >> "$GITHUB_OUTPUT"
+          echo "EAS sunucusunda: ${eas_platform:-yok}, bu makinede Android: $runner_android"
+
+      # Build EAS sunucularında alınır. Gönderim açıksa bitince mağazaya otomatik yüklenir.
+      - name: Build ve mağazaya gönderim
+        if: inputs.build_id == '' && steps.plan.outputs.eas_platform != ''
+        env:
+          PLATFORM: ${{ steps.plan.outputs.eas_platform }}
           SUBMIT: ${{ github.event_name == 'push' || inputs.submit }}
         run: |
           args=(--platform "$PLATFORM" --profile production --non-interactive --no-wait)
           if [ "$SUBMIT" = "true" ]; then args+=(--auto-submit); fi
           eas build "${args[@]}"
+
+      - name: Java (Android build'i için)
+        if: steps.plan.outputs.runner_android == 'true'
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Android build'i bu makinede
+        if: steps.plan.outputs.runner_android == 'true'
+        run: eas build --platform android --profile production --local --non-interactive --output "$RUNNER_TEMP/app.aab"
+
+      # Firebase ayarları EAS ortam değişkeninden gelir. Gelmezse uygulama sessizce Firebase'siz derlenir, bu yayınlanmasın.
+      - name: Paket kontrolü
+        if: steps.plan.outputs.runner_android == 'true'
+        run: |
+          unzip -p "$RUNNER_TEMP/app.aab" base/resources.pb | grep -q google_app_id || { echo "Pakette Firebase ayarı yok"; exit 1; }
+          ls -lh "$RUNNER_TEMP/app.aab"
+
+      - name: Play'e gönderim
+        if: steps.plan.outputs.runner_android == 'true' && (github.event_name == 'push' || inputs.submit)
+        run: eas submit --platform android --profile production --path "$RUNNER_TEMP/app.aab" --non-interactive --wait

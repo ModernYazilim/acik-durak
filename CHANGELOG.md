@@ -2,7 +2,32 @@
 
 Bu dosyada her sürümdeki önemli değişiklikler yer alır.
 
-## 1.0.4 (yayınlanmadı)
+## 1.1.0 (yayınlanmadı)
+
+### Eklenenler
+
+- Yeni harita: daha akıcı, telefonun kendi harita motoruyla çiziliyor. Açık ve koyu temaya uygun
+- Durak ve Yakınımda sayfaları tam ekran harita ve alttan açılan panelle yenilendi. Panel yukarı çekilip indirilebiliyor
+- Haritadaki otobüsler konum değiştirince kayarak ilerliyor, gittiği yönü gösteren okla çiziliyor
+- Seçilen otobüsün durağa kadar izleyeceği yol ve aradaki duraklar haritada işaretleniyor
+- Ana sayfadaki favori duraklarda hat başına büyük geri sayım kutuları
+- Ana ekran widget'ı: favori durağa yaklaşan otobüsler, hat rozetleri ve kalan dakikalar
+- Widget tanıtım sayfası: canlı önizleme, Android'de tek dokunuşla ana ekrana ekleme, iPhone ve Android için adım adım tarif. Ana sayfada ve Daha fazla menüsünde bağlantısı var
+- İneceğim durak alarmı: hat ya da durak sayfasından durak seçiliyor, durağa yaklaşınca telefon çalıyor ve titriyor. Konum yalnızca alarm açıkken kullanılıyor
+- iPhone'da kilit ekranında otobüs takibi (Live Activity)
+
+### Değişenler
+
+- Durak, hat ve diğer sayfalar açıldığı sekmenin içinde açılıyor, alt menü her sayfada görünüyor
+- Sayfalar telefonun alttaki gezinme tuşlarının altında kalmıyor
+
+### Düzeltilenler
+
+- Sayfanın içindeki haritalarda (durak, gezi rehberi, vapur ve raylı sistem hatları) parmak haritadayken sayfa kaymıyor, iki parmakla yakınlaştırma ve uzaklaştırma haritaya gidiyor
+- Takip edilen araç varken haritayı elle yakınlaştırıp uzaklaştırınca harita her yenilemede araca geri dönmüyor. Araca tekrar dokununca takip yeniden başlıyor
+- Durak haritası yeni araç geldikçe yeniden sığdırılmıyor, kullanıcının baktığı yer korunuyor
+
+## 1.0.4 (15 Aralık 2026, Android)
 
 ### Değişenler
 

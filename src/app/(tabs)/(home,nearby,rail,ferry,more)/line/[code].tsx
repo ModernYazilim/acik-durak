@@ -4,6 +4,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-n
 
 import { getLineAlerts, getLineMeta, getLineNotes, getLiveBuses, getRouteShapes, getRouteStops, getRouteVariants, getTimetable } from '@/api/transit';
 import { lineColor } from '@/components/city';
+import { GetOffBanner, GetOffIcon } from '@/components/get-off';
 import { DIR_COLORS, MapButton, MapFocus, MapLine, MapMarker, MapView } from '@/components/map-view';
 import { Icon } from '@/components/icon';
 import { Brand, Card, Chip, Empty, ErrorBox, LineBadge, Loading, Row, SectionTitle, Separator, T, timeAgo } from '@/components/ui';
@@ -82,7 +83,7 @@ export default function LineScreen() {
   // Seçili araç varsa harita ona (duraktan gelindiyse durakla birlikte) yakınlaşır ve hareket ettikçe takip eder.
   // "Tüm güzergah" düğmesi bütün durakları sığdırır.
   const focus: MapFocus | null = selBus
-    ? { key: `${sel}-${selBus.lat.toFixed(4)}-${selBus.lng.toFixed(4)}`, points: fromStop && !view ? [selBus, fromStop] : [selBus], zoom: fromStop && !view ? 17 : 16 }
+    ? { key: `${sel}-${view}`, points: fromStop && !view ? [selBus, fromStop] : [selBus], zoom: fromStop && !view ? 17 : 16, follow: true }
     : view && allStops.length
       ? { key: `all-${view}`, points: allStops, zoom: 15 }
       : null;
@@ -201,6 +202,7 @@ export default function LineScreen() {
                 <Chip key={i} label={dirTitle(i)} active={dir === i} onPress={() => setDir(i)} color={i === 0 ? Brand.red : Brand.blue} />
               ))}
             </ScrollView>
+            <GetOffBanner />
             {stops.loading && !stops.data ? <Loading /> : null}
             <ErrorBox error={stops.error} onRetry={stops.reload} />
             {currentDir?.stops.map((s, i) => {
@@ -218,6 +220,7 @@ export default function LineScreen() {
                     }
                     title={`${s.order}. ${s.name}`}
                     subtitle={[s.district, buses ? t('Yakında: {list}', { list: buses.join(', ') }) : ''].filter(Boolean).join(' · ') || t('Durak {code}', { code: s.code })}
+                    right={<GetOffIcon stop={{ code: s.code, name: s.name }} line={code} />}
                     style={{ paddingVertical: 6 }}
                   />
                 </View>

@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { FlatList, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { getAllStops, search, SearchItem } from '@/api/transit';
 import { lineColor } from '@/components/city';
 import { FavIcon, favSubtitle } from '@/components/fav-icon';
 import { FavFerryRow, FavLineRow, FavStationCard, FavStopCard, NearestStopCard, PlaceCard, PlaceStopCard } from '@/components/home-cards';
 import { Icon } from '@/components/icon';
+import { WidgetTipCard } from '@/components/widget-promo';
 import { Avatar, Brand, Card, Chevron, Empty, ErrorBox, Group, Hero, IconTile, LineBadge, Loading, Row, Section, Separator, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { GUIDES } from '@/constants/guide';
@@ -219,6 +220,8 @@ export default function Home() {
               </>
             )}
           </Section>
+
+          {favStops.size > 0 && Platform.OS !== 'web' ? <WidgetTipCard /> : null}
 
           {settings.showRecents && recents.length > 0 ? (
             <Section

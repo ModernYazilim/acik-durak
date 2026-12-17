@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { getFerryTimetable, locatePiers } from '@/api/transit';
 import { PIERS } from '@/api/ferry-piers';
-import { MapView } from '@/components/map-view';
+import { MapView, useMapScrollLock } from '@/components/map-view';
 import { Icon } from '@/components/icon';
 import { Brand, Card, Chip, Empty, ErrorBox, Loading, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
@@ -34,6 +34,7 @@ export default function FerryLine() {
   const [idx, setIdx] = useState(0);
   const [dir, setDir] = useState<string | null>(null);
   const [day, setDay] = useState<string>(todayType);
+  const lock = useMapScrollLock();
   const { isFavorite, toggleFavorite, addRecent } = useStore();
   const fav = isFavorite({ kind: 'ferry', code: path });
   useEffect(() => {
@@ -83,7 +84,7 @@ export default function FerryLine() {
           ),
         }}
       />
-      <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={{ paddingBottom: 40 }}>
+      <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={{ paddingBottom: 40 }} scrollEnabled={lock.scrollEnabled}>
         {tables.loading && !tables.data ? <Loading /> : null}
         <View style={{ padding: 16 }}>
           <ErrorBox error={tables.error} onRetry={tables.reload} />
@@ -92,6 +93,7 @@ export default function FerryLine() {
           <View style={[styles.map, { borderColor: c.border }]}>
             <MapView
               style={{ flex: 1 }}
+              onGesture={lock.onGesture}
               fit={route.map((p) => p.name).join('|')}
               lines={[{ coords: route.map((p) => [p.lat, p.lng] as [number, number]), color: Brand.ferry, width: 4, dashed: true }]}
               markers={route.map((p, i) => ({

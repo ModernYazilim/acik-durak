@@ -112,11 +112,20 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      # Yerel build EAS'taki gizli dosya değişkenlerini okuyamaz, Firebase ayarları GitHub secret'ından yazılır
       - name: Android build'i bu makinede
         if: steps.plan.outputs.runner_android == 'true'
-        run: eas build --platform android --profile production --local --non-interactive --output "$RUNNER_TEMP/app.aab"
+        env:
+          GOOGLE_SERVICES_JSON_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
+          GOOGLE_SERVICE_INFO_PLIST_B64: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_B64 }}
+        run: |
+          echo "$GOOGLE_SERVICES_JSON_B64" | base64 -d > "$RUNNER_TEMP/google-services.json"
+          echo "$GOOGLE_SERVICE_INFO_PLIST_B64" | base64 -d > "$RUNNER_TEMP/GoogleService-Info.plist"
+          export GOOGLE_SERVICES_JSON="$RUNNER_TEMP/google-services.json"
+          export GOOGLE_SERVICE_INFO_PLIST="$RUNNER_TEMP/GoogleService-Info.plist"
+          eas build --platform android --profile production --local --non-interactive --output "$RUNNER_TEMP/app.aab"
 
-      # Firebase ayarları EAS ortam değişkeninden gelir. Gelmezse uygulama sessizce Firebase'siz derlenir, bu yayınlanmasın.
+      # Firebase ayarları gelmezse uygulama sessizce Firebase'siz derlenir, bu yayınlanmasın.
       - name: Paket kontrolü
         if: steps.plan.outputs.runner_android == 'true'
         run: |

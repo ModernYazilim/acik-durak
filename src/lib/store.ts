@@ -139,6 +139,9 @@ function load() {
 }
 load();
 
+/** Kayıtlı veriler yüklenince biten söz (ekran dışından, ör. arka plan görevinden okumak için). */
+export const storeReady = () => load();
+
 /** Eski sürümde profilin kökünde duran ev/iş adresini İstanbul'un adresi olarak taşır. */
 function migratePlaces(p: Profile | null): Profile | null {
   if (!p || (!p.home && !p.work)) return p;

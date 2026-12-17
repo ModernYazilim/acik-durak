@@ -21,6 +21,59 @@ const finite = (p: LatLng | null | undefined): p is LatLng => !!p && Number.isFi
 const mercY = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
 const latOf = (y: number) => ((Math.atan(Math.exp(y)) - Math.PI / 4) * 360) / Math.PI;
 
+const rad = (d: number) => (d * Math.PI) / 180;
+const distM = (a: LatLng, b: LatLng) => {
+  const x = rad(b.lng - a.lng) * Math.cos(rad((a.lat + b.lat) / 2));
+  return Math.hypot(x, rad(b.lat - a.lat)) * 6371000;
+};
+const bearingOf = (a: LatLng, b: LatLng) => {
+  const y = Math.sin(rad(b.lng - a.lng)) * Math.cos(rad(b.lat));
+  const x = Math.cos(rad(a.lat)) * Math.sin(rad(b.lat)) - Math.sin(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.cos(rad(b.lng - a.lng));
+  return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+};
+
+type Shown = LatLng & { b?: number };
+const GLIDE_MS = 1500;
+
+/**
+ * Araçlar yeni konumlarına zıplamak yerine kayarak gider. Hareket yönü de son iki konumdan çıkarılır.
+ * Çok uzağa sıçrayan (veri hatası ya da yeni sefer) araç doğrudan yerine konur.
+ */
+function useGlide(markers: MapMarker[] | undefined) {
+  const [shown, setShown] = useState<Record<string, Shown>>({});
+  const cur = useRef<Record<string, Shown>>({});
+  const key = (markers ?? []).filter((m) => m.kind === 'bus').map((m) => `${m.id}:${m.lat},${m.lng}`).join('|');
+  useEffect(() => {
+    const prev = cur.current;
+    const next: Record<string, Shown> = {};
+    const from: Record<string, Shown> = {};
+    for (const m of markers ?? []) {
+      if (m.kind !== 'bus') continue;
+      const p = prev[m.id];
+      const d = p ? distM(p, m) : Infinity;
+      const b = m.heading ?? (p && d > 15 && d < 3000 ? bearingOf(p, m) : p?.b);
+      next[m.id] = { lat: m.lat, lng: m.lng, b };
+      if (p && d > 1 && d < 3000) from[m.id] = p;
+    }
+    const ids = Object.keys(from);
+    const start = now();
+    let raf = 0;
+    const step = () => {
+      const k = ids.length ? Math.min(1, (now() - start) / GLIDE_MS) : 1;
+      const e = 1 - (1 - k) ** 3;
+      const out = { ...next };
+      for (const id of ids) out[id] = { lat: from[id].lat + (next[id].lat - from[id].lat) * e, lng: from[id].lng + (next[id].lng - from[id].lng) * e, b: next[id].b };
+      cur.current = out;
+      setShown(out);
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return shown;
+}
+
 /** Noktaları verilen boyuttaki ekrana sığdıran merkez ve zoom. maxZoom'dan fazla yakınlaşmaz. */
 function frame(p: LatLng[], w: number, h: number, pad: number, maxZoom: number) {
   let s = 90, n = -90, west = 180, east = -180;
@@ -70,6 +123,7 @@ export function MapView({
   const [me, setMe] = useState<LatLng | null>(null);
   const [locating, setLocating] = useState(false);
   const [popup, setPopup] = useState<string | null>(null);
+  const glide = useGlide(markers);
 
   const move = (pts: LatLng[], maxZoom: number, pad: number, animate: boolean) => {
     const p = pts.filter(finite);
@@ -189,11 +243,14 @@ export function MapView({
             />
           </GeoJSONSource>
         ))}
-        {sorted.map((m) => (
-          <Marker key={m.id} id={m.id} lngLat={[m.lng, m.lat]} anchor="center" onPress={() => pressMarker(m)}>
-            <MarkerBody m={m} selected={m.id === selected} />
-          </Marker>
-        ))}
+        {sorted.map((m) => {
+          const g = glide[m.id];
+          return (
+            <Marker key={m.id} id={m.id} lngLat={g ? [g.lng, g.lat] : [m.lng, m.lat]} anchor="center" onPress={() => pressMarker(m)}>
+              <MarkerBody m={m} selected={m.id === selected} bearing={g?.b} />
+            </Marker>
+          );
+        })}
         {pop?.title ? (
           <Marker key={`pop-${pop.id}`} id={`pop-${pop.id}`} lngLat={[pop.lng, pop.lat]} anchor="bottom" offset={[0, -14]}>
             <View style={[styles.popup, { backgroundColor: c.surface }]}>
@@ -227,13 +284,20 @@ export function MapView({
   );
 }
 
-function MarkerBody({ m, selected }: { m: MapMarker; selected: boolean }) {
+function MarkerBody({ m, selected, bearing }: { m: MapMarker; selected: boolean; bearing?: number }) {
   const color = m.color ?? '#E3141E';
   const fx = [m.faded && styles.faded, selected && styles.selected];
   if (m.kind === 'bus') {
     return (
       <View style={[styles.bus, { borderColor: color }, ...fx]}>
-        <Icon name="bus" size={14} color={color} filled />
+        {/* Hareket yönü biliniyorsa otobüs simgesi yerine o yöne dönük ok */}
+        {bearing !== undefined ? (
+          <View style={[styles.arrow, { backgroundColor: color, transform: [{ rotate: `${Math.round(bearing)}deg` }] }]}>
+            <Icon name="heading" size={11} color="#fff" filled />
+          </View>
+        ) : (
+          <Icon name="bus" size={14} color={color} filled />
+        )}
         <Text style={[styles.busText, { color }]}>{m.label ?? ''}</Text>
       </View>
     );
@@ -255,6 +319,7 @@ const styles = StyleSheet.create({
   wrap: { overflow: 'hidden' },
   bus: { flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: '#fff', paddingLeft: 3, paddingRight: 6, paddingVertical: 1, borderRadius: 9, borderWidth: 2.5, ...shadow },
   busText: { fontSize: 11, fontWeight: '800' },
+  arrow: { width: 15, height: 15, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   badge: { paddingHorizontal: 5, paddingVertical: 1, borderRadius: 6, borderWidth: 1.5, borderColor: '#fff', ...shadow },
   badgeText: { color: '#fff', fontSize: 11, fontWeight: '700' },
   dot: { borderWidth: 1.5, borderColor: '#fff', ...shadow },

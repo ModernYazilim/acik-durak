@@ -5,6 +5,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { Brand } from '@/components/ui';
 import { UpdateGate } from '@/components/update-gate';
@@ -90,6 +91,7 @@ export default function RootLayout() {
   if (!ready) return null;
 
   return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
     <ThemeProvider value={navTheme(scheme === 'dark')}>
       <StatusBar style="light" />
       <UpdateGate>
@@ -126,5 +128,6 @@ export default function RootLayout() {
         </Stack>
       </UpdateGate>
     </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }

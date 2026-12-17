@@ -23,23 +23,23 @@ export default function TabsLayout() {
       indicatorColor={colors.backgroundElement}
       tintColor={Brand.red}
       labelStyle={{ selected: { color: colors.text } }}>
-      <NativeTabs.Trigger name="index">
+      <NativeTabs.Trigger name="(home)">
         <NativeTabs.Trigger.Label>{t('Otobüs')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'bus', selected: 'bus.fill' }} md="directions_bus" />
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="nearby">
+      <NativeTabs.Trigger name="(nearby)">
         <NativeTabs.Trigger.Label>{t('Yakınımda')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'location', selected: 'location.fill' }} md="near_me" />
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="rail">
+      <NativeTabs.Trigger name="(rail)">
         <NativeTabs.Trigger.Label>{t('Raylı')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'tram', selected: 'tram.fill' }} md="subway" />
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="ferry">
+      <NativeTabs.Trigger name="(ferry)">
         <NativeTabs.Trigger.Label>{t('Vapur')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'ferry', selected: 'ferry.fill' }} md="directions_boat" />
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="more">
+      <NativeTabs.Trigger name="(more)">
         <NativeTabs.Trigger.Label>{t('Daha fazla')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="square.grid.2x2" md="apps" />
       </NativeTabs.Trigger>

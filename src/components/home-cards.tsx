@@ -37,23 +37,50 @@ export function remindArrival(a: Arrival, stopName: string, stopCode: string) {
 }
 
 /** Durak tabelası satırları: hat plakası, yön ve kalan dakika. */
+// Her hat bir satır, sıradaki iki varış büyük kutularda: bir bakışta "kaç dakika kaldı" okunur
 function ArrivalRows({ list, stopName, stopCode }: { list: Arrival[]; stopName: string; stopCode: string }) {
   const c = useTheme();
+  const groups: { line: string; route: string; items: Arrival[] }[] = [];
+  for (const a of list) {
+    const g = groups.find((x) => x.line === a.line);
+    if (g) g.items.push(a);
+    else groups.push({ line: a.line, route: a.route, items: [a] });
+  }
   return (
     <View>
-      {list.slice(0, 3).map((a, i) => (
+      {groups.slice(0, 3).map((g) => (
         <Pressable
-          key={`${a.line}-${i}`}
+          key={g.line}
           onPress={() => openItem({ kind: 'stop', code: stopCode, name: stopName })}
-          onLongPress={() => remindArrival(a, stopName, stopCode)}
+          onLongPress={() => remindArrival(g.items[0], stopName, stopCode)}
           style={[styles.arrival, { borderTopColor: c.border }]}>
-          <LineBadge code={a.line} color={lineColor(a.line)} />
-          <T dim size={14} numberOfLines={1} style={{ flex: 1 }}>
-            {a.route || t('Otobüs')}
+          <LineBadge code={g.line} color={lineColor(g.line)} />
+          <T dim size={14} numberOfLines={2} style={{ flex: 1 }}>
+            {g.route || t('Otobüs')}
           </T>
-          <Eta minutes={a.minutes} live />
+          {g.items.slice(0, 2).map((a, i) => (
+            <TimeBox key={i} minutes={a.minutes} color={lineColor(g.line)} first={i === 0} />
+          ))}
         </Pressable>
       ))}
+    </View>
+  );
+}
+
+function TimeBox({ minutes, color, first }: { minutes?: number; color: string; first: boolean }) {
+  const c = useTheme();
+  const now = minutes !== undefined && minutes <= 0;
+  const fg = first ? '#fff' : c.text;
+  return (
+    <View style={[styles.box, first ? { backgroundColor: color } : { borderColor: c.border, borderWidth: 1 }]}>
+      <T display bold size={now ? 15 : 22} color={fg}>
+        {minutes === undefined ? '-' : now ? t('şimdi') : minutes}
+      </T>
+      {minutes !== undefined && !now ? (
+        <T size={10} color={fg} style={{ marginTop: -3 }}>
+          {t('dk')}
+        </T>
+      ) : null}
     </View>
   );
 }
@@ -309,5 +336,6 @@ const styles = StyleSheet.create({
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 14 },
   arrival: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth },
   note: { paddingHorizontal: 16, paddingBottom: 14 },
+  box: { minWidth: 50, height: 46, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   place: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 11 },
 });

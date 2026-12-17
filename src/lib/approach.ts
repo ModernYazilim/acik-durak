@@ -8,7 +8,7 @@ import { t } from '@/i18n';
 type Shapes = { G: RouteShape | null; D: RouteShape | null };
 type Point = { lat: number; lng: number };
 
-export type BusPosition = { bus: LiveBus; dir: 'G' | 'D'; stopsAway: number; approaching: boolean };
+export type BusPosition = { bus: LiveBus; dir: 'G' | 'D'; stopsAway: number; approaching: boolean; busIdx: number; stopIdx: number };
 
 // Durak güzergahta bu mesafeden uzaksa o yön bu duraktan geçmiyor sayılır
 const STOP_MATCH_M = 250;
@@ -39,9 +39,34 @@ export function busPosition(bus: LiveBus, shapes: Shapes | undefined, stop: Poin
     if (stopIdx < 0) continue;
     const busIdx = nearestIndex(stops, bus, BUS_MATCH_M);
     if (busIdx < 0) continue;
-    return { bus, dir, stopsAway: stopIdx - busIdx, approaching: busIdx <= stopIdx };
+    return { bus, dir, stopsAway: stopIdx - busIdx, approaching: busIdx <= stopIdx, busIdx, stopIdx };
   }
   return null;
+}
+
+/**
+ * Aracın durağa kadar gideceği yol: güzergah çizgisinin araca en yakın noktasından durağa en yakın noktasına kadarki kısmı.
+ * Araç durağı geçmişse ya da çizgi yoksa null.
+ */
+export function pathToStop(shape: RouteShape | null | undefined, bus: Point, stop: Point): [number, number][] | null {
+  const pts = (shape?.lines ?? []).flat();
+  if (pts.length < 2) return null;
+  const near = (p: Point) => {
+    let best = 0;
+    let bestD = Infinity;
+    pts.forEach(([lat, lng], i) => {
+      const d = (lat - p.lat) ** 2 + (lng - p.lng) ** 2;
+      if (d < bestD) {
+        bestD = d;
+        best = i;
+      }
+    });
+    return best;
+  };
+  const a = near(bus);
+  const b = near(stop);
+  if (a >= b) return null;
+  return [[bus.lat, bus.lng], ...pts.slice(a + 1, b + 1), [stop.lat, stop.lng]];
 }
 
 /** "3 durak önce", "Durakta" gibi kısa metin. */

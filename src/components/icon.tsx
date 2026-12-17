@@ -53,7 +53,12 @@ const ICONS = {
   cable: ['cablecar', 'cablecar.fill', 'gondola_lift'],
   language: ['globe', 'globe', 'language'],
   guide: ['map', 'map.fill', 'tour'],
-  overview: ['arrow.up.left.and.arrow.down.right', 'arrow.up.left.and.arrow.down.right', 'zoom_out_map'],} as const satisfies Record<string, readonly [Sf, Sf, Md]>;
+  overview: ['arrow.up.left.and.arrow.down.right', 'arrow.up.left.and.arrow.down.right', 'zoom_out_map'],
+  heading: ['location.north', 'location.north.fill', 'navigation'],
+  widget: ['square.grid.2x2', 'square.grid.2x2.fill', 'widgets'],
+  touch: ['hand.tap', 'hand.tap.fill', 'touch_app'],
+  drag: ['hand.draw', 'hand.draw.fill', 'pan_tool'],
+} as const satisfies Record<string, readonly [Sf, Sf, Md]>;
 
 export type IconName = keyof typeof ICONS;
 

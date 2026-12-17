@@ -1,7 +1,8 @@
+import BottomSheet, { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import * as Location from 'expo-location';
 import { router, usePathname } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { distanceM, getAllRailStations, getAllStops, getParks, getPiers, getRailLines, getTaxiStands, nearestStops, RailStation } from '@/api/transit';
 import { Unavailable } from '@/components/city';
@@ -46,6 +47,10 @@ export default function Nearby() {
   const [focus, setFocus] = useState(0);
   const [locating, setLocating] = useState(false);
   const [noFix, setNoFix] = useState(false);
+  const [boxH, setBoxH] = useState(0);
+  const [snap, setSnap] = useState(1);
+  // Haritanın panelin üstünde kalan kısmı: merkez ve düğmeler buna göre
+  const inset = boxH ? (snap === 0 ? PEEK : snap === 1 ? Math.round(boxH * 0.5) : 0) : 0;
 
   const goTo = (p: { lat: number; lng: number }) => {
     setNoFix(false);
@@ -212,9 +217,11 @@ export default function Nearby() {
         ))}
       </ScrollView>
 
-      <View style={{ height: 300 }}>
+      {/* Harita kalan alanın tamamında, liste alttan çekilen panelde */}
+      <View style={{ flex: 1 }} onLayout={(e) => setBoxH(e.nativeEvent.layout.height)}>
         <MapView
-          style={{ flex: 1 }}
+          style={StyleSheet.absoluteFill}
+          insetBottom={inset}
           center={[center.lat, center.lng]}
           centerKey={focus}
           zoom={16}
@@ -223,7 +230,7 @@ export default function Nearby() {
           onMarkerPress={(id) => places.find((p) => p.id === id)?.onPress?.()}
           onMoveEnd={(m) => setMapCenter({ lat: m.lat, lng: m.lng })}
         />
-        <View style={styles.mapButtons}>
+        <View style={[styles.mapButtons, { bottom: 12 + inset }]}>
           {moved ? <Button title={t('Bu bölgede ara')} onPress={() => setCenter(mapCenter)} color={Brand.blue} /> : null}
           <Pressable
             onPress={() => locate(true, true)}
@@ -234,8 +241,14 @@ export default function Nearby() {
             <Icon name="locate" size={24} color={Brand.blue} filled />
           </Pressable>
         </View>
-      </View>
-
+        {boxH ? (
+          <BottomSheet
+            index={1}
+            snapPoints={[PEEK, '50%', '100%']}
+            onChange={(i) => i >= 0 && setSnap(i)}
+            enableDynamicSizing={false}
+            backgroundStyle={{ backgroundColor: c.background }}
+            handleIndicatorStyle={{ backgroundColor: c.neutral }}>
       {perm === 'denied' ? (
         <T dim size={13} style={{ padding: 12 }}>
           {t('Konum izni olmadığı için {place} çevresi gösteriliyor. Konum düğmesiyle izin verebilir ya da haritayı kaydırıp "Bu bölgede ara" ile istediğin yere bakabilirsin.', { place: city.centerName })}
@@ -252,7 +265,7 @@ export default function Nearby() {
         </View>
       ) : null}
 
-      <FlatList
+      <BottomSheetFlatList
         data={places}
         keyExtractor={(p) => p.id}
         ItemSeparatorComponent={Separator}
@@ -273,9 +286,15 @@ export default function Nearby() {
           />
         )}
       />
+          </BottomSheet>
+        ) : null}
+      </View>
     </View>
   );
 }
+
+// Panel en aşağıdayken görünen yükseklik
+const PEEK = 120;
 
 const styles = StyleSheet.create({
   chips: { gap: 8, paddingHorizontal: 16, paddingVertical: 12 },

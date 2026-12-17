@@ -4,7 +4,9 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useSegments } from 'expo
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { useColorScheme } from 'react-native';
+import { AppState, useColorScheme } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Brand } from '@/components/ui';
 import { UpdateGate } from '@/components/update-gate';
@@ -12,9 +14,11 @@ import { Colors, Display } from '@/constants/theme';
 import { t } from '@/i18n';
 import { listenForeground, logScreen, setDiagnostics, setUserProp, syncTopics } from '@/lib/firebase';
 import '@/lib/reminders';
+import { restoreGetOff } from '@/lib/get-off';
 import { openItem } from '@/lib/nav';
 import { trackOpenAndMaybeAsk } from '@/lib/rating';
 import { actions, FavKey, useStore } from '@/lib/store';
+import { registerWidgetTask, syncWidget } from '@/lib/widgets';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -38,6 +42,9 @@ export default function RootLayout() {
   // Yazı tipi yüklenemezse sistem yazı tipiyle devam edilir
   const ready = store.ready && (fontsLoaded || !!fontError);
   const hero = Colors[scheme === 'dark' ? 'dark' : 'light'].hero;
+  // Android'de içerik telefonun gezinme tuşlarının altına taşmasın: sekmeler dışındaki bütün sayfalar alttaki sistem çubuğunun üstünde biter
+  const bottom = useSafeAreaInsets().bottom;
+  const bg = Colors[scheme === 'dark' ? 'dark' : 'light'].background;
 
   useEffect(() => {
     if (!ready) return;
@@ -70,6 +77,21 @@ export default function RootLayout() {
       .catch(() => {});
   }, [ready, store.onboarded, news, store.cityId]);
 
+  // Ana ekran widget'ı: açılışta, uygulamaya her dönüşte, açıkken dakikada bir ve favoriler değişince güncellenir
+  const firstStop = store.favorites.find((f) => f.kind === 'stop')?.code;
+  useEffect(() => {
+    if (!ready) return;
+    registerWidgetTask();
+    restoreGetOff();
+    syncWidget();
+    const timer = setInterval(syncWidget, 60000);
+    const sub = AppState.addEventListener('change', (st) => st === 'active' && syncWidget());
+    return () => {
+      clearInterval(timer);
+      sub.remove();
+    };
+  }, [ready, firstStop, store.cityId]);
+
   // Hatırlatıcı bildirimine dokununca ilgili sayfayı aç
   useEffect(() => {
     const sub = Notifications.addNotificationResponseReceivedListener((r) => {
@@ -90,6 +112,7 @@ export default function RootLayout() {
   if (!ready) return null;
 
   return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
     <ThemeProvider value={navTheme(scheme === 'dark')}>
       <StatusBar style="light" />
       <UpdateGate>
@@ -103,28 +126,17 @@ export default function RootLayout() {
             headerTintColor: '#fff',
             headerTitleStyle: { fontFamily: Display.bold, fontSize: 21 },
             headerShadowVisible: false,
+            contentStyle: { paddingBottom: bottom, backgroundColor: bg },
           })}>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="stop/[code]" options={() => ({ title: t('Durak') })} />
-          <Stack.Screen name="line/[code]" options={() => ({ title: t('Hat') })} />
-          <Stack.Screen name="rail/[id]" options={() => ({ title: t('Raylı sistem') })} />
-          <Stack.Screen name="ferry/line" options={() => ({ title: t('Vapur seferleri') })} />
-          <Stack.Screen name="parking" options={() => ({ title: t('Otoparklar') })} />
-          <Stack.Screen name="announcements" options={() => ({ title: t('Duyurular') })} />
-          <Stack.Screen name="fares" options={() => ({ title: t('Ücret tarifesi') })} />
-          <Stack.Screen name="traffic" options={() => ({ title: t('Trafik durumu') })} />
-          <Stack.Screen name="profile" options={() => ({ title: t('Profil ve ayarlar') })} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false, contentStyle: { paddingBottom: 0, backgroundColor: bg } }} />
           <Stack.Screen name="city" options={() => ({ title: t('Şehir seç') })} />
-          <Stack.Screen name="favorites" options={() => ({ title: t('Favorilerim') })} />
           <Stack.Screen name="favorite-edit" options={() => ({ title: t('Favoriyi düzenle'), presentation: 'modal' })} />
-          <Stack.Screen name="reminders" options={() => ({ title: t('Hatırlatıcılar') })} />
-          <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
+          <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false, contentStyle: { paddingBottom: 0, backgroundColor: bg } }} />
           <Stack.Screen name="place-picker" options={() => ({ title: t('Konum seç') })} />
-          <Stack.Screen name="guide/index" options={() => ({ title: t('Gezi rehberi') })} />
-          <Stack.Screen name="guide/[id]" options={() => ({ title: t('Gezi rehberi') })} />
           <Stack.Screen name="restore" options={() => ({ title: t('Yedekten geri yükle'), presentation: 'modal' })} />
         </Stack>
       </UpdateGate>
     </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }

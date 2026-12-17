@@ -10,7 +10,7 @@ const StopWidget = (props: StopWidgetProps, env: WidgetEnvironment) => {
   const dark = env.colorScheme === 'dark';
   const bg = dark ? '#0F1524' : '#FFFFFF';
   const fg = dark ? '#FFFFFF' : '#0F1524';
-  const dim = dark ? '#FFFFFF99' : '#0F152499';
+  const dim = dark ? '#A3A7B0' : '#5C6272';
   const small = env.widgetFamily === 'systemSmall';
   const rows = props.rows.filter((r) => r.at > Date.now() - 60000).slice(0, small ? 2 : 3);
   return (

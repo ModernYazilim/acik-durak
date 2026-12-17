@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 
 import { getStopArrivals } from '@/api/transit';
 import { lineColor } from '@/components/city';
+import { DEFAULT_CITY } from '@/constants/cities';
 import { t } from '@/i18n';
 import { favTitle, getState, storeReady } from '@/lib/store';
 import type StopWidgetType from '@/widgets/stop-widget';
@@ -27,10 +28,10 @@ const TASK = 'widget-refresh';
 
 function target(): { code: string; title: string; lines?: string[] } | null {
   const s = getState();
-  const city = s.city;
-  const fav = s.favorites.find((f) => f.kind === 'stop' && (!f.city || f.city === city));
+  const city = s.city ?? DEFAULT_CITY;
+  const fav = s.favorites.find((f) => f.kind === 'stop' && (f.city ?? DEFAULT_CITY) === city);
   if (fav && fav.kind === 'stop') return { code: fav.code, title: favTitle(fav), lines: fav.lines };
-  const places = s.profile?.places?.[city ?? 'istanbul'];
+  const places = s.profile?.places?.[city];
   const p = places?.home?.stopCode ? places.home : places?.work?.stopCode ? places.work : undefined;
   return p?.stopCode ? { code: p.stopCode, title: p.stopName ?? p.label } : null;
 }
@@ -58,6 +59,7 @@ export async function syncWidget() {
       rows,
       updated: now,
       empty: t('Şu an yaklaşan otobüs yok'),
+      unit: t('dk'),
       updatedLabel: t('{time} güncellendi', { time: hhmm(new Date(now)) }),
     };
     if (Platform.OS === 'ios') {

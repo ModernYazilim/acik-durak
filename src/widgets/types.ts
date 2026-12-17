@@ -9,6 +9,7 @@ export type StopWidgetProps = {
   rows: WidgetRow[];
   updated: number; // verinin alındığı an (ms)
   empty: string; // satır yoksa gösterilecek metin
+  unit?: string; // dakika kısaltması (dk, min)
   updatedLabel: string; // "14:05 güncellendi" gibi
 };
 

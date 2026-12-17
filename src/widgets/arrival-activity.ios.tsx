@@ -17,7 +17,7 @@ const ArrivalActivity = (props: ArrivalActivityProps, _env: LiveActivityEnvironm
       <VStack alignment="leading" spacing={8} modifiers={[padding({ all: 16 })]}>
         <HStack spacing={8}>
           <Text modifiers={[font({ weight: 'heavy', size: 17 }), foregroundStyle(props.color)]}>{props.line}</Text>
-          <Text modifiers={[font({ size: 14 }), foregroundStyle('#FFFFFFCC'), lineLimit(1)]}>{props.route}</Text>
+          <Text modifiers={[font({ size: 14 }), foregroundStyle('#EDEEF1'), lineLimit(1)]}>{props.route}</Text>
           <Spacer />
           {timer(26)}
         </HStack>
@@ -27,9 +27,9 @@ const ArrivalActivity = (props: ArrivalActivityProps, _env: LiveActivityEnvironm
           modifiers={[progressViewStyle('linear'), tint(props.color), labelsHidden(), frame({ maxWidth: Infinity })]}
         />
         <HStack>
-          <Text modifiers={[font({ size: 13 }), foregroundStyle('#FFFFFFCC'), lineLimit(1)]}>{`${props.label} ${props.stop}`}</Text>
+          <Text modifiers={[font({ size: 13 }), foregroundStyle('#EDEEF1'), lineLimit(1)]}>{`${props.label} ${props.stop}`}</Text>
           <Spacer />
-          <Text modifiers={[font({ size: 13 }), foregroundStyle('#FFFFFFCC')]}>{props.status}</Text>
+          <Text modifiers={[font({ size: 13 }), foregroundStyle('#EDEEF1')]}>{props.status}</Text>
         </HStack>
       </VStack>
     ),
@@ -39,11 +39,11 @@ const ArrivalActivity = (props: ArrivalActivityProps, _env: LiveActivityEnvironm
     expandedLeading: (
       <VStack alignment="leading">
         <Text modifiers={[font({ weight: 'heavy', size: 18 }), foregroundStyle(props.color)]}>{props.line}</Text>
-        <Text modifiers={[font({ size: 12 }), foregroundStyle('#FFFFFFCC'), lineLimit(1)]}>{props.status}</Text>
+        <Text modifiers={[font({ size: 12 }), foregroundStyle('#EDEEF1'), lineLimit(1)]}>{props.status}</Text>
       </VStack>
     ),
     expandedTrailing: timer(24),
-    expandedBottom: <Text modifiers={[font({ size: 13 }), foregroundStyle('#FFFFFFCC'), lineLimit(1)]}>{`${props.label} ${props.stop}`}</Text>,
+    expandedBottom: <Text modifiers={[font({ size: 13 }), foregroundStyle('#EDEEF1'), lineLimit(1)]}>{`${props.label} ${props.stop}`}</Text>,
   };
 };
 

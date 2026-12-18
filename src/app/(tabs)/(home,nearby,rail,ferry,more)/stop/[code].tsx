@@ -17,6 +17,7 @@ import { t } from '@/i18n';
 import { remindArrival } from '@/components/home-cards';
 import { canTrackOnLockScreen, startTracking, stopTracking, updateTracking, useTrackedId } from '@/lib/live-activity';
 import { openDirections, openItem } from '@/lib/nav';
+import { noteValueMoment } from '@/lib/rating';
 import { Favorite, useCity, useStore } from '@/lib/store';
 
 type Shapes = { G: RouteShape | null; D: RouteShape | null };
@@ -43,6 +44,14 @@ export default function StopScreen() {
   }, [code]);
   const arrivals = useAsync(() => getStopArrivals(code), [code], { refreshMs: settings.refreshSec * 1000 });
   const lines = useAsync(() => getLinesAtStop(code), [code]);
+  // Varış süreleri ilk kez geldiğinde puanlama için "fayda anı" sayılır, ekran başına bir kez
+  const hasArrivals = (arrivals.data?.arrivals.length ?? 0) > 0;
+  const counted = useRef(false);
+  useEffect(() => {
+    if (!hasArrivals || counted.current) return;
+    counted.current = true;
+    noteValueMoment();
+  }, [hasArrivals]);
 
   const name = info.data?.name ?? paramName ?? code;
   const lineCodes = useMemo(() => [...new Set((arrivals.data?.arrivals ?? []).map((a) => a.line))], [arrivals.data]);

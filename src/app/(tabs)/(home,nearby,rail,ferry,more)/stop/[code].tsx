@@ -7,7 +7,7 @@ import { distanceM } from '@/api/ibb';
 import { getLinesAtStop, getLiveBuses, getRouteShapes, getStopArrivals, getStopInfo, LiveBus, RouteShape } from '@/api/transit';
 import { lineColor } from '@/components/city';
 import { DIR_COLORS, MapFocus, MapLine, MapMarker, MapView } from '@/components/map-view';
-import { BusPosition, busPosition, pathToStop, stopsAwayText } from '@/lib/approach';
+import { BusPosition, busPosition, pathToStop, routeHeading, stopsAwayText } from '@/lib/approach';
 import { GetOffButton } from '@/components/get-off';
 import { Icon } from '@/components/icon';
 import { Brand, Button, Card, Chevron, Chip, Empty, ErrorBox, Eta, Group, LineBadge, Loading, Row, SectionTitle, T, timeAgo } from '@/components/ui';
@@ -108,12 +108,13 @@ export default function StopScreen() {
         .filter(Boolean)
         .join(' · '),
       kind: 'bus',
+      heading: routeHeading(routeShapes.data?.[b.line]?.[pos?.dir ?? b.direction], b),
       // Harita durağa ve en yakın birkaç araca sığdırılır, uzaktakiler için uzaklaştırılmaz
       fit: i < FIT_BUSES && (!stopPos || distanceM(stopPos, b) < FIT_RADIUS_M),
     }));
     if (stopPos) out.push({ id: code, ...stopPos, label: 'D', color: Brand.green, title: name, top: true });
     return out;
-  }, [buses, stopPos, code, name]);
+  }, [buses, stopPos, code, name, routeShapes.data]);
   const fitBuses = mapMarkers.filter((m) => m.kind === 'bus' && m.fit).length;
   const selected = sel ? buses.find((x) => busId(x.bus) === sel) : undefined;
   // Seçili aracın durağa kadar gideceği yol ve aradaki duraklar haritada vurgulanır

@@ -69,6 +69,66 @@ export function pathToStop(shape: RouteShape | null | undefined, bus: Point, sto
   return [[bus.lat, bus.lng], ...pts.slice(a + 1, b + 1), [stop.lat, stop.lng]];
 }
 
+// Araç güzergah çizgisine bu mesafeden uzaksa yönü çizgiden çıkarılmaz (garaj, sapma)
+const ROUTE_MATCH_M = 120;
+// Yön, aracın önündeki bu kadarlık yoldan alınır: kavşaktaki kısa kırılmalar oku oynatmasın
+const LOOK_AHEAD_M = 40;
+
+const rad = (d: number) => (d * Math.PI) / 180;
+function bearing(a: Point, b: Point) {
+  const y = Math.sin(rad(b.lng - a.lng)) * Math.cos(rad(b.lat));
+  const x = Math.cos(rad(a.lat)) * Math.sin(rad(b.lat)) - Math.sin(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.cos(rad(b.lng - a.lng));
+  return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+}
+
+/**
+ * Aracın güzergaha göre gittiği yön (derece, kuzey 0). Araç kendi yönünün güzergah çizgisine oturtulur,
+ * önündeki kısa yolun yönü alınır. Çizgi ters sırada kaydedilmişse güzergah duraklarının sırasıyla düzeltilir.
+ * Araç güzergahta değilse undefined.
+ */
+export function routeHeading(shape: RouteShape | null | undefined, bus: Point): number | undefined {
+  if (!shape) return undefined;
+  // Araca en yakın çizgi parçası: düzlemde izdüşüm, kısa mesafelerde yeterince doğru
+  let best: { line: [number, number][]; i: number; t: number; d: number } | null = null;
+  const kx = Math.cos(rad(bus.lat));
+  for (const line of shape.lines) {
+    for (let i = 0; i < line.length - 1; i++) {
+      const [aLat, aLng] = line[i];
+      const [bLat, bLng] = line[i + 1];
+      const dx = (bLng - aLng) * kx;
+      const dy = bLat - aLat;
+      const len2 = dx * dx + dy * dy;
+      if (!len2) continue;
+      const t = Math.max(0, Math.min(1, (((bus.lng - aLng) * kx) * dx + (bus.lat - aLat) * dy) / len2));
+      const d = distanceM(bus, { lat: aLat + dy * t, lng: aLng + (bLng - aLng) * t });
+      if (!best || d < best.d) best = { line, i, t, d };
+    }
+  }
+  if (!best || best.d > ROUTE_MATCH_M) return undefined;
+
+  // İzdüşüm noktasından çizgi boyunca LOOK_AHEAD_M ileri gidilir
+  const { line, i, t } = best;
+  const from = { lat: line[i][0] + (line[i + 1][0] - line[i][0]) * t, lng: line[i][1] + (line[i + 1][1] - line[i][1]) * t };
+  let to = { lat: line[i + 1][0], lng: line[i + 1][1] };
+  let walked = distanceM(from, to);
+  for (let j = i + 2; j < line.length && walked < LOOK_AHEAD_M; j++) {
+    const next = { lat: line[j][0], lng: line[j][1] };
+    walked += distanceM(to, next);
+    to = next;
+  }
+  let h = bearing(from, to);
+
+  // Çizginin yönünü sıralı duraklarla doğrula: çizginin başı sonraki bir durağa, sonu önceki bir durağa
+  // yakınsa çizgi ters kaydedilmiştir, ok çevrilir
+  const stops = shape.stops;
+  if (stops.length >= 2) {
+    const first = nearestIndex(stops, { lat: line[0][0], lng: line[0][1] }, Infinity);
+    const last = nearestIndex(stops, { lat: line[line.length - 1][0], lng: line[line.length - 1][1] }, Infinity);
+    if (first > last) h = (h + 180) % 360;
+  }
+  return h;
+}
+
 /** "3 durak önce", "Durakta" gibi kısa metin. */
 export function stopsAwayText(n: number) {
   if (n <= 0) return t('Durakta');

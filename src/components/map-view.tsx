@@ -290,17 +290,29 @@ function MarkerBody({ m, selected, bearing }: { m: MapMarker; selected: boolean;
   const color = m.color ?? '#E3141E';
   const fx = [m.faded && styles.faded, selected && styles.selected];
   if (m.kind === 'bus') {
+    const tag = (hidden: boolean) =>
+      m.label ? (
+        <View style={[styles.busTag, { borderColor: color }, hidden && styles.hidden]}>
+          <Text style={[styles.busText, { color }]}>{m.label}</Text>
+        </View>
+      ) : null;
     return (
-      <View style={[styles.bus, { borderColor: color }, ...fx]}>
-        {/* Hareket yönü biliniyorsa otobüs simgesi yerine o yöne dönük ok */}
-        {bearing !== undefined ? (
-          <View style={[styles.arrow, { backgroundColor: color, transform: [{ rotate: `${Math.round(bearing)}deg` }] }]}>
-            <Icon name="heading" size={11} color="#fff" filled />
+      // Etiketin görünmez kopyası sol tarafta: rozetin merkezi aracın konumunda kalsın diye
+      <View style={[styles.busRow, ...fx]}>
+        {tag(true)}
+        <View style={styles.puck}>
+          {/* Gidiş yönü biliniyorsa rozetin kenarında o yöne dönük burun */}
+          {bearing !== undefined ? (
+            <View style={[styles.nose, { transform: [{ rotate: `${Math.round(bearing)}deg` }] }]}>
+              <View style={styles.noseOutline} />
+              <View style={[styles.noseFill, { borderBottomColor: color }]} />
+            </View>
+          ) : null}
+          <View style={[styles.puckCircle, { backgroundColor: color }]}>
+            <Icon name="bus" size={14} color="#fff" filled />
           </View>
-        ) : (
-          <Icon name="bus" size={14} color={color} filled />
-        )}
-        <Text style={[styles.busText, { color }]}>{m.label ?? ''}</Text>
+        </View>
+        {tag(false)}
       </View>
     );
   }
@@ -315,13 +327,21 @@ function MarkerBody({ m, selected, bearing }: { m: MapMarker; selected: boolean;
   return <View style={[styles.dot, { width: s, height: s, borderRadius: s / 2, backgroundColor: color }, ...fx]} />;
 }
 
+const PUCK = 46;
 const shadow = { shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 3 };
 
 const styles = StyleSheet.create({
   wrap: { overflow: 'hidden' },
-  bus: { flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: '#fff', paddingLeft: 3, paddingRight: 6, paddingVertical: 1, borderRadius: 9, borderWidth: 2.5, ...shadow },
+  busRow: { flexDirection: 'row', alignItems: 'center' },
+  puck: { width: PUCK, height: PUCK, alignItems: 'center', justifyContent: 'center' },
+  puckCircle: { width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: '#fff', alignItems: 'center', justifyContent: 'center', ...shadow },
+  // Burun, rozetle aynı boyutta dönen bir katmanın üst kenarında durur
+  nose: { position: 'absolute', top: 0, left: 0, width: PUCK, height: PUCK, alignItems: 'center' },
+  noseOutline: { position: 'absolute', top: 0, width: 0, height: 0, borderLeftWidth: 9.5, borderRightWidth: 9.5, borderBottomWidth: 15, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderBottomColor: '#fff' },
+  noseFill: { position: 'absolute', top: 3.5, width: 0, height: 0, borderLeftWidth: 6.5, borderRightWidth: 6.5, borderBottomWidth: 10, borderLeftColor: 'transparent', borderRightColor: 'transparent' },
+  busTag: { backgroundColor: '#fff', paddingHorizontal: 5, paddingVertical: 1, borderRadius: 7, borderWidth: 1.5, marginHorizontal: -3, ...shadow },
   busText: { fontSize: 11, fontWeight: '800' },
-  arrow: { width: 15, height: 15, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  hidden: { opacity: 0 },
   badge: { paddingHorizontal: 5, paddingVertical: 1, borderRadius: 6, borderWidth: 1.5, borderColor: '#fff', ...shadow },
   badgeText: { color: '#fff', fontSize: 11, fontWeight: '700' },
   dot: { borderWidth: 1.5, borderColor: '#fff', ...shadow },

@@ -11,6 +11,7 @@ import { Brand, Card, Chip, Empty, ErrorBox, LineBadge, Loading, Row, SectionTit
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
+import { routeHeading } from '@/lib/approach';
 import { openItem } from '@/lib/nav';
 import { useCity, useStore } from '@/lib/store';
 
@@ -71,6 +72,7 @@ export default function LineScreen() {
         color: DIR_COLORS[b.direction],
         title: [b.door, b.heading ? t('{h} yönü', { h: b.heading }) : null, b.lastSeen ? b.lastSeen.slice(11, 16) : null].filter(Boolean).join(' · '),
         kind: 'bus',
+        heading: routeHeading(shapes.data?.[b.direction], b),
         fit: false,
       }),
     );

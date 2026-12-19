@@ -1,0 +1,40 @@
+Açık Durak is a free, ad-free public transport app for Turkish cities. See where your bus is and how many minutes until it reaches your stop, line timetables, the next metro, ferry times and the stops around you, all in one place.
+
+CITIES
+Istanbul, Ankara, Izmir, Kayseri, Manisa and Mersin. Pick your city on first launch and switch any time. Favorites are kept per city. New cities are added as their municipalities publish open data.
+
+BUS (İETT, EGO, ESHOT and others)
+• Search by stop name, stop code or line number
+• Upcoming buses at a stop and minutes left, refreshed automatically
+• Live vehicle positions on the map, with an arrow showing which way each bus is heading
+• The route your bus will take to your stop and the stops in between
+• Get-off alarm: your phone rings and vibrates as you approach your stop
+• Line routes, stops and timetables (weekdays, Saturday, Sunday)
+
+METRO, TRAM, SUBURBAN RAIL
+• Istanbul: Metro Istanbul metro, tram, funicular and cable car lines, next departures, service status
+• Izmir: metro and tram frequency, İZBAN departures
+
+FERRY
+• Istanbul: Şehir Hatları timetables and cancelled trips
+• Izmir: İzdeniz departures
+
+NEARBY
+• Closest bus stops, stations and piers
+• Taxi stands, and in Istanbul İSPARK car parks with free spaces
+• Walking or transit directions
+
+YOUR HOME SCREEN
+• Favorite stops, lines, stations and ferry trips
+• Home screen widget: upcoming buses at your favorite stop without opening the app
+• Reminders a few minutes before your bus, metro or ferry arrives
+• Light and dark theme, Turkish and English
+
+PRIVACY
+No account needed. Your favorites and settings stay on your phone. No ads, no tracking. Your location is only used on your device to show nearby stops.
+
+OPEN SOURCE
+Açık Durak is open source: github.com/ModernYazilim/acik-durak
+
+DATA SOURCES AND NOTICE
+Açık Durak is not an official app of any municipality or public body and is not affiliated with them. Information comes from the public sources of İETT, İBB Open Data, Metro Istanbul, Şehir Hatları, İSPARK, Izmir Metropolitan Municipality Open Data, ESHOT, İzmir Metro, İZBAN, İzdeniz, EGO, Kayseri Metropolitan Municipality, MANULAŞ and Mersin Metropolitan Municipality. Arrival times depend on the operators' data and may change.

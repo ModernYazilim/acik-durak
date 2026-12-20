@@ -8,7 +8,7 @@ BUS (İETT, EGO, ESHOT and others)
 • Upcoming buses at a stop and minutes left, refreshed automatically
 • Live vehicle positions on the map, with an arrow showing which way each bus is heading
 • The route your bus will take to your stop and the stops in between
-• Get-off alarm: your phone rings and vibrates as you approach your stop
+• Get-off alarm: your phone rings and vibrates as you approach your stop. It is location based and approximate, it may ring late, so keep an eye on the stops
 • Line routes, stops and timetables (weekdays, Saturday, Sunday)
 
 METRO, TRAM, SUBURBAN RAIL

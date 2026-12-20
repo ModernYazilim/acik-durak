@@ -26,6 +26,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, IconName } from '@/components/icon';
+import { Mascot, MascotPose } from '@/components/mascot';
 import { Display } from '@/constants/theme';
 import { locale, t } from '@/i18n';
 import { useTheme } from '@/hooks/use-theme';
@@ -311,18 +312,22 @@ export function Loading({ label }: { label?: string }) {
 export function ErrorBox({ error, onRetry }: { error?: Error; onRetry?: () => void }) {
   if (!error) return null;
   return (
-    <Card style={{ gap: 8, alignItems: 'flex-start' }}>
-      <T bold>{t('Veri alınamadı')}</T>
-      <T dim size={13}>{error.message}</T>
-      {onRetry ? <Button title={t('Tekrar dene')} onPress={onRetry} color={Brand.blue} /> : null}
+    <Card style={{ gap: 12, flexDirection: 'row', alignItems: 'center' }}>
+      <Mascot pose="error" size={72} />
+      <View style={{ flex: 1, gap: 8, alignItems: 'flex-start' }}>
+        <T bold>{t('Veri alınamadı')}</T>
+        <T dim size={13}>{error.message}</T>
+        {onRetry ? <Button title={t('Tekrar dene')} onPress={onRetry} color={Brand.blue} /> : null}
+      </View>
     </Card>
   );
 }
 
-export function Empty({ text }: { text: string }) {
+export function Empty({ text, mascot }: { text: string; mascot?: MascotPose }) {
   return (
     <View style={styles.center}>
-      <T dim>{text}</T>
+      {mascot ? <Mascot pose={mascot} /> : null}
+      <T dim style={{ textAlign: 'center' }}>{text}</T>
     </View>
   );
 }

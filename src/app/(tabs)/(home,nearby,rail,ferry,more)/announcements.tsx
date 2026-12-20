@@ -62,7 +62,7 @@ export default function Announcements() {
             <ErrorBox error={cur.error} onRetry={cur.reload} />
           </>
         }
-        ListEmptyComponent={!cur.loading ? <Empty text={t('Duyuru yok')} /> : undefined}
+        ListEmptyComponent={!cur.loading ? <Empty text={t('Duyuru yok')} mascot="cheer" /> : undefined}
         renderItem={({ item }) => (
           <Card style={{ gap: 6 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>

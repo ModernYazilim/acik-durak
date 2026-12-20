@@ -214,7 +214,7 @@ export default function RailLineScreen() {
           <ErrorBox error={times.error} onRetry={times.reload} />
         </View>
         {timed && times.loading && !times.data ? <Loading /> : null}
-        {times.data && times.data.length === 0 ? <Empty text={t('Bu saatten sonra sefer görünmüyor')} /> : null}
+        {times.data && times.data.length === 0 ? <Empty text={t('Bu saatten sonra sefer görünmüyor')} mascot="sleep" /> : null}
         {times.data?.length ? (
           <View style={styles.grid}>
             {times.data.slice(0, 16).map((tm, i) => {

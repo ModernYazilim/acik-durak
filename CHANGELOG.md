@@ -2,7 +2,23 @@
 
 Bu dosyada her sürümdeki önemli değişiklikler yer alır.
 
-## 1.1.0 (yayınlanmadı)
+## 1.1.1 (20 Aralık 2026, Android)
+
+### Eklenenler
+
+- Haritada otobüslerin gidiş yönü güzergaha göre okla gösteriliyor
+- 1 dakika ve altında kalan varış süreleri nabız gibi atıyor
+- Puanlama penceresi açılışta değil, varış süreleri görüldükten sonra soruluyor
+- İneceğim durak alarmı ilk kurulurken alarmın tahmini olduğu, geç ya da hiç çalmayabileceği anlatılıyor. Açık alarm bandında da not var
+
+### Düzeltilenler
+
+- Şehir değiştirince uygulamanın uzun süre donması giderildi, arama da hızlandı
+- İzmir'de bazı hatların haritası yanlış yere uzaklaşıyordu
+- Ankara'da durak konumu yayınlanmadığı için çalışmayan ineceğim durak alarmı gizlendi
+- Uzun hat duyuruları kısaltılıyor, dokununca tamamı açılıyor
+
+## 1.1.0 (18 Aralık 2026, Android)
 
 ### Eklenenler
 

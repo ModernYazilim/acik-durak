@@ -10,7 +10,7 @@ OTOBÜS (İETT, EGO, ESHOT ve diğerleri)
 • Duraktaki yaklaşan otobüsler ve kaç dakika kaldığı, otomatik yenilenir
 • Canlı araç konumları: hattaki otobüsleri haritada gör, her otobüsün gittiği yön okla gösterilir
 • Seçtiğin otobüsün durağa kadar izleyeceği yol ve aradaki duraklar
-• İneceğim durak alarmı: ineceğin durağa yaklaşınca telefon çalar ve titrer
+• İneceğim durak alarmı: ineceğin durağa yaklaşınca telefon çalar ve titrer. Konuma göre tahmini çalışır, geç kalabilir, durakları da takip et
 • Hat güzergahı, durakları ve sefer saatleri (hafta içi, cumartesi, pazar)
 • Duraktan geçen hatlar ve duyurular
 

@@ -35,8 +35,8 @@ const transit: Record<string, string> = {
   Saatler: 'Times',
   Bilgi: 'Info',
   'Güzergah yükleniyor': 'Loading route',
-  'Beyaz kutulu işaretler canlı araçlar. Rengi gittiği yönün güzergah rengiyle aynı. Araca dokununca harita onu takip eder.':
-    'White boxed markers are live vehicles. Their colour matches the route colour of the direction they are heading. Tap a vehicle to follow it on the map.',
+  'Yuvarlak otobüs işaretleri canlı araçlar. Ucundaki ok gittiği yönü, rengi hangi yönden kalktığını gösterir. Araca dokununca harita onu takip eder.':
+    'Round bus markers are live vehicles. The arrow shows where each is heading, the colour shows which end it left from. Tap a vehicle to follow it on the map.',
   Konumum: 'My location',
   'Durağı göster': 'Show stop',
   'Tüm güzergah': 'Whole route',
@@ -134,6 +134,14 @@ const transit: Record<string, string> = {
   'İneceğin durak takip ediliyor': 'Watching for your stop',
   'İneceğin durak: {stop}': 'Your stop: {stop}',
   'İnmeye hazırlan': 'Get ready to get off',
+  'Alarm yardımcıdır, kesin değildir': 'The alarm is a helper, not a guarantee',
+  'Alarm telefonunun konumuna ve belediyenin ya da ulaşım kurumunun paylaştığı durak konumuna göre çalar. Bu bilgiler canlı ve kesin olmayabilir: durak konumu hatalı olabilir, telefon konumu arka planda gecikebilir. Alarm geç çalabilir, durağı geçtikten sonra çalabilir ya da hiç çalmayabilir. Sadece alarma güvenme, yolculuk boyunca durakları da takip et.':
+    "The alarm uses your phone's location and the stop location published by the city or transit agency. This data may not be live or exact: the stop location can be wrong and your phone's location can lag in the background. The alarm may ring late, after you have passed the stop, or not at all. Don't rely on it alone, keep an eye on the stops during your trip.",
+  'Anladım, kur': 'Got it, set alarm',
+  'Tahminidir, geç çalabilir. Durakları da takip et.': 'Approximate, may ring late. Keep an eye on the stops.',
+  'Daha az göster': 'Show less',
+  'Tümünü göster': 'Show all',
+  '{n} duyuru, tümünü göster': '{n} notices, show all',
 };
 
 export default transit;

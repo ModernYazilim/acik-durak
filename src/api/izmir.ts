@@ -170,7 +170,11 @@ function parseDrawing(text: unknown): [number, number][] {
   try {
     const m = JSON.parse(text)?.markers?.marker;
     const arr: Any[] = Array.isArray(m) ? m : m ? [m] : [];
-    return arr.map((p) => [num(p.lat), num(p.lng)] as [number, number]).filter((p) => Number.isFinite(p[0]) && Number.isFinite(p[1]));
+    // Servis bazı hatlarda enlem ve boylamı ters yazıyor (lat 27, lng 38). İzmir'de enlem boylamdan büyüktür, ters gelen nokta çevrilir.
+    return arr
+      .map((p) => [num(p.lat), num(p.lng)] as [number, number])
+      .filter((p) => Number.isFinite(p[0]) && Number.isFinite(p[1]) && p[0] && p[1])
+      .map(([a, b]) => (a < b ? [b, a] : [a, b]) as [number, number]);
   } catch {
     return [];
   }

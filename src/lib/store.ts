@@ -2,7 +2,8 @@
 // Şimdilik sadece cihazda (AsyncStorage) tutuluyor. İleride bir hesap servisine
 // bağlanırsa senkronizasyon bu dosyadan yapılır, ekranlar değişmez.
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useEffect, useSyncExternalStore } from 'react';
+import { useIsFocused } from 'expo-router';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Appearance } from 'react-native';
 
 import { CITIES, City, CityId, DEFAULT_CITY } from '@/constants/cities';
@@ -277,6 +278,21 @@ export function useStore() {
   const isFavorite = (f: FavKey) => favorites.some((x) => same(x, here(f)));
   const getFavorite = (f: FavKey) => favorites.find((x) => same(x, here(f)));
   return { ...snap, favorites, recents, profile, cityId, ...actions, isFavorite, getFavorite };
+}
+
+/**
+ * Ekranı son bakılanlara ekler. Sadece ekran öndeyken ve açıldığı şehir hâlâ seçiliyken eklenir:
+ * şehir değişince arkada yeniden kurulan eski ekranlar yeni şehrin listesine yanlış adla girmesin.
+ */
+export function useRecent(fav: Favorite | null) {
+  const focused = useIsFocused();
+  const [city] = useState(current);
+  const key = fav ? `${favId(fav)}|${fav.name}` : '';
+  useEffect(() => {
+    if (fav && focused && current() === city) actions.addRecent(fav);
+    // fav her çizimde yeni nesne, değişimi key ile izlenir
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, focused, city]);
 }
 
 /** Seçili şehir. Henüz seçilmediyse varsayılan şehir döner. */

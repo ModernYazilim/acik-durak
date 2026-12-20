@@ -136,7 +136,7 @@ export default function Home() {
               ) : null}
             </>
           }
-          ListEmptyComponent={!loading && !res.error ? <Empty text={t('Sonuç bulunamadı')} /> : undefined}
+          ListEmptyComponent={!loading && !res.error ? <Empty text={t('Sonuç bulunamadı')} mascot="search" /> : undefined}
           renderItem={({ item, index }) => {
             const fav = isFavorite(item);
             return (

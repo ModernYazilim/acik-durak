@@ -2,6 +2,12 @@
 
 Bu dosyada her sürümdeki önemli değişiklikler yer alır.
 
+## Yayınlanmadı
+
+### Eklenenler
+
+- Otobüs maskotu: boş listelerde, sefer kalmadığında ve veri alınamadığında duruma uygun maskot görünüyor
+
 ## 1.1.1 (20 Aralık 2026, Android)
 
 ### Eklenenler

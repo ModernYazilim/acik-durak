@@ -8,7 +8,7 @@ import { Arrival, getAllStops, getFerryTimetable, getLiveBuses, getRailTimes, ge
 import { lineColor } from '@/components/city';
 import { FavIcon } from '@/components/fav-icon';
 import { Icon } from '@/components/icon';
-import { Brand, Card, Chevron, Eta, HERO_DIM, LineBadge, Row, T } from '@/components/ui';
+import { Brand, Card, Chevron, Eta, HERO_DIM, LineBadge, Pulse, Row, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
@@ -73,9 +73,11 @@ function TimeBox({ minutes, color, first }: { minutes?: number; color: string; f
   const fg = first ? '#fff' : c.text;
   return (
     <View style={[styles.box, first ? { backgroundColor: color } : { borderColor: c.border, borderWidth: 1 }]}>
-      <T display bold size={now ? 15 : 22} color={fg}>
-        {minutes === undefined ? '-' : now ? t('şimdi') : minutes}
-      </T>
+      <Pulse active={minutes !== undefined && minutes <= 1}>
+        <T display bold size={now ? 15 : 22} color={fg}>
+          {minutes === undefined ? '-' : now ? t('şimdi') : minutes}
+        </T>
+      </Pulse>
       {minutes !== undefined && !now ? (
         <T size={10} color={fg} style={{ marginTop: -3 }}>
           {t('dk')}

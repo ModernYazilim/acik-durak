@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { getFerryTimetable, locatePiers } from '@/api/transit';
@@ -11,7 +11,7 @@ import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
 import { askReminder, timeToday } from '@/lib/reminders';
-import { useCity, useStore } from '@/lib/store';
+import { useCity, useRecent, useStore } from '@/lib/store';
 
 // Bugünün tarife günü: tablolar hafta içi, cumartesi, pazar ve tatil olarak ayrılıyor
 const todayType = () => {
@@ -35,11 +35,9 @@ export default function FerryLine() {
   const [dir, setDir] = useState<string | null>(null);
   const [day, setDay] = useState<string>(todayType);
   const lock = useMapScrollLock();
-  const { isFavorite, toggleFavorite, addRecent } = useStore();
+  const { isFavorite, toggleFavorite } = useStore();
   const fav = isFavorite({ kind: 'ferry', code: path });
-  useEffect(() => {
-    if (name) addRecent({ kind: 'ferry', code: path, name });
-  }, [path, name, addRecent]);
+  useRecent(name ? { kind: 'ferry', code: path, name } : null);
 
   const now = new Date();
   const nowMin = now.getHours() * 60 + now.getMinutes();

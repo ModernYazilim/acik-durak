@@ -1,5 +1,5 @@
 // Şehir Hatları: JSON servis yok, sefer tabloları sitenin HTML'inden okunuyor.
-import { decodeEntities, stripTags } from '@/lib/html';
+import { decodeEntities, stripTags, trLower } from '@/lib/html';
 import { request } from '@/lib/http';
 import { t as tl } from '@/i18n';
 
@@ -93,8 +93,7 @@ export async function getPiers(): Promise<Pier[]> {
 
 // İskele adlarını karşılaştırmak için: küçük harf, Türkçe harfler sadeleşir, boşluk ve "-1" gibi ekler atılır
 const pierKey = (s: string) =>
-  s
-    .toLocaleLowerCase('tr-TR')
+  trLower(s)
     .replace(/-\d+$/, '')
     .replace(/[çğıöşüâî]/g, (ch) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i' })[ch] ?? ch)
     .replace(/iskelesi/g, '')

@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { getRailDirections, getRailHeadways, getRailLines, getRailStations, getRailStatuses, getRailTimes, getTravelTimes, RailStation } from '@/api/transit';
@@ -10,7 +10,7 @@ import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
 import { askReminder, timeToday } from '@/lib/reminders';
-import { useCity, useStore } from '@/lib/store';
+import { useCity, useRecent, useStore } from '@/lib/store';
 
 function minutesUntil(hhmm: string) {
   const now = new Date();
@@ -25,7 +25,7 @@ export default function RailLineScreen() {
   const lineId = Number(id);
   const c = useTheme();
   const city = useCity();
-  const { isFavorite, toggleFavorite, addRecent } = useStore();
+  const { isFavorite, toggleFavorite } = useStore();
 
   const line = useAsync(async () => (await getRailLines()).find((l) => l.id === lineId), [lineId]);
   const stations = useAsync(() => getRailStations(lineId), [lineId]);
@@ -46,9 +46,7 @@ export default function RailLineScreen() {
 
   const code = line.data?.code ?? paramName ?? '';
   const color = line.data?.color ?? Brand.blue;
-  useEffect(() => {
-    if (line.data) addRecent({ kind: 'rail', code: String(lineId), name: `${line.data.code} ${line.data.name}`, color: line.data.color });
-  }, [line.data, lineId, addRecent]);
+  useRecent(line.data ? { kind: 'rail', code: String(lineId), name: `${line.data.code} ${line.data.name}`, color: line.data.color } : null);
 
   // Bazı hatlarda kalkış saati yok, gün içindeki sefer sıklığı yayınlanıyor
   const headway = line.data?.schedule === 'headway';

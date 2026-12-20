@@ -16,7 +16,7 @@ import { listenForeground, logScreen, setDiagnostics, setUserProp, syncTopics } 
 import '@/lib/reminders';
 import { restoreGetOff } from '@/lib/get-off';
 import { openItem } from '@/lib/nav';
-import { trackOpenAndMaybeAsk } from '@/lib/rating';
+import { trackOpen } from '@/lib/rating';
 import { actions, FavKey, useStore } from '@/lib/store';
 import { registerWidgetTask, syncWidget } from '@/lib/widgets';
 
@@ -49,7 +49,7 @@ export default function RootLayout() {
   useEffect(() => {
     if (!ready) return;
     SplashScreen.hideAsync();
-    trackOpenAndMaybeAsk();
+    trackOpen();
   }, [ready]);
 
   // Ekran adı rota şablonundan alınır (stop/[code]), her durak ayrı sayfa gibi sayılmasın

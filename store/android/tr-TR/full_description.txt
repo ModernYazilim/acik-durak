@@ -8,7 +8,9 @@ Durakta beklerken "otobüs nerede, ne zaman gelir?" sorusunun cevabı birkaç sa
 OTOBÜS (İETT, EGO, ESHOT ve diğerleri)
 • Durak ve hat arama: durak adı, durak kodu ya da hat numarasıyla ara
 • Duraktaki yaklaşan otobüsler ve kaç dakika kaldığı, otomatik yenilenir
-• Canlı araç konumları: hattaki otobüsleri haritada gör
+• Canlı araç konumları: hattaki otobüsleri haritada gör, her otobüsün gittiği yön okla gösterilir
+• Seçtiğin otobüsün durağa kadar izleyeceği yol ve aradaki duraklar
+• İneceğim durak alarmı: ineceğin durağa yaklaşınca telefon çalar ve titrer. Konuma göre tahmini çalışır, geç kalabilir, durakları da takip et
 • Hat güzergahı, durakları ve sefer saatleri (hafta içi, cumartesi, pazar)
 • Duraktan geçen hatlar ve duyurular
 
@@ -28,6 +30,7 @@ YAKINIMDA
 SANA ÖZEL ANA SAYFA
 • Favori durak, hat, istasyon ve vapur seferi
 • Ana sayfada favori duraklarının canlı varış süreleri
+• Ana ekran widget'ı: uygulamayı açmadan favori durağına gelen otobüsler ve kalan dakikalar
 • Ev ve iş konumu ekle, tek dokunuşla yol tarifi al
 • Hatırlatıcı: otobüs, metro ya da vapur gelmeden "5 dk kala" bildirim
 • Açık ve koyu tema

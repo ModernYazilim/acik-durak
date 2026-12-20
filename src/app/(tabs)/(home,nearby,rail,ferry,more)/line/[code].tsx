@@ -11,8 +11,9 @@ import { Brand, Card, Chip, Empty, ErrorBox, LineBadge, Loading, Row, SectionTit
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
+import { routeHeading } from '@/lib/approach';
 import { openItem } from '@/lib/nav';
-import { useCity, useStore } from '@/lib/store';
+import { useCity, useRecent, useStore } from '@/lib/store';
 
 type Tab = 'map' | 'stops' | 'times' | 'info';
 
@@ -21,21 +22,19 @@ export default function LineScreen() {
   const { code, name: paramName, door, slat, slng } = useLocalSearchParams<{ code: string; name?: string; door?: string; slat?: string; slng?: string }>();
   const c = useTheme();
   const city = useCity();
-  const { isFavorite, toggleFavorite, addRecent } = useStore();
+  const { isFavorite, toggleFavorite } = useStore();
   const [tab, setTab] = useState<Tab>('map');
   const [sel, setSel] = useState<string | null>(door ? `b-${door}` : null);
   const [view, setView] = useState(0);
+  const [alertsOpen, setAlertsOpen] = useState(false);
   const [dir, setDir] = useState(0);
   const [day, setDay] = useState(() => {
     const d = new Date().getDay();
     return d === 0 ? 2 : d === 6 ? 1 : 0;
   });
 
-  const meta = useAsync(async () => {
-    const m = await getLineMeta(code);
-    addRecent({ kind: 'line', code, name: m?.name ?? paramName ?? code });
-    return m;
-  }, [code]);
+  const meta = useAsync(() => getLineMeta(code), [code]);
+  useRecent(meta.data !== undefined ? { kind: 'line', code, name: meta.data?.name ?? paramName ?? code } : null);
   const shapes = useAsync(() => getRouteShapes(code), [code]);
   const live = useAsync(() => getLiveBuses(code), [code], { refreshMs: 20000, enabled: city.has.liveBuses });
   const stops = useAsync(() => getRouteStops(code), [code]);
@@ -54,6 +53,8 @@ export default function LineScreen() {
     });
     return out;
   }, [shapes.data]);
+  // Güzergah yüklendikten sonra hâlâ çizgi yoksa; yüklenirken araçlara sığdırılmasın
+  const noShape = !!shapes.data && mapLines.length === 0;
 
   const mapMarkers: MapMarker[] = useMemo(() => {
     const out: MapMarker[] = [];
@@ -71,11 +72,13 @@ export default function LineScreen() {
         color: DIR_COLORS[b.direction],
         title: [b.door, b.heading ? t('{h} yönü', { h: b.heading }) : null, b.lastSeen ? b.lastSeen.slice(11, 16) : null].filter(Boolean).join(' · '),
         kind: 'bus',
-        fit: false,
+        heading: routeHeading(shapes.data?.[b.direction], b),
+        // Güzergah çizgisi yoksa (Ankara gibi) harita araçlara sığdırılır
+        fit: !noShape ? false : undefined,
       }),
     );
     return out;
-  }, [shapes.data, live.data]);
+  }, [shapes.data, live.data, noShape]);
 
   const fromStop = slat && slng && Number.isFinite(+slat) && Number.isFinite(+slng) ? { lat: +slat, lng: +slng } : null;
   const selBus = sel ? live.data?.find((b) => `b-${b.door}` === sel) : undefined;
@@ -137,13 +140,20 @@ export default function LineScreen() {
         </View>
 
         {alerts.data?.length ? (
-          <Card style={{ marginHorizontal: 16, marginBottom: 8, backgroundColor: c.warnBackground }}>
-            {alerts.data.map((a, i) => (
-              <T key={i} size={13} color={c.warnText}>
-                {a}
+          // Uzun duyurular haritayı aşağı itmesin: kapalıyken ilk satırlar görünür, dokununca açılır
+          <Pressable onPress={() => setAlertsOpen((o) => !o)} accessibilityRole="button" accessibilityState={{ expanded: alertsOpen }}>
+            <Card style={{ marginHorizontal: 16, marginBottom: 8, backgroundColor: c.warnBackground }}>
+              <T size={13} color={c.warnText} numberOfLines={alertsOpen ? undefined : 3}>
+                {alerts.data.join('\n\n')}
               </T>
-            ))}
-          </Card>
+              {/* Kısa tek duyuruda düğmeye gerek yok */}
+              {alerts.data.length > 1 || alerts.data[0].length > 140 ? (
+                <T size={12} bold color={c.warnText} style={{ marginTop: 4 }}>
+                  {alertsOpen ? t('Daha az göster') : alerts.data.length > 1 ? t('{n} duyuru, tümünü göster', { n: alerts.data.length }) : t('Tümünü göster')}
+                </T>
+              ) : null}
+            </Card>
+          </Pressable>
         ) : null}
 
         <View style={styles.tabs}>
@@ -172,20 +182,23 @@ export default function LineScreen() {
               lines={mapLines}
               markers={fromStop ? [...mapMarkers, { id: 'from-stop', ...fromStop, label: 'D', color: Brand.green, top: true, fit: false }] : mapMarkers}
               // Araç bulunamazsa (sefer bitmiş olabilir) yine bütün güzergah gösterilir
-              fit={shapes.data && (!sel || (live.data && !selBus)) ? code : false}
+              fit={shapes.data && (!noShape || live.data?.length) && (!sel || (live.data && !selBus)) ? code : false}
               focus={focus}
               selected={sel}
               controls
               buttons={mapButtons}
               onMarkerPress={(id) => (id.startsWith('b-') ? (setSel(id), setView(0)) : null)}
             />
-            <T dim size={11} style={{ paddingHorizontal: 16, paddingTop: 8 }}>
-              {selBus
-                ? [selBus.door, selBus.heading ? t('{h} yönü', { h: selBus.heading }) : null, selBus.lastSeen ? t('son konum {time}', { time: selBus.lastSeen.slice(11, 16) }) : null]
-                    .filter(Boolean)
-                    .join(' · ')
-                : t('Beyaz kutulu işaretler canlı araçlar. Rengi gittiği yönün güzergah rengiyle aynı. Araca dokununca harita onu takip eder.')}
-            </T>
+            {/* Canlı araç verisi olmayan şehirde araç işaretlerini anlatan not gösterilmez */}
+            {city.has.liveBuses ? (
+              <T dim size={11} style={{ paddingHorizontal: 16, paddingTop: 8 }}>
+                {selBus
+                  ? [selBus.door, selBus.heading ? t('{h} yönü', { h: selBus.heading }) : null, selBus.lastSeen ? t('son konum {time}', { time: selBus.lastSeen.slice(11, 16) }) : null]
+                      .filter(Boolean)
+                      .join(' · ')
+                  : t('Yuvarlak otobüs işaretleri canlı araçlar. Ucundaki ok gittiği yönü, rengi hangi yönden kalktığını gösterir. Araca dokununca harita onu takip eder.')}
+              </T>
+            ) : null}
             <View style={[styles.legend, { backgroundColor: c.background }]}>
               <Legend color={DIR_COLORS.G} label={shapes.data?.G ? t('{name} kalkışlı', { name: shapes.data.G.stops[0]?.name ?? '' }) : t('Gidiş')} />
               {shapes.data && !shapes.data.D ? null : (
@@ -220,7 +233,8 @@ export default function LineScreen() {
                     }
                     title={`${s.order}. ${s.name}`}
                     subtitle={[s.district, buses ? t('Yakında: {list}', { list: buses.join(', ') }) : ''].filter(Boolean).join(' · ') || t('Durak {code}', { code: s.code })}
-                    right={<GetOffIcon stop={{ code: s.code, name: s.name }} line={code} />}
+                    // Durak koordinatı olmayan şehirde (Ankara) alarm kurulamaz, düğme gösterilmez
+                    right={city.has.nearby ? <GetOffIcon stop={{ code: s.code, name: s.name }} line={code} /> : undefined}
                     style={{ paddingVertical: 6 }}
                   />
                 </View>

@@ -1,4 +1,5 @@
 // "İneceğim durak" alarmının düğmesi ve açıkken gösterilen şerit
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
 
@@ -11,6 +12,33 @@ import { startGetOff, stopGetOff, useGetOff } from '@/lib/get-off';
 
 type Stop = { code: string; name: string; lat?: number; lng?: number };
 
+const WARNED = 'getoff.warned';
+
+/**
+ * Alarm telefonun konumuna ve kurumun verdiği durak konumuna göre çalar. İkisi de hatalı ya da gecikmeli olabilir,
+ * bu yüzden ilk kurulumda kullanıcıya bir kez söylenir ve onay alınır.
+ */
+async function confirmFirstUse(): Promise<boolean> {
+  try {
+    if (await AsyncStorage.getItem(WARNED)) return true;
+  } catch {}
+  const ok = await new Promise<boolean>((resolve) =>
+    Alert.alert(
+      t('Alarm yardımcıdır, kesin değildir'),
+      t(
+        'Alarm telefonunun konumuna ve belediyenin ya da ulaşım kurumunun paylaştığı durak konumuna göre çalar. Bu bilgiler canlı ve kesin olmayabilir: durak konumu hatalı olabilir, telefon konumu arka planda gecikebilir. Alarm geç çalabilir, durağı geçtikten sonra çalabilir ya da hiç çalmayabilir. Sadece alarma güvenme, yolculuk boyunca durakları da takip et.',
+      ),
+      [
+        { text: t('Vazgeç'), style: 'cancel', onPress: () => resolve(false) },
+        { text: t('Anladım, kur'), onPress: () => resolve(true) },
+      ],
+      { cancelable: true, onDismiss: () => resolve(false) },
+    ),
+  );
+  if (ok) AsyncStorage.setItem(WARNED, '1').catch(() => {});
+  return ok;
+}
+
 function useToggle(stop: Stop, line?: string) {
   const active = useGetOff();
   const [busy, setBusy] = useState(false);
@@ -18,6 +46,7 @@ function useToggle(stop: Stop, line?: string) {
   const toggle = async () => {
     if (busy) return;
     if (on) return stopGetOff();
+    if (!(await confirmFirstUse())) return;
     setBusy(true);
     try {
       let { lat, lng } = stop;
@@ -85,6 +114,9 @@ export function GetOffBanner() {
         </T>
         <T size={12} color="#ffffffcc" numberOfLines={1}>
           {dist ? t('{dist} kaldı, yaklaşınca telefon çalacak', { dist }) : t('Yaklaşınca telefon çalacak')}
+        </T>
+        <T size={11} color="#ffffffb3" numberOfLines={2}>
+          {t('Tahminidir, geç çalabilir. Durakları da takip et.')}
         </T>
       </View>
       <Pressable onPress={stopGetOff} hitSlop={8} accessibilityRole="button" style={({ pressed }) => [styles.close, { opacity: pressed ? 0.6 : 1 }]}>

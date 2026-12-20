@@ -18,7 +18,7 @@ import { remindArrival } from '@/components/home-cards';
 import { canTrackOnLockScreen, startTracking, stopTracking, updateTracking, useTrackedId } from '@/lib/live-activity';
 import { openDirections, openItem } from '@/lib/nav';
 import { noteValueMoment } from '@/lib/rating';
-import { Favorite, useCity, useStore } from '@/lib/store';
+import { Favorite, useCity, useRecent, useStore } from '@/lib/store';
 
 type Shapes = { G: RouteShape | null; D: RouteShape | null };
 
@@ -26,7 +26,7 @@ export default function StopScreen() {
   const { code, name: paramName } = useLocalSearchParams<{ code: string; name?: string }>();
   const c = useTheme();
   const city = useCity();
-  const { toggleFavorite, addRecent, getFavorite, settings } = useStore();
+  const { toggleFavorite, getFavorite, settings } = useStore();
   const [filter, setFilter] = useState<string | null>(null);
   // Listeden ya da haritadan seçilen araç: harita ona ve durağa yakınlaşır
   const [sel, setSel] = useState<string | null>(null);
@@ -37,11 +37,8 @@ export default function StopScreen() {
   const [boxH, setBoxH] = useState(0);
   const [snap, setSnap] = useState(1);
 
-  const info = useAsync(async () => {
-    const i = await getStopInfo(code);
-    addRecent({ kind: 'stop', code, name: i.name, district: i.district });
-    return i;
-  }, [code]);
+  const info = useAsync(() => getStopInfo(code), [code]);
+  useRecent(info.data ? { kind: 'stop', code, name: info.data.name, district: info.data.district } : null);
   const arrivals = useAsync(() => getStopArrivals(code), [code], { refreshMs: settings.refreshSec * 1000 });
   const lines = useAsync(() => getLinesAtStop(code), [code]);
   // Varış süreleri ilk kez geldiğinde puanlama için "fayda anı" sayılır, ekran başına bir kez

@@ -86,6 +86,12 @@ export function toAscii(s: string): string {
   return s.replace(/[çÇğĞıİöÖşŞüÜ]/g, (c) => map[c] ?? c);
 }
 
+// toLocaleLowerCase('tr-TR') Android'de Hermes'te her çağrıda yerel ayarı baştan kurduğu için çok yavaş
+// (binlerce durak adında saniyeler). Türkçeye özel tek fark I/ı ve İ/i, onlar elle çevrilir.
 export function trLower(s: string): string {
-  return s.toLocaleLowerCase('tr-TR');
+  return s.replace(/I/g, 'ı').replace(/İ/g, 'i').toLowerCase();
+}
+
+export function trUpper(s: string): string {
+  return s.replace(/i/g, 'İ').replace(/ı/g, 'I').toUpperCase();
 }

@@ -9,11 +9,11 @@ import { controlStyles, MAP_BG, MapFab, MapFocus, MapMarker, MapProps } from '@/
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
 import { LatLng, myPosition } from '@/lib/location';
+import { getCity } from '@/lib/store';
 
 export * from '@/components/map-common';
 
 const STYLE = { light: 'https://tiles.openfreemap.org/styles/positron', dark: 'https://tiles.openfreemap.org/styles/dark' };
-const ISTANBUL: LatLng = { lat: 41.015, lng: 28.98 };
 const TILE = 512;
 // Ekranlar zoom değerlerini Leaflet ölçeğinde (256 piksellik karo) verir. MapLibre'de aynı görüntü bir seviye aşağıdadır.
 const Z = 1;
@@ -208,7 +208,8 @@ export function MapView({
   const sorted = [...(markers ?? [])].sort((a, b) => rank(a) - rank(b));
   const me2 = user ?? me;
   const pop = popup ? markers?.find((m) => m.id === popup) : undefined;
-  const start = center ? { lat: center[0], lng: center[1] } : ISTANBUL;
+  // Sığdırılacak bir şey gelene kadar harita seçili şehrin merkezinde açılır
+  const start = center ? { lat: center[0], lng: center[1] } : getCity().center;
 
   return (
     <View

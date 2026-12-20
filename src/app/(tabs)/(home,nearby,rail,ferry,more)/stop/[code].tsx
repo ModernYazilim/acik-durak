@@ -7,7 +7,7 @@ import { distanceM } from '@/api/ibb';
 import { getLinesAtStop, getLiveBuses, getRouteShapes, getStopArrivals, getStopInfo, LiveBus, RouteShape } from '@/api/transit';
 import { lineColor } from '@/components/city';
 import { DIR_COLORS, MapFocus, MapLine, MapMarker, MapView } from '@/components/map-view';
-import { BusPosition, busPosition, pathToStop, stopsAwayText } from '@/lib/approach';
+import { BusPosition, busPosition, pathToStop, routeHeading, stopsAwayText } from '@/lib/approach';
 import { GetOffButton } from '@/components/get-off';
 import { Icon } from '@/components/icon';
 import { Brand, Button, Card, Chevron, Chip, Empty, ErrorBox, Eta, Group, LineBadge, Loading, Row, SectionTitle, T, timeAgo } from '@/components/ui';
@@ -17,7 +17,8 @@ import { t } from '@/i18n';
 import { remindArrival } from '@/components/home-cards';
 import { canTrackOnLockScreen, startTracking, stopTracking, updateTracking, useTrackedId } from '@/lib/live-activity';
 import { openDirections, openItem } from '@/lib/nav';
-import { Favorite, useCity, useStore } from '@/lib/store';
+import { noteValueMoment } from '@/lib/rating';
+import { Favorite, useCity, useRecent, useStore } from '@/lib/store';
 
 type Shapes = { G: RouteShape | null; D: RouteShape | null };
 
@@ -25,7 +26,7 @@ export default function StopScreen() {
   const { code, name: paramName } = useLocalSearchParams<{ code: string; name?: string }>();
   const c = useTheme();
   const city = useCity();
-  const { toggleFavorite, addRecent, getFavorite, settings } = useStore();
+  const { toggleFavorite, getFavorite, settings } = useStore();
   const [filter, setFilter] = useState<string | null>(null);
   // Listeden ya da haritadan seçilen araç: harita ona ve durağa yakınlaşır
   const [sel, setSel] = useState<string | null>(null);
@@ -36,13 +37,18 @@ export default function StopScreen() {
   const [boxH, setBoxH] = useState(0);
   const [snap, setSnap] = useState(1);
 
-  const info = useAsync(async () => {
-    const i = await getStopInfo(code);
-    addRecent({ kind: 'stop', code, name: i.name, district: i.district });
-    return i;
-  }, [code]);
+  const info = useAsync(() => getStopInfo(code), [code]);
+  useRecent(info.data ? { kind: 'stop', code, name: info.data.name, district: info.data.district } : null);
   const arrivals = useAsync(() => getStopArrivals(code), [code], { refreshMs: settings.refreshSec * 1000 });
   const lines = useAsync(() => getLinesAtStop(code), [code]);
+  // Varış süreleri ilk kez geldiğinde puanlama için "fayda anı" sayılır, ekran başına bir kez
+  const hasArrivals = (arrivals.data?.arrivals.length ?? 0) > 0;
+  const counted = useRef(false);
+  useEffect(() => {
+    if (!hasArrivals || counted.current) return;
+    counted.current = true;
+    noteValueMoment();
+  }, [hasArrivals]);
 
   const name = info.data?.name ?? paramName ?? code;
   const lineCodes = useMemo(() => [...new Set((arrivals.data?.arrivals ?? []).map((a) => a.line))], [arrivals.data]);
@@ -99,12 +105,13 @@ export default function StopScreen() {
         .filter(Boolean)
         .join(' · '),
       kind: 'bus',
+      heading: routeHeading(routeShapes.data?.[b.line]?.[pos?.dir ?? b.direction], b),
       // Harita durağa ve en yakın birkaç araca sığdırılır, uzaktakiler için uzaklaştırılmaz
       fit: i < FIT_BUSES && (!stopPos || distanceM(stopPos, b) < FIT_RADIUS_M),
     }));
     if (stopPos) out.push({ id: code, ...stopPos, label: 'D', color: Brand.green, title: name, top: true });
     return out;
-  }, [buses, stopPos, code, name]);
+  }, [buses, stopPos, code, name, routeShapes.data]);
   const fitBuses = mapMarkers.filter((m) => m.kind === 'bus' && m.fit).length;
   const selected = sel ? buses.find((x) => busId(x.bus) === sel) : undefined;
   // Seçili aracın durağa kadar gideceği yol ve aradaki duraklar haritada vurgulanır

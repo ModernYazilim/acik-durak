@@ -1,4 +1,4 @@
-import { Children, Fragment, ReactNode } from 'react';
+import { Children, Fragment, ReactNode, useEffect } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -13,6 +13,16 @@ import {
   ViewProps,
   ViewStyle,
 } from 'react-native';
+import Animated, {
+  cancelAnimation,
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, IconName } from '@/components/icon';
@@ -200,7 +210,28 @@ export function IconTile({ name, color = Brand.blue, size = 40 }: { name: IconNa
   );
 }
 
-/** Kalan dakika: iri tabela rakamı. 3 dakika ve altı kırmızı. */
+/** Araç 1 dakika ve altındayken içeriği hafifçe nabız gibi büyütüp küçültür. Hareketi azalt açıksa durur. */
+export function Pulse({ active, children }: { active: boolean; children: ReactNode }) {
+  const reduce = useReducedMotion();
+  const s = useSharedValue(1);
+  useEffect(() => {
+    if (!active || reduce) {
+      cancelAnimation(s);
+      s.value = withTiming(1, { duration: 150 });
+      return;
+    }
+    const ease = Easing.inOut(Easing.quad);
+    s.value = withRepeat(
+      withSequence(withTiming(1.12, { duration: 450, easing: ease }), withTiming(1, { duration: 450, easing: ease }), withTiming(1, { duration: 500 })),
+      -1,
+    );
+    return () => cancelAnimation(s);
+  }, [active, reduce, s]);
+  const style = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
+  return <Animated.View style={style}>{children}</Animated.View>;
+}
+
+/** Kalan dakika: iri tabela rakamı. 3 dakika ve altı kırmızı, 1 dakika ve altı nabız atar. */
 export function Eta({ minutes, size = 26, live }: { minutes?: number; size?: number; live?: boolean }) {
   const c = useTheme();
   const soon = minutes !== undefined && minutes <= 3;
@@ -208,9 +239,11 @@ export function Eta({ minutes, size = 26, live }: { minutes?: number; size?: num
   return (
     <View style={styles.eta}>
       {live && minutes !== undefined ? <Icon name="live" size={13} color={Brand.green} style={{ alignSelf: 'flex-start', marginTop: 2 }} /> : null}
-      <T display bold size={now ? size * 0.7 : size} color={soon ? Brand.red : c.text}>
-        {minutes === undefined ? '-' : now ? t('şimdi') : minutes}
-      </T>
+      <Pulse active={minutes !== undefined && minutes <= 1}>
+        <T display bold size={now ? size * 0.7 : size} color={soon ? Brand.red : c.text}>
+          {minutes === undefined ? '-' : now ? t('şimdi') : minutes}
+        </T>
+      </Pulse>
       {minutes !== undefined && !now ? (
         <T size={12} color={soon ? Brand.red : c.textSecondary}>
           {t('dk')}

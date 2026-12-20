@@ -18,15 +18,24 @@ spec.loader.exec_module(icons)
 
 W, H = 1080, 1920
 SHOTS = [
-    ('home', 'Favori duraklarının', 'varış süreleri ana sayfada'),
-    ('stop', 'Otobüs kaç dakikada', 'gelecek, anında gör'),
-    ('map', 'Hattaki otobüsler', 'canlı haritada'),
+    ('stop', 'Otobüs kaç dakikada', 'gelir, anında gör'),
+    ('map', 'Otobüsü haritada', 'canlı takip et'),
+    ('alarm', 'İneceğin durağa', 'yaklaşınca haber verir'),
+    ('widget', 'Uygulamayı açmadan', 'ana ekranda gör'),
+    ('home', 'Favori durakların', 'tek bakışta'),
+    ('city', 'İstanbul, Ankara, İzmir,', 'Kayseri, Manisa, Mersin'),
     ('metro', 'Metro ve tramvayda', 'sıradaki sefer'),
-    ('nearby', 'Yakınındaki durak,', 'istasyon ve iskeleler'),
     ('ferry', 'Vapur saatleri', 'tek dokunuşta'),
-    ('rail', 'Arıza ve hat durumu', 'anlık bilgi'),
-    ('search', 'Hat, durak ve', 'durak kodu ile arama'),
 ]
+
+# Şehre özel mağaza girişleri (store/android/custom/<şehir>/screenshots). Ham görüntüler o şehirde alınır.
+CITY_SHOTS = {
+    'ankara': [('stop', 'EGO otobüsü kaç', 'dakikada gelir?'), ('map', 'Ankara otobüslerini', 'canlı takip et'), ('times', 'EGO hat saatleri', 'tek dokunuşla'), ('home', 'Favori durakların', 'tek bakışta')],
+    'izmir': [('stop', 'ESHOT otobüsü kaç', 'dakikada gelir?'), ('map', 'İzmir otobüslerini', 'canlı takip et'), ('metro', 'Metro, tramvay', 've İZBAN saatleri'), ('ferry', 'İzdeniz vapur', 'saatleri'), ('home', 'Favori durakların', 'tek bakışta')],
+    'kayseri': [('stop', "Kayseri'de otobüs kaç", 'dakikada gelir?'), ('map', 'Hattaki otobüsleri', 'canlı takip et'), ('alarm', 'İneceğin durağa', 'yaklaşınca haber verir'), ('home', 'Favori durakların', 'tek bakışta')],
+    'manisa': [('stop', "Manisa'da otobüs kaç", 'dakikada gelir?'), ('line', 'Hat güzergahı', 've durakları'), ('home', 'Favori durakların', 'tek bakışta')],
+    'mersin': [('stop', "Mersin'de otobüs kaç", 'dakikada gelir?'), ('map', 'Hattaki otobüsleri', 'canlı takip et'), ('alarm', 'İneceğin durağa', 'yaklaşınca haber verir'), ('home', 'Favori durakların', 'tek bakışta')],
+}
 
 
 def frame(raw, l1, l2, W=W, H=H, crop=None):
@@ -55,12 +64,29 @@ def frame(raw, l1, l2, W=W, H=H, crop=None):
     return bg.convert('RGB')
 
 
+def render(src, shots, out, ios_out=None):
+    """src içindeki raw-<ad>.png dosyalarından numaralı mağaza görsellerini üretir, eskilerini siler."""
+    for d in (out, ios_out):
+        if d:
+            d.mkdir(parents=True, exist_ok=True)
+            for old in d.glob('[0-9][0-9]-*.png'):
+                old.unlink()
+    for i, (name, l1, l2) in enumerate(shots, 1):
+        raw = src / f'raw-{name}.png'
+        if not raw.exists():
+            print('eksik', raw)
+            continue
+        frame(raw, l1, l2).save(out / f'{i:02d}-{name}.png')
+        if ios_out:
+            frame(raw, l1, l2, 1290, 2796, crop=(110, 70)).save(ios_out / f'{i:02d}-{name}.png')
+
+
 def main():
-    for i, (name, l1, l2) in enumerate(SHOTS, 1):
-        frame(DIR / f'raw-{name}.png', l1, l2).save(DIR / f'{i:02d}-{name}.png')
-    IOS_DIR.mkdir(exist_ok=True)
-    for i, (name, l1, l2) in enumerate(SHOTS, 1):
-        frame(DIR / f'raw-{name}.png', l1, l2, 1290, 2796, crop=(110, 70)).save(IOS_DIR / f'{i:02d}-{name}.png')
+    render(DIR, SHOTS, DIR, IOS_DIR)
+    for city, shots in CITY_SHOTS.items():
+        d = ROOT / 'store' / 'android' / 'custom' / city / 'screenshots'
+        if d.exists():
+            render(d, shots, d)
 
 
 if __name__ == '__main__':

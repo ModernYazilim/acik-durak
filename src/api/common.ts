@@ -14,7 +14,7 @@ import type {
   RailStatus,
   TicketGroup,
 } from '@/api/metro';
-import { trLower } from '@/lib/html';
+import { trLower, trUpper } from '@/lib/html';
 
 export type Any = Record<string, any>;
 
@@ -34,7 +34,7 @@ export function clockAfter(sec: number) {
 export const title = (s: string) =>
   trLower(s ?? '')
     .split(' ')
-    .map((w) => (w ? w[0].toLocaleUpperCase('tr-TR') + w.slice(1) : w))
+    .map((w) => (w ? trUpper(w[0]) + w.slice(1) : w))
     .join(' ');
 
 /** Sonucu saklar. Başarısız olan istek bir sonraki çağrıda yeniden denenir. */
@@ -69,8 +69,14 @@ const STOP_TTL = 7 * 24 * 3600 * 1000;
 /** Tüm durak listesi: bellekte ve bir hafta boyunca dosyada tutulur. */
 export function stopCache(name: string, load: () => Promise<StopLite[]>) {
   let mem: StopLite[] | null = null;
-  const get = async (force = false): Promise<StopLite[]> => {
-    if (mem && !force) return mem;
+  // Aynı anda birkaç ekran isterse liste bir kez yüklenir
+  let pending: Promise<StopLite[]> | null = null;
+  const get = (force = false): Promise<StopLite[]> => {
+    if (mem && !force) return Promise.resolve(mem);
+    if (!pending) pending = fill(force).finally(() => (pending = null));
+    return pending;
+  };
+  const fill = async (force: boolean): Promise<StopLite[]> => {
     const file = new File(Paths.cache, name);
     if (!force && file.exists) {
       try {

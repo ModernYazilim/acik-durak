@@ -54,16 +54,18 @@ export default function FerryLine() {
   const isToday = !grouped || !table?.day || table.day === todayType();
 
   // Güzergah: sefer tablosundaki iskele sırası. En az iki iskele haritada bulunursa gösterilir.
-  // Tablo yoksa hat adından ("KADIKÖY - KARAKÖY - BEŞİKTAŞ") çıkarılır.
+  // Bazı tablolarda tek sütun (sadece kalkış iskelesi) var; o zaman hat adından
+  // ("KADIKÖY - KARAKÖY - BEŞİKTAŞ") çıkarılan güzergah kullanılır, yoksa harita tablo gelince kayboluyordu.
   const route = useMemo(() => {
-    const names = table?.columns.length
-      ? table.columns.map((col) => col.pier)
-      : (name ?? '')
-          .replace(/ (HATTI|RİNG HATTI|Hattı|Ring Hattı)$/, '')
-          .split(/\s*-\s*/)
-          .filter(Boolean);
     // İskele konum listesi şimdilik sadece İstanbul için var
-    return city.id === 'istanbul' ? locatePiers(names, PIERS) : [];
+    if (city.id !== 'istanbul') return [];
+    const fromTable = locatePiers(table?.columns.map((col) => col.pier) ?? [], PIERS);
+    if (fromTable.length >= 2) return fromTable;
+    const fromName = (name ?? '')
+      .replace(/ (HATTI|RİNG HATTI|Hattı|Ring Hattı)$/, '')
+      .split(/\s*-\s*/)
+      .filter(Boolean);
+    return locatePiers(fromName, PIERS);
   }, [table, name, city.id]);
   const nextRow = !isToday ? undefined : table?.rows.findIndex((r) => {
     const m = toMin(r[0] ?? '');

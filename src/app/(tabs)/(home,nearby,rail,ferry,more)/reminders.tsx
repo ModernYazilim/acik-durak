@@ -26,7 +26,7 @@ export default function Reminders() {
           </T>
         ) : null}
       </Card>
-      {active.length === 0 ? <Empty text={t('Aktif hatırlatıcı yok')} /> : null}
+      {active.length === 0 ? <Empty text={t('Aktif hatırlatıcı yok')} mascot="hello" /> : null}
       {active.map((r) => (
         <View key={r.id}>
           <Row

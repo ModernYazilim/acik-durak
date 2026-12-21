@@ -322,7 +322,7 @@ export default function StopScreen() {
           <ErrorBox error={arrivals.error} onRetry={arrivals.reload} />
         </View>
         {!arrivals.data && arrivals.loading ? <Loading /> : null}
-        {arrivals.data && list.length === 0 ? <Empty text={t('Şu an yaklaşan otobüs görünmüyor')} /> : null}
+        {arrivals.data && list.length === 0 ? <Empty text={t('Şu an yaklaşan otobüs görünmüyor')} mascot="waiting" /> : null}
 
         <Group>
           {rows.map(({ a, match, id }, i) => {

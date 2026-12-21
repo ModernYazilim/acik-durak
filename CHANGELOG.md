@@ -2,6 +2,16 @@
 
 Bu dosyada her sürümdeki önemli değişiklikler yer alır.
 
+## 1.1.2 (21 Aralık 2026, Android)
+
+### Eklenenler
+
+- Hareketli otobüs maskotu: boş listelerde, sefer kalmadığında ve veri alınamadığında duruma uygun maskot görünüyor
+
+### Düzeltilenler
+
+- Bazı vapur hatlarında güzergah haritası sefer tablosu yüklenince kayboluyordu
+
 ## 1.1.1 (20 Aralık 2026, Android)
 
 ### Eklenenler

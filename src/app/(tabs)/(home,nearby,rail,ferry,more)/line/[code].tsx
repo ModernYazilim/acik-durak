@@ -254,7 +254,7 @@ export default function LineScreen() {
                     <Chip key={d.label} label={d.label} active={day === i} onPress={() => setDay(i)} />
                   ))}
                 </View>
-                {times.data.length === 0 ? <Empty text={t('Planlanan sefer saati bulunamadı')} /> : null}
+                {times.data.length === 0 ? <Empty text={t('Planlanan sefer saati bulunamadı')} mascot="sleep" /> : null}
                 {times.data.map((tt) => {
                   const d = tt.days[day];
                   return (

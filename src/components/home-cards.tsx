@@ -49,7 +49,7 @@ function ArrivalRows({ list, stopName, stopCode }: { list: Arrival[]; stopName: 
   return (
     <View>
       {groups.slice(0, 3).map((g) => (
-        <Pressable
+        <Pressable accessibilityRole="button"
           key={g.line}
           onPress={() => openItem({ kind: 'stop', code: stopCode, name: stopName })}
           onLongPress={() => remindArrival(g.items[0], stopName, stopCode)}
@@ -118,7 +118,7 @@ export function FavStopCard({ f }: { f: StopFav }) {
   const r = useArrivals(f.code, f.lines);
   const title = favTitle(f);
   return (
-    <Pressable onPress={() => openItem(f)}>
+    <Pressable accessibilityRole="button" onPress={() => openItem(f)}>
       <Card style={styles.card}>
         <BoardHead
           icon="stop"
@@ -146,12 +146,12 @@ export function FavStationCard({ f }: { f: StationFav }) {
   const times = useAsync(() => getRailTimes(f.stationId, f.dirId), [f.stationId, f.dirId], { refreshMs: 60000 });
   const next = (times.data ?? []).filter((t) => hhmmToMin(t) >= 0).slice(0, 3);
   return (
-    <Pressable onPress={() => openItem(f)}>
+    <Pressable accessibilityRole="button" onPress={() => openItem(f)}>
       <Card style={styles.card}>
         <BoardHead icon="rail" color={f.color ?? Brand.blue} title={favTitle(f)} sub={t('{dir} yönü', { dir: f.dirName })} />
         {next.length ? (
           next.map((time, i) => (
-            <Pressable
+            <Pressable accessibilityRole="button"
               key={`${time}-${i}`}
               onPress={() => openItem(f)}
               onLongPress={() =>
@@ -242,7 +242,7 @@ export function PlaceStopCard({ slot, place }: { slot: 'home' | 'work'; place: P
   const r = useArrivals(place.stopCode);
   const name = place.stopName ?? place.stopCode;
   return (
-    <Pressable onPress={() => openItem({ kind: 'stop', code: place.stopCode, name })}>
+    <Pressable accessibilityRole="button" onPress={() => openItem({ kind: 'stop', code: place.stopCode, name })}>
       <Card style={styles.card}>
         <BoardHead icon="stop" color={Brand.green} title={name} sub={slot === 'home' ? t('Evine en yakın durak') : t('İşine en yakın durak')} />
         {r.list.length ? (
@@ -320,7 +320,7 @@ export function NearestStopCard({ skip }: { skip: Set<string> }) {
 function NearStopBoard({ near }: { near: Near }) {
   const r = useArrivals(near.code);
   return (
-    <Pressable onPress={() => openItem({ kind: 'stop', code: near.code, name: near.name })}>
+    <Pressable accessibilityRole="button" onPress={() => openItem({ kind: 'stop', code: near.code, name: near.name })}>
       <Card style={styles.card}>
         <BoardHead icon="stop" color={Brand.green} title={near.name} sub={`${t('Sana en yakın durak')} · ${t('{m} m uzakta', { m: near.dist })}`} />
         {r.list.length ? (

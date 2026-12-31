@@ -69,7 +69,7 @@ export default function Parking() {
             <T bold style={{ flex: 1 }}>
               {sel.name}
             </T>
-            <Pressable onPress={() => setSelected(null)} hitSlop={8}>
+            <Pressable onPress={() => setSelected(null)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('Kapat')}>
               <Icon name="close" size={20} />
             </Pressable>
           </View>
@@ -110,7 +110,7 @@ export default function Parking() {
         }
         ListEmptyComponent={!parks.loading ? <Empty text={t('Sonuç yok')} /> : undefined}
         renderItem={({ item }) => (
-          <Pressable onPress={() => setSelected(item.id)} style={{ flexDirection: 'row', alignItems: 'center', padding: 12, gap: 12 }}>
+          <Pressable accessibilityRole="button" onPress={() => setSelected(item.id)} style={{ flexDirection: 'row', alignItems: 'center', padding: 12, gap: 12 }}>
             <View style={{ width: 56, alignItems: 'center' }}>
               <T bold size={18} color={fillColor(item)}>
                 {item.empty}

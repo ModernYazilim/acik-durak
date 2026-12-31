@@ -107,9 +107,11 @@ export function locatePiers(names: string[], piers: Pier[]): Pier[] {
     if (k && !byKey.has(k)) byKey.set(k, p);
   }
   const out: Pier[] = [];
+  let last: Pier | undefined;
   for (const n of names) {
     const p = byKey.get(pierKey(n));
-    if (p && out[out.length - 1]?.name !== p.name) out.push({ ...p, name: n });
+    if (p && p !== last) out.push({ ...p, name: n });
+    if (p) last = p;
   }
   return out;
 }

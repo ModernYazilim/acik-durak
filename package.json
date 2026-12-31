@@ -51,9 +51,12 @@
   },
   "devDependencies": {
     "@types/geojson": "^7946.0.16",
+    "@types/jest": "30.0.0",
     "@types/react": "~19.3.0",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
+    "jest": "~30.5.2",
+    "jest-expo": "~58.0.18",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -61,12 +64,28 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "test": "jest"
   },
   "private": true,
   "license": "GPL-3.0-only",
   "author": "Modern Yazılım ve Bilişim Teknolojileri San. Tic. Ltd. Şti.",
   "overrides": {
     "@grpc/grpc-js": "^1.14.7"
+  },
+  "jest": {
+    "preset": "jest-expo",
+    "moduleNameMapper": {
+      "^@/assets/(.*)$": "<rootDir>/assets/$1",
+      "^@/(.*)$": "<rootDir>/src/$1"
+    },
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/android/",
+      "/ios/"
+    ],
+    "setupFiles": [
+      "<rootDir>/jest/setup.ts"
+    ]
   }
 }

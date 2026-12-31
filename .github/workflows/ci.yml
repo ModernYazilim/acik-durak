@@ -30,6 +30,8 @@ jobs:
         run: npx tsc --noEmit
       - name: Lint
         run: npx expo lint --max-warnings 0
+      - name: Birim testleri
+        run: npx jest --ci
       - name: Expo doctor
         run: npx expo-doctor
       - name: Bağımlılık lisansları GPL-3.0 ile uyumlu mu

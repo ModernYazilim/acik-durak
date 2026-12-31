@@ -28,15 +28,17 @@ Telefonda Expo Go ile QR kodu okutman yeterli. Android emülatörde `npx expo st
    ```bash
    npx tsc --noEmit
    npx expo lint
+   npm test
    ```
 3. Pull request aç. Şablondaki soruları doldur, ekran değiştiyse ekran görüntüsü ekle.
 4. İlk katkında CLA botu senden [Katkı Lisans Sözleşmesi](CLA.md)'ni kabul etmeni ister. PR'a şu cümleyi yorum olarak yazman yeterli: `Katkı Lisans Sözleşmesini okudum ve kabul ediyorum.`
-5. Otomatik kontroller çalışır: typecheck, lint, Expo uyumluluk kontrolü, Android paketleme ve bağımlılık lisans kontrolü.
+5. Otomatik kontroller çalışır: typecheck, lint, birim testleri, Expo uyumluluk kontrolü, Android paketleme ve bağımlılık lisans kontrolü.
 6. Bir bakımcı PR'ı inceler, gerekirse değişiklik ister ya da sorularını PR'a yorum olarak yazar.
 7. Onaylanan PR `main`'e birleştirilir ve adın katkıcılar listesine eklenir.
 
 ## Kod kuralları
 
+- Saf fonksiyonlara (ayrıştırma, tarih hesabı gibi) dokunduysan yanına test ekle. Testler `src/**/__tests__/` altında, native modüllerin sahteleri `jest/setup.ts` içinde.
 - TypeScript strict açık, `any` kullanımını en aza indir.
 - Projede React Compiler açık. Render sırasında `Date.now()` gibi saf olmayan çağrılar, effect içinde senkron `setState` ve render sırasında ref okuma lint hatası verir.
 - Paket eklerken `npm install` değil `npx expo install <paket>` kullan. Bu komut SDK ile uyumlu sürümü seçer.

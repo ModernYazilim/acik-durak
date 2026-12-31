@@ -10,7 +10,7 @@ export function PlaceButton({ slot, label }: { slot: 'home' | 'work'; label: str
   const { profile } = useStore();
   const place = profile?.[slot];
   return (
-    <Pressable onPress={() => router.push({ pathname: '/place-picker', params: { slot } })}>
+    <Pressable onPress={() => router.push({ pathname: '/place-picker', params: { slot } })} accessibilityRole="button">
       <Card style={styles.card}>
         <IconTile name={slot === 'home' ? 'home' : 'work'} color={Brand.navy} />
         <View style={{ flex: 1 }}>

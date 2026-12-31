@@ -10,7 +10,7 @@ import { DIR_COLORS, MapFocus, MapLine, MapMarker, MapView } from '@/components/
 import { BusPosition, busPosition, pathToStop, routeHeading, stopsAwayText } from '@/lib/approach';
 import { GetOffButton } from '@/components/get-off';
 import { Icon } from '@/components/icon';
-import { Brand, Button, Card, Chevron, Chip, Empty, ErrorBox, Eta, Group, LineBadge, Loading, Row, SectionTitle, T, timeAgo } from '@/components/ui';
+import { Brand, Button, Card, Chevron, Chip, Empty, ErrorBox, favA11y, Eta, Group, LineBadge, Loading, Row, SectionTitle, T, timeAgo } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
@@ -192,10 +192,10 @@ export default function StopScreen() {
           title: name,
           headerRight: () => (
             <View style={{ flexDirection: 'row', gap: 18, alignItems: 'center' }}>
-              <Pressable hitSlop={10} onPress={share}>
+              <Pressable hitSlop={10} onPress={share} accessibilityRole="button" accessibilityLabel={t('Paylaş')}>
                 <Icon name="share" size={22} color="#fff" />
               </Pressable>
-              <Pressable hitSlop={10} onPress={() => toggleFavorite({ kind: 'stop', code, name, district: info.data?.district })}>
+              <Pressable hitSlop={10} onPress={() => toggleFavorite({ kind: 'stop', code, name, district: info.data?.district })} {...favA11y(!!fav)}>
                 <Icon name="star" size={24} color={fav ? Brand.rail : '#fff'} filled={!!fav} />
               </Pressable>
             </View>
@@ -347,7 +347,7 @@ export default function StopScreen() {
               right={
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 {a.minutes !== undefined && a.minutes > 1 ? (
-                  <Pressable hitSlop={8} onPress={() => remindArrival(a, name, code)}>
+                  <Pressable hitSlop={8} onPress={() => remindArrival(a, name, code)} accessibilityRole="button" accessibilityLabel={t('{line} için hatırlatıcı kur', { line: a.line })}>
                     <Icon name="bell" size={22} color={c.neutral} />
                   </Pressable>
                 ) : null}

@@ -5,7 +5,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { getRailDirections, getRailHeadways, getRailLines, getRailStations, getRailStatuses, getRailTimes, getTravelTimes, RailStation } from '@/api/transit';
 import { MapView, useMapScrollLock } from '@/components/map-view';
 import { Icon } from '@/components/icon';
-import { Brand, Button, Card, Chip, Empty, ErrorBox, LineBadge, Loading, SectionTitle, T } from '@/components/ui';
+import { Brand, Button, Card, Chip, Empty, ErrorBox, favA11y, LineBadge, Loading, SectionTitle, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
@@ -86,6 +86,7 @@ export default function RailLineScreen() {
           headerRight: () => (
             <Pressable
               hitSlop={10}
+              {...favA11y(!!fav)}
               onPress={() => toggleFavorite({ kind: 'rail', code: String(lineId), name: `${code} ${line.data?.name ?? ''}`.trim(), color })}>
               <Icon name="star" size={24} color={fav ? Brand.rail : '#fff'} filled={!!fav} />
             </Pressable>

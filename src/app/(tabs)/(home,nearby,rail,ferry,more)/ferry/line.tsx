@@ -6,7 +6,7 @@ import { getFerryTimetable, locatePiers } from '@/api/transit';
 import { PIERS } from '@/api/ferry-piers';
 import { MapView, useMapScrollLock } from '@/components/map-view';
 import { Icon } from '@/components/icon';
-import { Brand, Card, Chip, Empty, ErrorBox, Loading, T } from '@/components/ui';
+import { Brand, Card, Chip, Empty, ErrorBox, favA11y, Loading, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
@@ -78,7 +78,7 @@ export default function FerryLine() {
         options={{
           title: name ?? t('Vapur seferleri'),
           headerRight: () => (
-            <Pressable hitSlop={10} onPress={() => toggleFavorite({ kind: 'ferry', code: path, name: name ?? path })}>
+            <Pressable hitSlop={10} onPress={() => toggleFavorite({ kind: 'ferry', code: path, name: name ?? path })} {...favA11y(!!fav)}>
               <Icon name="star" size={24} color={fav ? Brand.rail : '#fff'} filled={!!fav} />
             </Pressable>
           ),

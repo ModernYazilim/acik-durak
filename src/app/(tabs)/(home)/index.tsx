@@ -90,7 +90,7 @@ export default function Home() {
             </T>
             <Icon name="chevron" size={16} color="#fff" />
           </Pressable>
-          <Pressable onPress={() => router.push('/profile')} hitSlop={8} accessibilityLabel={t('Profil ve ayarlar')}>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/profile')} hitSlop={8} accessibilityLabel={t('Profil ve ayarlar')}>
             <Avatar name={profile?.name} color={profile?.color} size={36} />
           </Pressable>
         </View>
@@ -107,7 +107,7 @@ export default function Home() {
             returnKeyType="search"
           />
           {q ? (
-            <Pressable onPress={() => setQ('')} hitSlop={10} accessibilityLabel={t('Aramayı temizle')}>
+            <Pressable accessibilityRole="button" onPress={() => setQ('')} hitSlop={10} accessibilityLabel={t('Aramayı temizle')}>
               <Icon name="close" size={20} color="#5A6275" />
             </Pressable>
           ) : null}
@@ -196,7 +196,7 @@ export default function Home() {
             first
             right={
               favorites.length ? (
-                <Pressable onPress={() => router.push('/favorites')} hitSlop={8}>
+                <Pressable accessibilityRole="button" onPress={() => router.push('/favorites')} hitSlop={8}>
                   <T size={14} color={c.link} style={{ fontWeight: '600' }}>
                     {t('Düzenle')}
                   </T>
@@ -227,7 +227,7 @@ export default function Home() {
             <Section
               title={t('Son bakılanlar')}
               right={
-                <Pressable onPress={clearRecents} hitSlop={8}>
+                <Pressable accessibilityRole="button" onPress={clearRecents} hitSlop={8}>
                   <T size={14} color={c.link} style={{ fontWeight: '600' }}>
                     {t('Temizle')}
                   </T>

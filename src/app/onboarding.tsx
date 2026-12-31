@@ -78,7 +78,7 @@ export default function Onboarding() {
                 {t('Profilin sadece bu telefonda saklanır, hiçbir yere gönderilmez. Şifre ya da e-posta gerekmez.')}
               </T>
               <Button title={t('Başlayalım')} onPress={() => setStep(1)} />
-              <Pressable onPress={() => router.push('/restore')} style={styles.link}>
+              <Pressable accessibilityRole="button" onPress={() => router.push('/restore')} style={styles.link}>
                 <T color={c.link}>{t('Yedeğim var, geri yükle')}</T>
               </Pressable>
             </>
@@ -94,7 +94,7 @@ export default function Onboarding() {
               </T>
               <CityList value={city} onPick={(id) => actions.setCity(id)} />
               <Button title={t('Devam')} onPress={() => city && setStep(2)} style={{ opacity: city ? 1 : 0.4 }} />
-              <Pressable onPress={() => setStep(0)} style={styles.link}>
+              <Pressable accessibilityRole="button" onPress={() => setStep(0)} style={styles.link}>
                 <T dim>{t('Geri')}</T>
               </Pressable>
             </>
@@ -124,7 +124,7 @@ export default function Onboarding() {
               </T>
               <View style={styles.colors}>
                 {PROFILE_COLORS.map((col) => (
-                  <Pressable
+                  <Pressable accessibilityRole="button"
                     key={col}
                     onPress={() => setColor(col)}
                     style={[styles.swatch, { backgroundColor: col, borderColor: col === color ? c.text : 'transparent' }]}
@@ -132,7 +132,7 @@ export default function Onboarding() {
                 ))}
               </View>
               <Button title={t('Devam')} onPress={saveName} />
-              <Pressable onPress={() => setStep(1)} style={styles.link}>
+              <Pressable accessibilityRole="button" onPress={() => setStep(1)} style={styles.link}>
                 <T dim>{t('Geri')}</T>
               </Pressable>
             </>
@@ -149,7 +149,7 @@ export default function Onboarding() {
               <PlaceButton slot="home" label={t('Ev')} />
               <PlaceButton slot="work" label={t('İş / Okul')} />
               <Button title={t('Bitir')} onPress={finish} style={{ marginTop: 8 }} />
-              <Pressable onPress={finish} style={styles.link}>
+              <Pressable accessibilityRole="button" onPress={finish} style={styles.link}>
                 <T dim>{t('Şimdilik atla')}</T>
               </Pressable>
             </>

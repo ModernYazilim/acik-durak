@@ -4,7 +4,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useIsFocused } from 'expo-router';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Appearance } from 'react-native';
+import { AccessibilityInfo, Appearance } from 'react-native';
 
 import { CITIES, City, CityId, DEFAULT_CITY } from '@/constants/cities';
 import { LangSetting, setLang, t } from '@/i18n';
@@ -187,7 +187,10 @@ export const actions = {
   },
   toggleFavorite(fav: Favorite) {
     const f = here(fav);
-    track(state.favorites.some((x) => same(x, f)) ? 'favorite_remove' : 'favorite_add', { kind: f.kind });
+    const had = state.favorites.some((x) => same(x, f));
+    track(had ? 'favorite_remove' : 'favorite_add', { kind: f.kind });
+    // Ekran okuyucu kullanan, yıldızın değiştiğini göremez; sonucu sesli söyle
+    AccessibilityInfo.announceForAccessibility(had ? t('{name} favorilerden çıkarıldı', { name: f.name }) : t('{name} favorilere eklendi', { name: f.name }));
     set((s) => ({
       favorites: s.favorites.some((x) => same(x, f)) ? s.favorites.filter((x) => !same(x, f)) : [...s.favorites, f],
     }));

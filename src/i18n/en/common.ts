@@ -1,5 +1,15 @@
 // Birden fazla ekranda geçen metinler.
 const common: Record<string, string> = {
+  'Favorilere ekle': 'Add to favourites',
+  '{name} favorilere eklendi': '{name} added to favourites',
+  '{name} favorilerden çıkarıldı': '{name} removed from favourites',
+  '{code} hattı': 'Line {code}',
+  'Paylaş': 'Share',
+  'Kapat': 'Close',
+  '{line} için hatırlatıcı kur': 'Set a reminder for {line}',
+  'Varış süresi yok': 'No arrival time',
+  'şimdi geliyor': 'arriving now',
+  '{n} dakika': '{n} minutes',
   Geri: 'Back',
   '1 rota': '1 route',
   Durak: 'Stop',

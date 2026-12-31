@@ -7,7 +7,7 @@ import { lineColor } from '@/components/city';
 import { GetOffBanner, GetOffIcon } from '@/components/get-off';
 import { DIR_COLORS, MapButton, MapFocus, MapLine, MapMarker, MapView } from '@/components/map-view';
 import { Icon } from '@/components/icon';
-import { Brand, Card, Chip, Empty, ErrorBox, LineBadge, Loading, Row, SectionTitle, Separator, T, timeAgo } from '@/components/ui';
+import { Brand, Card, Chip, Empty, ErrorBox, favA11y, LineBadge, Loading, Row, SectionTitle, Separator, T, timeAgo } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
@@ -116,7 +116,7 @@ export default function LineScreen() {
         options={{
           title: code,
           headerRight: () => (
-            <Pressable hitSlop={10} onPress={() => toggleFavorite({ kind: 'line', code, name })}>
+            <Pressable hitSlop={10} onPress={() => toggleFavorite({ kind: 'line', code, name })} {...favA11y(!!fav)}>
               <Icon name="star" size={24} color={fav ? Brand.rail : '#fff'} filled={!!fav} />
             </Pressable>
           ),

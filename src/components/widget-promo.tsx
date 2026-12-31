@@ -122,7 +122,7 @@ export function WidgetTipCard() {
             {t('Uygulamayı açmadan otobüsün kaç dakikada geleceğini gör. Nasıl ekleneceğini göster.')}
           </T>
         </View>
-        <Pressable onPress={hide} hitSlop={12} accessibilityLabel={t('Kapat')} style={{ alignSelf: 'flex-start' }}>
+        <Pressable accessibilityRole="button" onPress={hide} hitSlop={12} accessibilityLabel={t('Kapat')} style={{ alignSelf: 'flex-start' }}>
           <Icon name="close" size={18} color="#8C96B0" />
         </Pressable>
       </Card>

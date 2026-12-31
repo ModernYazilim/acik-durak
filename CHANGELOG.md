@@ -2,6 +2,19 @@
 
 Bu dosyada her sürümdeki önemli değişiklikler yer alır.
 
+## 1.1.3 (31 Aralık 2026, Android)
+
+### Eklenenler
+
+- Ekran okuyucu desteği: TalkBack ve VoiceOver favori, paylaş, hatırlatıcı zili ve kapat butonlarının adını, tüm butonları da buton olarak okuyor
+- Varış süreleri "5 dakika", hat plakaları "34 hattı" diye okunuyor
+- Favoriye ekleyip çıkarınca sonuç sesli bildiriliyor
+
+### Düzeltilenler
+
+- Vapur güzergahında art arda gelen aynı iskele iki kez çiziliyordu
+- Bağımlılık güncellemeleri ve güvenlik düzeltmeleri
+
 ## 1.1.2 (21 Aralık 2026, Android)
 
 ### Eklenenler

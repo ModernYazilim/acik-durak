@@ -8,7 +8,7 @@ import { FavIcon, favSubtitle } from '@/components/fav-icon';
 import { FavFerryRow, FavLineRow, FavStationCard, FavStopCard, NearestStopCard, PlaceCard, PlaceStopCard } from '@/components/home-cards';
 import { Icon } from '@/components/icon';
 import { WidgetTipCard } from '@/components/widget-promo';
-import { Avatar, Brand, Card, Chevron, Empty, ErrorBox, Group, Hero, IconTile, LineBadge, Loading, Row, Section, Separator, T } from '@/components/ui';
+import { Avatar, Brand, Card, Chevron, Empty, ErrorBox, favA11y, Group, Hero, IconTile, LineBadge, Loading, Row, Section, Separator, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { GUIDES } from '@/constants/guide';
 import { useTheme } from '@/hooks/use-theme';
@@ -90,7 +90,7 @@ export default function Home() {
             </T>
             <Icon name="chevron" size={16} color="#fff" />
           </Pressable>
-          <Pressable onPress={() => router.push('/profile')} hitSlop={8} accessibilityLabel={t('Profil ve ayarlar')}>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/profile')} hitSlop={8} accessibilityLabel={t('Profil ve ayarlar')}>
             <Avatar name={profile?.name} color={profile?.color} size={36} />
           </Pressable>
         </View>
@@ -107,7 +107,7 @@ export default function Home() {
             returnKeyType="search"
           />
           {q ? (
-            <Pressable onPress={() => setQ('')} hitSlop={10} accessibilityLabel={t('Aramayı temizle')}>
+            <Pressable accessibilityRole="button" onPress={() => setQ('')} hitSlop={10} accessibilityLabel={t('Aramayı temizle')}>
               <Icon name="close" size={20} color="#5A6275" />
             </Pressable>
           ) : null}
@@ -149,7 +149,7 @@ export default function Home() {
                 title={item.name}
                 subtitle={item.kind === 'stop' ? t('Durak kodu {code}', { code: item.code }) : t('Otobüs hattı')}
                 right={
-                  <Pressable hitSlop={10} onPress={() => toggleFavorite(item)}>
+                  <Pressable hitSlop={10} onPress={() => toggleFavorite(item)} {...favA11y(fav)}>
                     <Icon name="star" size={24} color={fav ? Brand.orange : c.neutral} filled={fav} />
                   </Pressable>
                 }
@@ -179,7 +179,7 @@ export default function Home() {
           ) : null}
 
           {activeReminders.length ? (
-            <Pressable onPress={() => router.push('/reminders')} style={[styles.reminder, { backgroundColor: c.warnBackground }]}>
+            <Pressable onPress={() => router.push('/reminders')} accessibilityRole="button" style={[styles.reminder, { backgroundColor: c.warnBackground }]}>
               <Icon name="alarm" size={20} color={c.warnText} filled />
               <T color={c.warnText} size={14} style={{ flex: 1, fontWeight: '600' }}>
                 {t('{n} hatırlatıcı kurulu, sıradaki {time}', {
@@ -196,7 +196,7 @@ export default function Home() {
             first
             right={
               favorites.length ? (
-                <Pressable onPress={() => router.push('/favorites')} hitSlop={8}>
+                <Pressable accessibilityRole="button" onPress={() => router.push('/favorites')} hitSlop={8}>
                   <T size={14} color={c.link} style={{ fontWeight: '600' }}>
                     {t('Düzenle')}
                   </T>
@@ -227,7 +227,7 @@ export default function Home() {
             <Section
               title={t('Son bakılanlar')}
               right={
-                <Pressable onPress={clearRecents} hitSlop={8}>
+                <Pressable accessibilityRole="button" onPress={clearRecents} hitSlop={8}>
                   <T size={14} color={c.link} style={{ fontWeight: '600' }}>
                     {t('Temizle')}
                   </T>

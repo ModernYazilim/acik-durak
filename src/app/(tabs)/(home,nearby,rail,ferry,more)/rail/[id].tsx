@@ -5,7 +5,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { getRailDirections, getRailHeadways, getRailLines, getRailStations, getRailStatuses, getRailTimes, getTravelTimes, RailStation } from '@/api/transit';
 import { MapView, useMapScrollLock } from '@/components/map-view';
 import { Icon } from '@/components/icon';
-import { Brand, Button, Card, Chip, Empty, ErrorBox, LineBadge, Loading, SectionTitle, T } from '@/components/ui';
+import { Brand, Button, Card, Chip, Empty, ErrorBox, favA11y, LineBadge, Loading, SectionTitle, T } from '@/components/ui';
 import { useAsync } from '@/hooks/use-async';
 import { useTheme } from '@/hooks/use-theme';
 import { t } from '@/i18n';
@@ -86,6 +86,7 @@ export default function RailLineScreen() {
           headerRight: () => (
             <Pressable
               hitSlop={10}
+              {...favA11y(!!fav)}
               onPress={() => toggleFavorite({ kind: 'rail', code: String(lineId), name: `${code} ${line.data?.name ?? ''}`.trim(), color })}>
               <Icon name="star" size={24} color={fav ? Brand.rail : '#fff'} filled={!!fav} />
             </Pressable>
@@ -220,7 +221,7 @@ export default function RailLineScreen() {
             {times.data.slice(0, 16).map((tm, i) => {
               const m = minutesUntil(tm);
               return (
-                <Pressable
+                <Pressable accessibilityRole="button"
                   key={`${tm}-${i}`}
                   onPress={() =>
                     station &&
@@ -251,7 +252,7 @@ export default function RailLineScreen() {
           const active = s.id === stationId;
           const tt = travelById[s.id];
           return (
-            <Pressable key={s.id} onPress={() => setStationId(s.id)} style={[styles.station, active && { backgroundColor: c.backgroundSelected }]}>
+            <Pressable accessibilityRole="button" key={s.id} onPress={() => setStationId(s.id)} style={[styles.station, active && { backgroundColor: c.backgroundSelected }]}>
               <View style={styles.timeline}>
                 <View style={[styles.tl, { backgroundColor: i === 0 ? 'transparent' : color }]} />
                 <View style={[styles.dot, { borderColor: color, backgroundColor: active ? color : c.background }]} />
@@ -289,7 +290,7 @@ export default function RailLineScreen() {
           <>
             <SectionTitle
               right={
-                <Pressable onPress={() => setShowInfo(!showInfo)}>
+                <Pressable accessibilityRole="button" onPress={() => setShowInfo(!showInfo)}>
                   <T size={13} color={c.link}>
                     {showInfo ? t('Gizle') : t('Göster')}
                   </T>

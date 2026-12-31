@@ -62,7 +62,7 @@ export default function ProfileScreen() {
       </View>
       <View style={styles.colors}>
         {PROFILE_COLORS.map((col) => (
-          <Pressable
+          <Pressable accessibilityRole="button"
             key={col}
             onPress={() => actions.updateProfile({ color: col })}
             style={[styles.swatch, { backgroundColor: col, borderColor: col === profile?.color ? c.text : 'transparent' }]}

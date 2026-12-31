@@ -173,7 +173,7 @@ export default function FerryLine() {
                   const past = nextRow !== undefined && nextRow >= 0 ? ri < nextRow : false;
                   const isNext = ri === nextRow;
                   return (
-                    <Pressable
+                    <Pressable accessibilityRole="button"
                       key={ri}
                       disabled={past || !isToday}
                       onPress={() => {

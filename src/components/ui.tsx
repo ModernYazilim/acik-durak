@@ -202,7 +202,7 @@ export function Chevron() {
 /** Hat plakası: otobüs tabelasındaki gibi dolu renk üzerine iri hat kodu. */
 export function LineBadge({ code, color = Brand.blue, style }: { code: string; color?: string; style?: StyleProp<ViewStyle> }) {
   return (
-    <View style={[styles.badge, { backgroundColor: color }, style]}>
+    <View style={[styles.badge, { backgroundColor: color }, style]} accessible accessibilityLabel={t('{code} hattı', { code })}>
       <Text style={styles.badgeText} numberOfLines={1}>
         {code}
       </Text>

@@ -241,7 +241,7 @@ export default function StopScreen() {
                   .filter(Boolean)
                   .join(' · ')}
               </T>
-              <Pressable
+              <Pressable accessibilityRole="button"
                 hitSlop={8}
                 style={{ alignSelf: 'flex-start', marginTop: 4 }}
                 onPress={() =>
@@ -255,7 +255,7 @@ export default function StopScreen() {
                 </T>
               </Pressable>
               {canTrackOnLockScreen && selRow?.a.minutes !== undefined ? (
-                <Pressable hitSlop={8} style={{ alignSelf: 'flex-start', marginTop: 6 }} onPress={toggleTrack}>
+                <Pressable accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'flex-start', marginTop: 6 }} onPress={toggleTrack}>
                   <T size={13} color={c.link} style={{ fontWeight: '600' }}>
                     {tracked === sel ? t('Kilit ekranı takibini bırak') : t('Kilit ekranında takip et')}
                   </T>
@@ -263,7 +263,7 @@ export default function StopScreen() {
               ) : null}
             </View>
             {selRow?.a.minutes !== undefined ? <Eta minutes={selRow.a.minutes} size={30} live /> : null}
-            <Pressable hitSlop={10} onPress={showStop} accessibilityLabel={t('Kapat')} style={{ alignSelf: 'flex-start' }}>
+            <Pressable accessibilityRole="button" hitSlop={10} onPress={showStop} accessibilityLabel={t('Kapat')} style={{ alignSelf: 'flex-start' }}>
               <Icon name="close" size={18} color={c.neutral} />
             </Pressable>
           </View>
@@ -296,7 +296,7 @@ export default function StopScreen() {
         ) : null}
 
         {fav ? (
-          <Pressable onPress={() => router.push({ pathname: '/favorite-edit', params: { kind: 'stop', code } })}>
+          <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/favorite-edit', params: { kind: 'stop', code } })}>
             <T size={13} color={c.link} style={{ paddingHorizontal: 16 }}>
               {fav.alias ? `${t('Favorilerinde "{alias}" olarak kayıtlı', { alias: fav.alias })} · ` : `${t('Favorilerinde')} · `}
               {fav.lines?.length ? `${t('{lines} hatları seçili', { lines: fav.lines.join(', ') })} · ` : ''}

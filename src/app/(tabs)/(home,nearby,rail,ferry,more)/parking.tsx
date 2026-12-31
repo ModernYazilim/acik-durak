@@ -110,7 +110,7 @@ export default function Parking() {
         }
         ListEmptyComponent={!parks.loading ? <Empty text={t('Sonuç yok')} /> : undefined}
         renderItem={({ item }) => (
-          <Pressable onPress={() => setSelected(item.id)} style={{ flexDirection: 'row', alignItems: 'center', padding: 12, gap: 12 }}>
+          <Pressable accessibilityRole="button" onPress={() => setSelected(item.id)} style={{ flexDirection: 'row', alignItems: 'center', padding: 12, gap: 12 }}>
             <View style={{ width: 56, alignItems: 'center' }}>
               <T bold size={18} color={fillColor(item)}>
                 {item.empty}

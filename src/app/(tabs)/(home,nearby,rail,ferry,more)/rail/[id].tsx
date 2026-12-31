@@ -221,7 +221,7 @@ export default function RailLineScreen() {
             {times.data.slice(0, 16).map((tm, i) => {
               const m = minutesUntil(tm);
               return (
-                <Pressable
+                <Pressable accessibilityRole="button"
                   key={`${tm}-${i}`}
                   onPress={() =>
                     station &&
@@ -252,7 +252,7 @@ export default function RailLineScreen() {
           const active = s.id === stationId;
           const tt = travelById[s.id];
           return (
-            <Pressable key={s.id} onPress={() => setStationId(s.id)} style={[styles.station, active && { backgroundColor: c.backgroundSelected }]}>
+            <Pressable accessibilityRole="button" key={s.id} onPress={() => setStationId(s.id)} style={[styles.station, active && { backgroundColor: c.backgroundSelected }]}>
               <View style={styles.timeline}>
                 <View style={[styles.tl, { backgroundColor: i === 0 ? 'transparent' : color }]} />
                 <View style={[styles.dot, { borderColor: color, backgroundColor: active ? color : c.background }]} />
@@ -290,7 +290,7 @@ export default function RailLineScreen() {
           <>
             <SectionTitle
               right={
-                <Pressable onPress={() => setShowInfo(!showInfo)}>
+                <Pressable accessibilityRole="button" onPress={() => setShowInfo(!showInfo)}>
                   <T size={13} color={c.link}>
                     {showInfo ? t('Gizle') : t('Göster')}
                   </T>

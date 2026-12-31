@@ -69,7 +69,7 @@ export default function Parking() {
             <T bold style={{ flex: 1 }}>
               {sel.name}
             </T>
-            <Pressable onPress={() => setSelected(null)} hitSlop={8}>
+            <Pressable onPress={() => setSelected(null)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('Kapat')}>
               <Icon name="close" size={20} />
             </Pressable>
           </View>

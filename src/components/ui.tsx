@@ -168,6 +168,7 @@ export function Row({
     <Pressable
       onPress={onPress}
       disabled={!onPress}
+      accessibilityRole={onPress ? 'button' : undefined}
       style={({ pressed }) => [styles.row, { backgroundColor: pressed ? c.backgroundSelected : 'transparent' }, style]}>
       {left}
       <View style={{ flex: 1, gap: 2 }}>
@@ -184,6 +185,13 @@ export function Row({
     </Pressable>
   );
 }
+
+/** Favori yıldızı butonlarının ekran okuyucu etiketi. */
+export const favA11y = (on: boolean) => ({
+  accessibilityRole: 'button' as const,
+  accessibilityLabel: on ? t('Favorilerden çıkar') : t('Favorilere ekle'),
+  accessibilityState: { selected: on },
+});
 
 /** Satır sonundaki "devamı var" oku. */
 export function Chevron() {
@@ -238,7 +246,10 @@ export function Eta({ minutes, size = 26, live }: { minutes?: number; size?: num
   const soon = minutes !== undefined && minutes <= 3;
   const now = minutes !== undefined && minutes <= 0;
   return (
-    <View style={styles.eta}>
+    <View
+      style={styles.eta}
+      accessible
+      accessibilityLabel={minutes === undefined ? t('Varış süresi yok') : now ? t('şimdi geliyor') : t('{n} dakika', { n: minutes })}>
       {live && minutes !== undefined ? <Icon name="live" size={13} color={Brand.green} style={{ alignSelf: 'flex-start', marginTop: 2 }} /> : null}
       <Pulse active={minutes !== undefined && minutes <= 1}>
         <T display bold size={now ? size * 0.7 : size} color={soon ? Brand.red : c.text}>
@@ -294,6 +305,8 @@ export function Button({ title, onPress, color = Brand.red, style, textStyle, di
     <Pressable
       onPress={onPress}
       disabled={disabled}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !!disabled }}
       style={({ pressed }) => [styles.button, { backgroundColor: color, opacity: disabled ? 0.5 : pressed ? 0.8 : 1 }, style]}>
       <Text style={[{ color: '#fff', fontWeight: '700', fontSize: 15 }, textStyle]}>{title}</Text>
     </Pressable>
@@ -353,7 +366,7 @@ export function Avatar({ name, color, size = 44 }: { name?: string; color?: stri
 }
 
 export function ToggleRow({ title, subtitle, value, onChange }: { title: string; subtitle?: string; value: boolean; onChange: (v: boolean) => void }) {
-  return <Row title={<T>{title}</T>} subtitle={subtitle} right={<Switch value={value} onValueChange={onChange} trackColor={{ true: Brand.red }} thumbColor="#fff" />} />;
+  return <Row title={<T>{title}</T>} subtitle={subtitle} right={<Switch value={value} onValueChange={onChange} accessibilityLabel={title} trackColor={{ true: Brand.red }} thumbColor="#fff" />} />;
 }
 
 /** Birkaç seçenekten birini seçtiren satır. */
